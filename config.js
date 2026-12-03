@@ -40,7 +40,7 @@ window.RAKER_CONFIG = {
     dressCodes: [
       {
         day: 1,
-        date: "Minggu, 11 Jan 2027",
+        date: "Senin, 11 Jan 2027",
         label: "Day 1 · Kedatangan & Pembukaan",
         attire: "Kemeja / Blus Putih & Celana Cream",
         notes: "Tampil rapi dan seragam sejak keberangkatan hingga sesi pembukaan.",
@@ -68,16 +68,16 @@ window.RAKER_CONFIG = {
     memories: [
       {
         id: "mem-2023",
-        image: "assets/raker-2023-malang.webp",
+        image: "assets/raker-2023-malang.webp?v=2",
         year: "2023",
-        location: "Malang",
+        location: "Semarang",
         caption: "RAKER 2023 — Kebersamaan & Kolaborasi PT SIBA SURYA di Malang"
       },
       {
         id: "mem-2024",
         image: "assets/raker-2024-tawangmangu.webp",
         year: "2024",
-        location: "Tawangmangu",
+        location: "Malang",
         caption: "RAKER 2024 — Melompat Tinggi dengan Ekspansi Strategis & Perbaikan Kualitas Pelayanan"
       },
       {

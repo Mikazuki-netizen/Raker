@@ -13,7 +13,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Besley:wght@700;800&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dela+Gothic+One&family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Slab:wght@500;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261203a" />
 </head>
 
 <body>
@@ -275,8 +275,8 @@
                   <!-- Left Column: Date Summary + Bottom-Left Red Wave -->
                   <div class="date-card-left">
                     <div class="date-card-icon-box" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-                        stroke-linecap="round" stroke-linejoin="round">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="4" width="18" height="18" rx="3" ry="3" />
                         <line x1="16" y1="2" x2="16" y2="6" />
                         <line x1="8" y1="2" x2="8" y2="6" />
@@ -287,8 +287,8 @@
                     <strong class="date-card-title" id="event-dates">11 – 13 Jan 2027</strong>
                     <span class="date-card-accent-bar" aria-hidden="true"></span>
                     <span class="date-card-duration">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                         <line x1="16" y1="2" x2="16" y2="6" />
                         <line x1="8" y1="2" x2="8" y2="6" />
@@ -297,7 +297,8 @@
                       <span>3 Hari – 2 Malam</span>
                     </span>
                     <!-- Subtle bottom-left red layered wave accent -->
-                    <svg class="date-card-wave" viewBox="0 0 220 56" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                    <svg class="date-card-wave" viewBox="0 0 220 56" fill="none" preserveAspectRatio="none"
+                      aria-hidden="true">
                       <path d="M0 10 C45 14 75 42 150 56 L0 56 Z" fill="#F4DFD6" opacity="0.7" />
                       <path d="M0 24 C38 28 66 44 115 56 L0 56 Z" fill="#E3B1A8" opacity="0.65" />
                       <path d="M0 36 C28 40 50 48 80 56 L0 56 Z" fill="#B91C1C" />
@@ -781,8 +782,8 @@
         <!-- Layer 4: Centered 8-Bit Convoy (Bus Pariwisata Rombongan Mengawal Truk SIBA SURYA) -->
         <div class="px-convoy-anchor">
           <!-- 1. Bus Pariwisata Rombongan Peserta (Tepat di belakang Truk) -->
-          <div class="px-bus-rig" id="px-bus-rig" role="button" tabindex="0"
-            title="Klik bus untuk menyalip truk!" aria-label="Klik bus untuk animasi menyalip truk">
+          <div class="px-bus-rig" id="px-bus-rig" role="button" tabindex="0" title="Klik bus untuk menyalip truk!"
+            aria-label="Klik bus untuk animasi menyalip truk">
             <!-- 8-Bit Side-View Bus Image (Peserta Bersorak Mengibarkan Bendera Merah Putih) -->
             <img src="assets/siba-bus-8bit.webp" alt="Bus Pariwisata Rombongan Peserta Raker PT SIBA SURYA"
               class="px-bus-sprite" />
@@ -1140,347 +1141,344 @@
        MODAL 1: PARTICIPANT DETAIL (Paired Elements Rule)
        =================================================================== -->
   <div class="modal-backdrop" id="participant-modal" role="dialog" aria-modal="true" aria-labelledby="pm-name" hidden>
-          <div class="modal-dialog modal-sm pm-idcard-dialog">
-            <div class="pm-idcard-top">
-              <div class="pm-idcard-lanyard" aria-hidden="true"></div>
-              <div class="pm-idcard-brand">
-                <img src="assets/logo-siba-surya.webp" alt="PT SIBA SURYA" class="pm-idcard-logo" />
+    <div class="modal-dialog modal-sm pm-idcard-dialog">
+      <div class="pm-idcard-top">
+        <div class="pm-idcard-lanyard" aria-hidden="true"></div>
+        <div class="pm-idcard-brand">
+          <img src="assets/logo-siba-surya.webp" alt="PT SIBA SURYA" class="pm-idcard-logo" />
+        </div>
+        <button type="button" class="btn-close-modal pm-idcard-close" data-close-modal="participant-modal"
+          aria-label="Tutup detail peserta">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="pm-idcard-hero">
+        <div class="pm-avatar" id="pm-avatar" aria-hidden="true"></div>
+        <span class="pm-gender-chip" id="pm-gender-chip">Male</span>
+        <div class="pm-heading">
+          <h3 id="pm-name">Nama Peserta</h3>
+          <p id="pm-role">Jabatan · Divisi</p>
+        </div>
+        <div class="pm-role-badge-wrap" id="pm-role-badge-wrap"></div>
+      </div>
+
+      <div class="modal-body pm-idcard-body">
+        <div class="pm-detail-grid" id="pm-detail-grid">
+          <!-- Filled by js/app.js -->
+        </div>
+      </div>
+
+      <div class="pm-idcard-footer">
+        <span id="pm-card-serial">ID #001</span>
+        <span>DE DJOKJA HOTEL · YOGYAKARTA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2: SPREADSHEET DATABASE CONNECTOR
+       =================================================================== -->
+  <div class="modal-backdrop" id="spreadsheet-modal" role="dialog" aria-modal="true" aria-labelledby="sm-title" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Live Database Sync</span>
+          <h3 id="sm-title">Hubungkan Google Spreadsheet</h3>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="spreadsheet-modal"
+          aria-label="Tutup pengaturan spreadsheet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Password Gate (No Hint) -->
+        <form id="sheet-lock-form" class="sheet-form">
+          <div class="form-group">
+            <label for="input-sheet-password">Masukkan Password Pengaturan</label>
+            <div class="password-inline-row">
+              <input type="password" id="input-sheet-password" class="text-input" autocomplete="off" required />
+              <button type="submit" class="btn btn-primary btn-save-pwd">Save</button>
+            </div>
+            <small class="form-help" id="sheet-lock-error" style="color: var(--accent-crimson);" hidden>Password
+              salah.</small>
+          </div>
+        </form>
+
+        <div id="sheet-settings-view" hidden>
+          <div class="sheet-status-banner" id="sheet-status-banner">
+            <strong>Status Saat Ini:</strong> <span id="modal-sync-status">Menggunakan data template bawaan
+              (Demo
+              Mode).</span>
+          </div>
+
+          <form id="sheet-config-form" class="sheet-form">
+            <div class="form-group">
+              <label for="input-sheet-url">Link Google Spreadsheet Utama</label>
+              <input type="url" id="input-sheet-url" class="text-input"
+                value="https://docs.google.com/spreadsheets/d/1VHLK_qjf_-vnhYYwoq3Qavz6yHXZoIyNeIjdbUtZODs/edit?usp=sharing"
+                placeholder="https://docs.google.com/spreadsheets/d/1ABC.../edit" />
+              <small class="form-help">
+                Pastikan di Google Sheets klik <strong>Share → Anyone with the link → Viewer</strong>. Cukup
+                tempel link
+                utama di atas bila tab bernama <code>rundown</code> dan <code>peserta</code>.
+              </small>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="input-rundown-tab">Nama Tab Rundown</label>
+                <input type="text" id="input-rundown-tab" class="text-input" value="rundown" />
               </div>
-              <button type="button" class="btn-close-modal pm-idcard-close" data-close-modal="participant-modal"
-                aria-label="Tutup detail peserta">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
+              <div class="form-group">
+                <label for="input-peserta-tab">Nama Tab Peserta</label>
+                <input type="text" id="input-peserta-tab" class="text-input" value="peserta" />
+              </div>
+            </div>
+
+            <details class="advanced-details">
+              <summary>Opsi Lanjutan: URL "Publish to Web" CSV / Apps Script</summary>
+              <div class="advanced-inner">
+                <div class="form-group">
+                  <label for="input-rundown-csv">URL CSV Tab Rundown (Opsional)</label>
+                  <input type="url" id="input-rundown-csv" class="text-input"
+                    placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=0&single=true&output=csv" />
+                </div>
+                <div class="form-group">
+                  <label for="input-peserta-csv">URL CSV Tab Peserta (Opsional)</label>
+                  <input type="url" id="input-peserta-csv" class="text-input"
+                    placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=123&single=true&output=csv" />
+                </div>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-save-sheet">Hubungkan &amp; Muat
+                Data</button>
+              <button type="button" class="btn btn-secondary" id="btn-refresh-data">Muat Ulang Data</button>
+              <button type="button" class="btn btn-secondary" id="btn-reset-demo">Kembali ke Data Demo</button>
+            </div>
+          </form>
+
+          <div class="schema-guide">
+            <h4>Struktur Kolom &amp; Template CSV</h4>
+            <p>Unduh template di bawah lalu impor ke Google Sheets (<code>File → Import</code>) agar struktur
+              kolom
+              langsung sesuai:</p>
+            <div class="template-links">
+              <a href="templates/rundown_template.csv" download class="btn btn-outline-sm">Unduh Template
+                Rundown
+                (.csv)</a>
+              <a href="templates/peserta_template.csv" download class="btn btn-outline-sm">Unduh Template
+                Peserta
+                (.csv)</a>
+            </div>
+            <div class="schema-columns">
+              <div>
+                <strong>Tab <code>Rundown</code>:</strong>
+                <code>id, hari, tanggal, waktu, fase, judul, lokasi, pic, dress_code, keterangan, status</code>
+              </div>
+              <div>
+                <strong>Tab <code>Peserta</code>:</strong>
+                <code>no, nama, jabatan, divisi, kelompok_transport, no_kamar, kontak, ukuran_seragam, status, catatan</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 3: DRESS CODE LOOKBOOK (Torn-Paper Clipping Effect)
+       =================================================================== -->
+  <div class="modal-backdrop" id="dresscode-modal" role="dialog" aria-modal="true" aria-labelledby="dc-modal-title"
+    hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="dc-modal-kicker">Lookbook Referensi · Day 1</span>
+          <h3 id="dc-modal-title">Kemeja / Blus Putih &amp; Celana Cream</h3>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="dresscode-modal"
+          aria-label="Tutup preview dress code">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="dc-modal-tabs" role="tablist" aria-label="Pilih Hari Lookbook">
+          <button type="button" class="dc-modal-tab is-active" data-dc-tab="1">Day 1 · Putih &amp;
+            Cream</button>
+          <button type="button" class="dc-modal-tab" data-dc-tab="2">Day 2 · Seragam</button>
+          <button type="button" class="dc-modal-tab" data-dc-tab="3">Day 3 · Adat Jogja</button>
+        </div>
+
+        <div class="dc-variant-tabs" id="dc-variant-tabs" role="tablist" aria-label="Pilih Varian Seragam Day 2" hidden>
+          <button type="button" class="dc-variant-tab is-active" data-dc-variant="karyawan">Karyawan Pria &amp;
+            Wanita)</button>
+          <button type="button" class="dc-variant-tab" data-dc-variant="leader">Leader Pria &amp;
+            Wanita</button>
+        </div>
+
+        <div class="dc-lookbook-stage">
+          <div class="torn-paper-frame">
+            <span class="paper-tape" aria-hidden="true"></span>
+            <div class="torn-paper-clip">
+              <img id="dc-modal-img" src="assets/dresscode-day1.webp"
+                alt="Preview model pria dan wanita mengenakan dress code" />
+            </div>
+          </div>
+
+          <div class="dc-lookbook-info">
+            <div class="dc-gender-note">
+              <span class="dc-gender-tag">Pria &amp; Wanita</span>
+              <span class="dc-date-tag" id="dc-modal-date">Senin, 11 Jan 2027</span>
+            </div>
+            <p class="dc-modal-desc" id="dc-modal-desc">
+              Tampil rapi dan seragam sejak keberangkatan hingga sesi pembukaan.
+            </p>
+            <div class="dc-modal-actions">
+              <button type="button" class="btn btn-primary" id="dc-modal-jump-route">
+                <span>Lihat Rute Hari Ini</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
                 </svg>
               </button>
             </div>
-
-              <div class="pm-idcard-hero">
-                <div class="pm-avatar" id="pm-avatar" aria-hidden="true"></div>
-                <span class="pm-gender-chip" id="pm-gender-chip">Male</span>
-                <div class="pm-heading">
-                  <h3 id="pm-name">Nama Peserta</h3>
-                  <p id="pm-role">Jabatan · Divisi</p>
-                </div>
-                <div class="pm-role-badge-wrap" id="pm-role-badge-wrap"></div>
-              </div>
-
-              <div class="modal-body pm-idcard-body">
-                <div class="pm-detail-grid" id="pm-detail-grid">
-                  <!-- Filled by js/app.js -->
-                </div>
-              </div>
-
-              <div class="pm-idcard-footer">
-                <span id="pm-card-serial">ID #001</span>
-                <span>DE DJOKJA HOTEL · YOGYAKARTA</span>
-              </div>
-            </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-          <!-- ===================================================================
-       MODAL 2: SPREADSHEET DATABASE CONNECTOR
-       =================================================================== -->
-          <div class="modal-backdrop" id="spreadsheet-modal" role="dialog" aria-modal="true" aria-labelledby="sm-title"
-            hidden>
-            <div class="modal-dialog modal-lg">
-              <div class="modal-header">
-                <div>
-                  <span class="modal-kicker">Live Database Sync</span>
-                  <h3 id="sm-title">Hubungkan Google Spreadsheet</h3>
-                </div>
-                <button type="button" class="btn-close-modal" data-close-modal="spreadsheet-modal"
-                  aria-label="Tutup pengaturan spreadsheet">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              </div>
-
-              <div class="modal-body">
-                <!-- Password Gate (No Hint) -->
-                <form id="sheet-lock-form" class="sheet-form">
-                  <div class="form-group">
-                    <label for="input-sheet-password">Masukkan Password Pengaturan</label>
-                    <div class="password-inline-row">
-                      <input type="password" id="input-sheet-password" class="text-input" autocomplete="off" required />
-                      <button type="submit" class="btn btn-primary btn-save-pwd">Save</button>
-                    </div>
-                    <small class="form-help" id="sheet-lock-error" style="color: var(--accent-crimson);" hidden>Password
-                      salah.</small>
-                  </div>
-                </form>
-
-                <div id="sheet-settings-view" hidden>
-                  <div class="sheet-status-banner" id="sheet-status-banner">
-                    <strong>Status Saat Ini:</strong> <span id="modal-sync-status">Menggunakan data template bawaan
-                      (Demo
-                      Mode).</span>
-                  </div>
-
-                  <form id="sheet-config-form" class="sheet-form">
-                    <div class="form-group">
-                      <label for="input-sheet-url">Link Google Spreadsheet Utama</label>
-                      <input type="url" id="input-sheet-url" class="text-input"
-                        value="https://docs.google.com/spreadsheets/d/1VHLK_qjf_-vnhYYwoq3Qavz6yHXZoIyNeIjdbUtZODs/edit?usp=sharing"
-                        placeholder="https://docs.google.com/spreadsheets/d/1ABC.../edit" />
-                      <small class="form-help">
-                        Pastikan di Google Sheets klik <strong>Share → Anyone with the link → Viewer</strong>. Cukup
-                        tempel link
-                        utama di atas bila tab bernama <code>rundown</code> dan <code>peserta</code>.
-                      </small>
-                    </div>
-
-                    <div class="form-row-2">
-                      <div class="form-group">
-                        <label for="input-rundown-tab">Nama Tab Rundown</label>
-                        <input type="text" id="input-rundown-tab" class="text-input" value="rundown" />
-                      </div>
-                      <div class="form-group">
-                        <label for="input-peserta-tab">Nama Tab Peserta</label>
-                        <input type="text" id="input-peserta-tab" class="text-input" value="peserta" />
-                      </div>
-                    </div>
-
-                    <details class="advanced-details">
-                      <summary>Opsi Lanjutan: URL "Publish to Web" CSV / Apps Script</summary>
-                      <div class="advanced-inner">
-                        <div class="form-group">
-                          <label for="input-rundown-csv">URL CSV Tab Rundown (Opsional)</label>
-                          <input type="url" id="input-rundown-csv" class="text-input"
-                            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=0&single=true&output=csv" />
-                        </div>
-                        <div class="form-group">
-                          <label for="input-peserta-csv">URL CSV Tab Peserta (Opsional)</label>
-                          <input type="url" id="input-peserta-csv" class="text-input"
-                            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=123&single=true&output=csv" />
-                        </div>
-                      </div>
-                    </details>
-
-                    <div class="form-actions">
-                      <button type="submit" class="btn btn-primary" id="btn-save-sheet">Hubungkan &amp; Muat
-                        Data</button>
-                      <button type="button" class="btn btn-secondary" id="btn-refresh-data">Muat Ulang Data</button>
-                      <button type="button" class="btn btn-secondary" id="btn-reset-demo">Kembali ke Data Demo</button>
-                    </div>
-                  </form>
-
-                  <div class="schema-guide">
-                    <h4>Struktur Kolom &amp; Template CSV</h4>
-                    <p>Unduh template di bawah lalu impor ke Google Sheets (<code>File → Import</code>) agar struktur
-                      kolom
-                      langsung sesuai:</p>
-                    <div class="template-links">
-                      <a href="templates/rundown_template.csv" download class="btn btn-outline-sm">Unduh Template
-                        Rundown
-                        (.csv)</a>
-                      <a href="templates/peserta_template.csv" download class="btn btn-outline-sm">Unduh Template
-                        Peserta
-                        (.csv)</a>
-                    </div>
-                    <div class="schema-columns">
-                      <div>
-                        <strong>Tab <code>Rundown</code>:</strong>
-                        <code>id, hari, tanggal, waktu, fase, judul, lokasi, pic, dress_code, keterangan, status</code>
-                      </div>
-                      <div>
-                        <strong>Tab <code>Peserta</code>:</strong>
-                        <code>no, nama, jabatan, divisi, kelompok_transport, no_kamar, kontak, ukuran_seragam, status, catatan</code>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ===================================================================
-       MODAL 3: DRESS CODE LOOKBOOK (Torn-Paper Clipping Effect)
-       =================================================================== -->
-          <div class="modal-backdrop" id="dresscode-modal" role="dialog" aria-modal="true"
-            aria-labelledby="dc-modal-title" hidden>
-            <div class="modal-dialog modal-lg">
-              <div class="modal-header">
-                <div>
-                  <span class="modal-kicker" id="dc-modal-kicker">Lookbook Referensi · Day 1</span>
-                  <h3 id="dc-modal-title">Kemeja / Blus Putih &amp; Celana Cream</h3>
-                </div>
-                <button type="button" class="btn-close-modal" data-close-modal="dresscode-modal"
-                  aria-label="Tutup preview dress code">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              </div>
-
-              <div class="modal-body">
-                <div class="dc-modal-tabs" role="tablist" aria-label="Pilih Hari Lookbook">
-                  <button type="button" class="dc-modal-tab is-active" data-dc-tab="1">Day 1 · Putih &amp;
-                    Cream</button>
-                  <button type="button" class="dc-modal-tab" data-dc-tab="2">Day 2 · Seragam</button>
-                  <button type="button" class="dc-modal-tab" data-dc-tab="3">Day 3 · Adat Jogja</button>
-                </div>
-
-                <div class="dc-variant-tabs" id="dc-variant-tabs" role="tablist" aria-label="Pilih Varian Seragam Day 2"
-                  hidden>
-                  <button type="button" class="dc-variant-tab is-active" data-dc-variant="karyawan">Karyawan Pria &amp;
-                    Wanita)</button>
-                  <button type="button" class="dc-variant-tab" data-dc-variant="leader">Leader Pria &amp;
-                    Wanita</button>
-                </div>
-
-                <div class="dc-lookbook-stage">
-                  <div class="torn-paper-frame">
-                    <span class="paper-tape" aria-hidden="true"></span>
-                    <div class="torn-paper-clip">
-                      <img id="dc-modal-img" src="assets/dresscode-day1.webp"
-                        alt="Preview model pria dan wanita mengenakan dress code" />
-                    </div>
-                  </div>
-
-                  <div class="dc-lookbook-info">
-                    <div class="dc-gender-note">
-                      <span class="dc-gender-tag">Pria &amp; Wanita</span>
-                      <span class="dc-date-tag" id="dc-modal-date">Minggu, 11 Jan 2027</span>
-                    </div>
-                    <p class="dc-modal-desc" id="dc-modal-desc">
-                      Tampil rapi dan seragam sejak keberangkatan hingga sesi pembukaan.
-                    </p>
-                    <div class="dc-modal-actions">
-                      <button type="button" class="btn btn-primary" id="dc-modal-jump-route">
-                        <span>Lihat Rute Hari Ini</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                          <polyline points="12 5 19 12 12 19" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ===================================================================
+  <!-- ===================================================================
        MODAL 4: RAKER MEMORIES LIGHTBOX
        =================================================================== -->
-          <div class="modal-backdrop" id="memory-lightbox-modal" role="dialog" aria-modal="true"
-            aria-labelledby="ml-title" hidden>
-            <div class="modal-dialog modal-lg">
-              <div class="modal-header">
-                <div>
-                  <span class="modal-kicker" id="ml-kicker">Raker Memories</span>
-                  <h3 id="ml-title">Dokumentasi Raker</h3>
-                </div>
-                <button type="button" class="btn-close-modal" data-close-modal="memory-lightbox-modal"
-                  aria-label="Tutup galeri memori">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              </div>
-              <div class="modal-body">
-                <div class="memory-lightbox-stage">
-                  <div class="memory-lightbox-frame" id="ml-frame">
-                    <img id="ml-img" src="" alt="" hidden />
-                    <div class="memory-empty-state" id="ml-empty">
-                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="18" height="18" rx="2" />
-                        <circle cx="8.5" cy="8.5" r="1.5" />
-                        <polyline points="21 15 16 10 5 21" />
-                      </svg>
-                      <strong>Foto Dokumentasi Belum Diunggah</strong>
-                      <span>Tambahkan foto Raker resmi pada <code>config.js → event.memories</code> untuk menampilkannya
-                        di
-                        sini.</span>
-                    </div>
-                  </div>
-                  <div class="memory-lightbox-meta">
-                    <div>
-                      <span class="ml-meta-year" id="ml-year">Arsip Raker</span>
-                      <p class="ml-meta-caption" id="ml-caption"></p>
-                    </div>
-                    <div class="ml-nav-controls">
-                      <span class="ml-counter" id="ml-counter">1 / 4</span>
-                      <button type="button" class="btn-step" id="ml-prev" aria-label="Foto sebelumnya">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="15 18 9 12 15 6" />
-                        </svg>
-                      </button>
-                      <button type="button" class="btn-step" id="ml-next" aria-label="Foto berikutnya">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="9 18 15 12 9 6" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
+  <div class="modal-backdrop" id="memory-lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="ml-title"
+    hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="ml-kicker">Raker Memories</span>
+          <h3 id="ml-title">Dokumentasi Raker</h3>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="memory-lightbox-modal"
+          aria-label="Tutup galeri memori">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="memory-lightbox-stage">
+          <div class="memory-lightbox-frame" id="ml-frame">
+            <img id="ml-img" src="" alt="" hidden />
+            <div class="memory-empty-state" id="ml-empty">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <strong>Foto Dokumentasi Belum Diunggah</strong>
+              <span>Tambahkan foto Raker resmi pada <code>config.js → event.memories</code> untuk menampilkannya
+                di
+                sini.</span>
             </div>
           </div>
+          <div class="memory-lightbox-meta">
+            <div>
+              <span class="ml-meta-year" id="ml-year">Arsip Raker</span>
+              <p class="ml-meta-caption" id="ml-caption"></p>
+            </div>
+            <div class="ml-nav-controls">
+              <span class="ml-counter" id="ml-counter">1 / 4</span>
+              <button type="button" class="btn-step" id="ml-prev" aria-label="Foto sebelumnya">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+              <button type="button" class="btn-step" id="ml-next" aria-label="Foto berikutnya">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-          <!-- ===================================================================
+  <!-- ===================================================================
        MODAL 5: DE DJOKJA HOTEL POLAROID LIGHTBOX
        =================================================================== -->
-          <div class="modal-backdrop" id="hotel-photo-modal" role="dialog" aria-modal="true" aria-labelledby="hpm-title"
-            hidden>
-            <div class="modal-dialog modal-md hotel-modal-dialog">
-              <div class="modal-header">
-                <div>
-                  <span class="modal-kicker">Venue Eksplorasi</span>
-                  <h3 id="hpm-title">De Djokja Hotel</h3>
-                </div>
-                <button type="button" class="btn-close-modal" data-close-modal="hotel-photo-modal"
-                  aria-label="Tutup preview foto hotel">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              </div>
+  <div class="modal-backdrop" id="hotel-photo-modal" role="dialog" aria-modal="true" aria-labelledby="hpm-title" hidden>
+    <div class="modal-dialog modal-md hotel-modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Venue Eksplorasi</span>
+          <h3 id="hpm-title">De Djokja Hotel</h3>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="hotel-photo-modal"
+          aria-label="Tutup preview foto hotel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
 
-              <div class="modal-body">
-                <div class="hotel-modal-frame">
-                  <img src="assets/de-djokja-hotel.webp" alt="Eksterior Grand Hotel De Djokja Yogyakarta"
-                    class="hotel-modal-img" />
-                  <div class="hotel-modal-caption">
-                    <strong>Grand Hotel De Djokja · Yogyakarta</strong>
-                    <p>Main Venue RAKER PT SIBA SURYA 2027 (11–13 Januari 2027). Bangunan ikonik bergaya kolonial-Jawa
-                      klasik
-                      sejak 1911 di kawasan jantung budaya Yogyakarta.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+      <div class="modal-body">
+        <div class="hotel-modal-frame">
+          <img src="assets/de-djokja-hotel.webp" alt="Eksterior Grand Hotel De Djokja Yogyakarta"
+            class="hotel-modal-img" />
+          <div class="hotel-modal-caption">
+            <strong>Grand Hotel De Djokja · Yogyakarta</strong>
+            <p>Main Venue RAKER PT SIBA SURYA 2027 (11–13 Januari 2027). Bangunan ikonik bergaya kolonial-Jawa
+              klasik
+              sejak 1911 di kawasan jantung budaya Yogyakarta.</p>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-          <!-- Ambient Background Sound -->
-          <audio id="bgm-audio" src="assets/bgm-raker.m4a" loop preload="auto"></audio>
+  <!-- Ambient Background Sound -->
+  <audio id="bgm-audio" src="assets/bgm-raker.m4a" loop preload="auto"></audio>
 
-          <!-- Toast Notification -->
-          <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-          <!-- Scripts -->
-          <script src="config.js?v=20261127d"></script>
-          <script src="js/default-data.js?v=20261127d"></script>
-          <script src="js/csv.js?v=20261127d"></script>
-          <script src="js/sheets.js?v=20261127d"></script>
-          <script src="js/field-map.js?v=20261127d"></script>
-          <script src="js/participants.js?v=20261127d"></script>
-          <script src="js/app.js?v=20261127d"></script>
+  <!-- Scripts -->
+  <script src="config.js?v=20261203a"></script>
+  <script src="js/default-data.js?v=20261203a"></script>
+  <script src="js/csv.js?v=20261203a"></script>
+  <script src="js/sheets.js?v=20261203a"></script>
+  <script src="js/field-map.js?v=20261203a"></script>
+  <script src="js/participants.js?v=20261203a"></script>
+  <script src="js/app.js?v=20261203a"></script>
 </body>
 
 </html>
