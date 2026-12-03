@@ -5422,21 +5422,27 @@ main,
   0% {
     translate: 0 0;
   }
+
   10% {
     translate: -18px 0;
   }
+
   50% {
     translate: 135vw 0;
   }
+
   50.01% {
     translate: -120vw 0;
   }
+
   53% {
     translate: -110vw 0;
   }
+
   92% {
     translate: 10px 0;
   }
+
   100% {
     translate: 0 0;
   }
@@ -6076,4 +6082,18 @@ main,
   .ri-loc {
     font-size: 0.72rem;
   }
+}
+
+/* Header Ambient Background Sound Mute/Unmute Button */
+.bgm-header-btn .bgm-icon-on {
+  display: none;
+}
+
+.bgm-header-btn.is-playing .bgm-icon-on {
+  display: block;
+  color: var(--siba-red, #C82027);
+}
+
+.bgm-header-btn.is-playing .bgm-icon-off {
+  display: none;
 }

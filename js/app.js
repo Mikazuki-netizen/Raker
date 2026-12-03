@@ -32,6 +32,7 @@
     window.RakerParticipants.init(window.RAKER_DEFAULT_DATA.peserta, openParticipantModal);
 
     setupOpeningCurtain();
+    setupBackgroundAudio();
     setupMemoriesGallery();
     bindGlobalInteractions();
     populateSheetFormFromSettings();
@@ -636,6 +637,80 @@
     };
     curtain.addEventListener("click", dismiss, { once: true });
     setTimeout(dismiss, 2000);
+  }
+
+  function setupBackgroundAudio() {
+    const audio = document.getElementById("bgm-audio");
+    const toggleBtn = document.getElementById("bgm-toggle-btn");
+    if (!audio || !toggleBtn) return;
+
+    const AMBIENT_VOLUME = 0.16;
+    let userMuted = false;
+    let fadeTimer = null;
+
+    const updateBtnState = (playing) => {
+      toggleBtn.classList.toggle("is-playing", playing);
+      toggleBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    };
+
+    const fadeInPlay = () => {
+      if (userMuted || !audio.paused) return;
+      audio.volume = 0;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            updateBtnState(true);
+            clearInterval(fadeTimer);
+            fadeTimer = setInterval(() => {
+              if (audio.paused || userMuted) {
+                clearInterval(fadeTimer);
+                return;
+              }
+              if (audio.volume + 0.02 >= AMBIENT_VOLUME) {
+                audio.volume = AMBIENT_VOLUME;
+                clearInterval(fadeTimer);
+              } else {
+                audio.volume += 0.02;
+              }
+            }, 90);
+          })
+          .catch(() => {
+            updateBtnState(false);
+          });
+      }
+    };
+
+    // Attempt immediate ambient playback; fall back to first user interaction if browser blocks autoplay
+    fadeInPlay();
+
+    const unlockOnInteract = (e) => {
+      if (e.target && toggleBtn.contains(e.target)) return;
+      if (!userMuted && audio.paused) {
+        fadeInPlay();
+      }
+      if (!audio.paused) {
+        document.removeEventListener("click", unlockOnInteract);
+        document.removeEventListener("touchstart", unlockOnInteract);
+        document.removeEventListener("keydown", unlockOnInteract);
+      }
+    };
+
+    document.addEventListener("click", unlockOnInteract);
+    document.addEventListener("touchstart", unlockOnInteract, { passive: true });
+    document.addEventListener("keydown", unlockOnInteract);
+
+    toggleBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        userMuted = false;
+        fadeInPlay();
+      } else {
+        userMuted = true;
+        clearInterval(fadeTimer);
+        audio.pause();
+        updateBtnState(false);
+      }
+    });
   }
 
   let activeMemoryIdx = 0;
