@@ -5772,14 +5772,7 @@ main,
 }
 
 .footer-doodle-panorama {
-  position: absolute;
-  inset: 0;
-  background-image: url("../assets/bg-batik-parang.webp");
-  background-repeat: repeat-x;
-  background-size: 520px auto;
-  opacity: 0.06;
-  pointer-events: none;
-  animation: doodleDrift 55s linear infinite;
+  display: none;
 }
 
 .footer-kicker {
