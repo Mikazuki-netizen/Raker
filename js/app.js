@@ -59,6 +59,27 @@
   }
 
   function bindGlobalInteractions() {
+    // Interactive Bus Overtake Animation (Click bus to speed up & overtake truck)
+    const busRig = document.getElementById("px-bus-rig");
+    if (busRig) {
+      const triggerOvertake = () => {
+        if (busRig.classList.contains("is-overtaking")) return;
+        busRig.classList.add("is-overtaking");
+      };
+      busRig.addEventListener("click", triggerOvertake);
+      busRig.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerOvertake();
+        }
+      });
+      busRig.addEventListener("animationend", (e) => {
+        if (e.animationName === "pxBusOvertake") {
+          busRig.classList.remove("is-overtaking");
+        }
+      });
+    }
+
     // Dress Code jump-to-route buttons (stop propagation so card preview doesn't open)
     document.querySelectorAll("[data-jump-day]").forEach((btn) => {
       btn.addEventListener("click", (e) => {

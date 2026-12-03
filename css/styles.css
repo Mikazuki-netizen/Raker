@@ -3507,7 +3507,7 @@ main,
   z-index: 0;
 }
 
-.pm-idcard-dialog > * {
+.pm-idcard-dialog>* {
   position: relative;
   z-index: 1;
 }
@@ -5388,12 +5388,58 @@ main,
   pointer-events: none;
 }
 
-/* 1. Bus Pariwisata Rig (Mengawal Tepat di Belakang Truk) */
+/* 1. Bus Pariwisata Rig (Mengawal Tepat di Belakang Truk — Klik untuk Menyalip) */
 .px-bus-rig {
   position: relative;
   width: 47%;
   flex-shrink: 0;
+  z-index: 6;
+  pointer-events: auto;
+  cursor: pointer;
   animation: pxBusBounce 0.38s steps(2, end) 0.08s infinite;
+  transition: filter 180ms ease;
+}
+
+.px-bus-rig:hover .px-bus-sprite {
+  filter: drop-shadow(0 5px 0 rgba(48, 32, 23, 0.25)) brightness(1.04);
+}
+
+.px-bus-rig.is-overtaking {
+  animation:
+    pxBusBounce 0.22s steps(2, end) infinite,
+    pxBusOvertake 3.4s cubic-bezier(0.35, 0, 0.2, 1) forwards;
+}
+
+.px-bus-rig.is-overtaking .px-bus-wheel-spin {
+  animation-duration: 0.14s;
+}
+
+.px-bus-rig.is-overtaking .px-dust {
+  animation-duration: 0.25s;
+}
+
+@keyframes pxBusOvertake {
+  0% {
+    translate: 0 0;
+  }
+  10% {
+    translate: -18px 0;
+  }
+  50% {
+    translate: 135vw 0;
+  }
+  50.01% {
+    translate: -120vw 0;
+  }
+  53% {
+    translate: -110vw 0;
+  }
+  92% {
+    translate: 10px 0;
+  }
+  100% {
+    translate: 0 0;
+  }
 }
 
 @keyframes pxBusBounce {
@@ -5448,6 +5494,7 @@ main,
   position: relative;
   width: 50%;
   flex-shrink: 0;
+  z-index: 4;
   animation: pxTruckBounce 0.34s steps(2, end) infinite;
 }
 
