@@ -48,7 +48,7 @@ window.RAKER_CONFIG = {
       },
       {
         day: 2,
-        date: "Senin, 12 Jan 2027",
+        date: "Selasa, 12 Jan 2027",
         label: "Day 2 · Raker Inti & Diskusi",
         attire: "Seragam Kantor / Korporat",
         notes: "Gunakan ID Card peserta selama seluruh rangkaian sidang pleno dan komisi.",
@@ -56,7 +56,7 @@ window.RAKER_CONFIG = {
       },
       {
         day: 3,
-        date: "Selasa, 13 Jan 2027",
+        date: "Rabu, 13 Jan 2027",
         label: "Day 3 · Penutupan & Adat Jogja",
         attire: "Pria: Surjan / Beskap · Wanita: Janggan / Kutu Baru, Celana / Rok Kain",
         notes: "Nuansa busana tradisional Yogyakarta sebelum agenda penutupan & kepulangan.",
