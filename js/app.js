@@ -266,6 +266,58 @@
 
   function setupDressCodeDeck() {
     window.selectDressCodeDeck(1);
+    setupDressCodeParallax();
+  }
+
+  function setupDressCodeParallax() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = Array.from(document.querySelectorAll("#dresscode-grid .dresscode-card"));
+    if (!cards.length) return;
+
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (canHover) {
+      cards.forEach((card) => {
+        const imgs = Array.from(card.querySelectorAll(".dc-thumb-strip img"));
+        if (!imgs.length) return;
+
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-ny * 4).toFixed(2)}deg) rotateY(${(nx * 5).toFixed(2)}deg) translateY(-4px)`;
+          imgs.forEach((img) => {
+            img.style.transform = `translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 12).toFixed(1)}px, 0) scale(1.07)`;
+          });
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+          imgs.forEach((img) => {
+            img.style.transform = "";
+          });
+        });
+      });
+    }
+
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const vh = window.innerHeight || 800;
+        cards.forEach((card) => {
+          if (card.matches(":hover")) return;
+          const rect = card.getBoundingClientRect();
+          if (rect.bottom < 0 || rect.top > vh) return;
+          const progress = ((rect.top + rect.height / 2) / vh) - 0.5;
+          const offsetY = Math.max(-10, Math.min(10, progress * -14));
+          card.querySelectorAll(".dc-thumb-strip img").forEach((img) => {
+            img.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0) scale(1.03)`;
+          });
+        });
+      });
+    }, { passive: true });
   }
 
   function populateSheetFormFromSettings() {

@@ -23,45 +23,43 @@ window.RakerFieldMap = (function () {
     pulang: "Kepulangan"
   };
 
-  // Physical venues on the Central Java (Semarang -> Yogyakarta) Expedition Map
+  // Physical venues on the 1:1 Roadmap Raker 2027 (1024 x 575)
   const VENUES = {
     SEM: {
       id: "SEM",
-      name: "Semarang",
-      typeLabel: "Keberangkatan & Kepulangan",
-      x: 425,
-      y: 112,
-      color: "#d97706",
+      name: "Terminal Jombor",
+      typeLabel: "Keberangkatan (Semarang - Jogja)",
+      x: 498,
+      y: 128,
+      color: "#C8102E",
       confirmed: true
     },
     HOTEL: {
       id: "HOTEL",
-      name: "De Djokja Hotel",
-      typeLabel: "Main Venue · Yogyakarta",
-      x: 430,
-      y: 368,
-      color: "#C82027",
+      name: "De Djokja Hotel, Jogja",
+      typeLabel: "Lokasi Utama Raker 2027",
+      x: 497,
+      y: 332,
+      color: "#17365D",
       confirmed: true
     },
     RESTO: {
       id: "RESTO",
-      name: "External Restaurant",
-      typeLabel: "Restoran Eksternal",
-      x: 625,
-      y: 326,
-      color: "#B58A53",
-      confirmed: false,
-      statusText: "Menunggu Konfirmasi Lokasi"
+      name: "The Allabun Resto Jogja",
+      typeLabel: "Makan Malam di Resto · Day 2",
+      x: 708,
+      y: 304,
+      color: "#C8102E",
+      confirmed: true
     },
     TOURISM_01: {
       id: "TOURISM_01",
-      name: "Tourism Destination 1",
-      typeLabel: "Wisata & Oleh-oleh",
-      x: 275,
-      y: 386,
-      color: "#B58A53",
-      confirmed: false,
-      statusText: "Menunggu Kepastian Destinasi"
+      name: "Malioboro",
+      typeLabel: "Wisata & Oleh-oleh · Day 3",
+      x: 320,
+      y: 368,
+      color: "#17365D",
+      confirmed: true
     },
     TOURISM_02: {
       id: "TOURISM_02",
@@ -69,13 +67,13 @@ window.RakerFieldMap = (function () {
       typeLabel: "Wisata Opsional",
       x: 570,
       y: 428,
-      color: "#89502E",
+      color: "#59616B",
       confirmed: false,
       statusText: "Opsional"
     }
   };
 
-  const OVERVIEW_VIEWBOX = { x: 0, y: 0, w: 920, h: 520 };
+  const OVERVIEW_VIEWBOX = { x: 0, y: 0, w: 1024, h: 575 };
   let currentViewBox = { ...OVERVIEW_VIEWBOX };
   let cameraAnimId = null;
   let busAnimId = null;
@@ -166,6 +164,19 @@ window.RakerFieldMap = (function () {
       });
     }
 
+    if (els.svg) {
+      els.svg.querySelectorAll(".map-venue-card[data-venue-id]").forEach((card) => {
+        const vId = card.getAttribute("data-venue-id");
+        card.addEventListener("click", () => selectLocationMarker(vId));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectLocationMarker(vId);
+          }
+        });
+      });
+    }
+
     window.addEventListener("resize", updateTabIndicator);
   }
 
@@ -204,7 +215,7 @@ window.RakerFieldMap = (function () {
     const loc = (item.lokasi || "").toLowerCase();
     const title = (item.judul || "").toLowerCase();
     if (item.fase === "berangkat" || item.fase === "pulang" || loc.includes("semarang")) return "SEM";
-    if (loc.includes("resto") && !loc.includes("djokja") || loc.includes("external")) return "RESTO";
+    if (title.includes("makan malam di resto") || loc.includes("allabun") || loc.includes("external") || loc.trim() === "resto") return "RESTO";
     if (loc.includes("tambahan") || title.includes("additional") || title.includes("opsional")) return "TOURISM_02";
     if (loc.includes("wisata") || loc.includes("tourism") || title.includes("wisata") || title.includes("oleh-oleh")) return "TOURISM_01";
     return "HOTEL";
@@ -292,7 +303,7 @@ window.RakerFieldMap = (function () {
     const hasT1 = locationGroups.some((g) => g.venue.id === "TOURISM_01");
     const hasT2 = locationGroups.some((g) => g.venue.id === "TOURISM_02");
 
-    // Confirmed Semarang <-> De Djokja Hotel route
+    // Illustrated Asphalt Road & Active Crimson Route
     let confirmedD = "";
     if (hasSem && hasHotel) {
       const isReturnOnly = activeDay === "Day 3";
@@ -300,28 +311,23 @@ window.RakerFieldMap = (function () {
         ? buildCurve(hotel, sem, 36)
         : buildCurve(sem, hotel, -36);
     }
+    if (hasHotel && hasResto) {
+      confirmedD += (confirmedD ? " " : "") + buildCurve(hotel, resto, -18);
+    }
+    if (hasHotel && hasT1) {
+      confirmedD += (confirmedD ? " " : "") + buildCurve(hotel, t1, 20);
+    }
     els.basePath.setAttribute("d", confirmedD);
     els.activePath.setAttribute("d", confirmedD);
 
     // Progressive SVG path draw animation
     if (confirmedD && els.activePath.getTotalLength) {
-      const len = els.activePath.getTotalLength();
-      els.activePath.style.strokeDasharray = String(len);
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        els.activePath.style.strokeDashoffset = String(len);
-        requestAnimationFrame(() => {
-          els.activePath.style.transition = "stroke-dashoffset 800ms cubic-bezier(0.645, 0.045, 0.355, 1)";
-          els.activePath.style.strokeDashoffset = "0";
-        });
-      } else {
-        els.activePath.style.strokeDashoffset = "0";
-      }
+      els.activePath.style.strokeDasharray = "8 7";
+      els.activePath.style.strokeDashoffset = "0";
     }
 
-    // Unconfirmed placeholder dashed segments (never claim exact geography)
+    // Optional dashed segment only if TOURISM_02 exists
     let unconfD = "";
-    if (hasHotel && hasResto) unconfD += buildCurve(hotel, resto, -18) + " ";
-    if (hasHotel && hasT1) unconfD += buildCurve(hotel, t1, 20) + " ";
     if (hasT1 && hasT2) unconfD += buildCurve(t1, t2, 24) + " ";
     els.unconfirmedPath.setAttribute("d", unconfD.trim());
 
@@ -732,7 +738,9 @@ window.RakerFieldMap = (function () {
       const color = PHASE_COLORS[item.fase] || "#287D65";
       const globalIdx = allItems.findIndex((x) => x.id === item.id);
       const seqNum = globalIdx >= 0 ? String(globalIdx + 1).padStart(2, "0") : String(idx + 1).padStart(2, "0");
-      const month = (item.tanggal ? item.tanggal.split(" ")[1] : "JAN").toUpperCase() || "JAN";
+      const dateParts = (item.tanggal || "").trim().split(/\s+/);
+      const badgeDay = dateParts[0] && /^\d+$/.test(dateParts[0]) ? dateParts[0].padStart(2, "0") : seqNum;
+      const month = (dateParts[1] || "JAN").toUpperCase();
       const cleanTime = (item.waktu || "").replace(/\s*-\s*/g, " – ");
       const dateDisplay = (item.hari || "Day 1") + (item.tanggal ? " • " + item.tanggal : "");
 
@@ -741,8 +749,8 @@ window.RakerFieldMap = (function () {
           '<span class="ri-dot" style="background:' + color + '"></span>' +
         '</div>' +
         '<div class="ri-badge" style="background:' + color + '">' +
-          '<span class="ri-badge-num">' + seqNum + '</span>' +
-          '<span class="ri-badge-month">' + month + '</span>' +
+          '<span class="ri-badge-num">' + escapeHtml(badgeDay) + '</span>' +
+          '<span class="ri-badge-month">' + escapeHtml(month) + '</span>' +
         '</div>' +
         '<div class="ri-body">' +
           '<div class="ri-header-row">' +

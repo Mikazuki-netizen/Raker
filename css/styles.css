@@ -1948,11 +1948,10 @@ main,
 
 .fieldmap-viewport {
   position: relative;
-  border-radius: 8px;
-  /* Concentric: 24px outer - 16px padding = 8px */
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  background: #f6f3ec;
+  border: 2px solid rgba(23, 54, 93, 0.22);
+  background: #EAF5FF;
 }
 
 .fieldmap-svg {
@@ -1963,56 +1962,67 @@ main,
 }
 
 .zone-title {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  fill: #6e7885;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: #17365D;
 }
 
 .zone-title.is-venue {
-  fill: #0b5a54;
+  fill: #C8102E;
 }
 
 .zone-sub {
-  font-size: 11px;
-  fill: #4a5562;
-  font-weight: 500;
+  font-size: 10.5px;
+  fill: #17365D;
+  font-weight: 600;
 }
 
 .subzone-label {
   font-size: 11.5px;
   font-weight: 700;
-  fill: #14191f;
+  fill: #17365D;
 }
 
 .subzone-sub {
   font-size: 9.5px;
-  fill: #5a6573;
+  fill: #59616B;
 }
 
 .route-base-path {
   fill: none;
-  stroke: rgba(84, 43, 24, 0.22);
-  stroke-width: 4;
-  stroke-dasharray: 8 6;
+  stroke: #C8102E;
+  stroke-width: 11;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px #FFFFFF) drop-shadow(0 2px 4px rgba(23, 54, 93, 0.2));
 }
 
 .route-unconfirmed-path {
   fill: none;
-  stroke: rgba(181, 138, 83, 0.72);
-  stroke-width: 2.5;
+  stroke: rgba(89, 97, 107, 0.5);
+  stroke-width: 3;
   stroke-dasharray: 5 5;
   stroke-linecap: round;
 }
 
 .route-active-path {
   fill: none;
-  stroke: var(--siba-red, #C82027);
-  stroke-width: 4;
+  stroke: #FFFFFF;
+  stroke-width: 2.5;
+  stroke-dasharray: 8 7;
   stroke-linecap: round;
   transition: opacity var(--dur-ui) var(--ease-out-cubic);
+}
+
+.map-venue-card {
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+
+.map-venue-card:hover {
+  opacity: 0.96;
 }
 
 .map-vehicle-bus {
@@ -2028,13 +2038,33 @@ main,
 }
 
 .halo-ring-outer {
-  fill: rgba(200, 32, 39, 0.12);
-  stroke: rgba(200, 32, 39, 0.48);
-  stroke-width: 1.6;
+  fill: rgba(200, 16, 46, 0.24);
+  stroke: rgba(200, 16, 46, 0.55);
+  stroke-width: 1.5;
+  animation: haloPulse 1.6s ease-in-out infinite;
 }
 
 .halo-ring-inner {
-  fill: rgba(200, 32, 39, 0.18);
+  fill: rgba(255, 215, 0, 0.28);
+  stroke: #C8102E;
+  stroke-width: 2;
+}
+
+@keyframes haloPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
+.map-pin.is-active .map-pin-circle {
+  filter: drop-shadow(0 0 8px rgba(200, 16, 46, 0.9)) drop-shadow(0 0 14px rgba(255, 215, 0, 0.7));
+  stroke: #FFFFFF;
+  stroke-width: 2.2;
 }
 
 /* Map Waypoint Pin */
@@ -2288,43 +2318,65 @@ main,
 
 .rundown-search-wrap {
   position: relative;
-  width: 220px;
+  width: 215px;
   max-width: 100%;
   flex-shrink: 0;
+  transition: width 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rundown-search-wrap:focus-within {
+  width: 268px;
 }
 
 .rundown-search-icon {
   position: absolute;
-  left: 12px;
+  left: 13px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94765B;
+  color: rgba(255, 245, 227, 0.72);
   pointer-events: none;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+.rundown-search-wrap:focus-within .rundown-search-icon {
+  color: #FFFFFF;
+  transform: translateY(-50%) scale(1.06);
 }
 
 .rundown-search-input {
   width: 100%;
-  min-height: 38px;
-  padding: 7px 14px 7px 34px;
-  border-radius: 999px;
-  border: 1px solid #DCC49B;
-  background: #FFFBF2;
-  color: #40291E;
-  font-size: 0.82rem;
+  min-height: 40px;
+  padding: 8px 14px 8px 38px;
+  border-radius: 6px;
+  border: 1px solid rgba(220, 196, 155, 0.45);
+  background: rgba(32, 20, 15, 0.92);
+  color: #FFF5E3;
+  font-size: 0.83rem;
   font-family: inherit;
-  transition: all 180ms ease;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 12px rgba(48, 32, 23, 0.14);
+  transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
 }
 
 .rundown-search-input::placeholder {
-  color: #94765B;
-  opacity: 0.8;
+  color: rgba(255, 245, 227, 0.58);
+}
+
+.rundown-search-input:hover {
+  background: rgba(24, 15, 11, 0.96);
+  border-color: rgba(220, 196, 155, 0.75);
 }
 
 .rundown-search-input:focus {
   outline: none;
-  border-color: #79352A;
-  background: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(121, 53, 42, 0.12);
+  border-color: #C82027;
+  background: #140D0A;
+  box-shadow: 0 6px 20px rgba(20, 13, 10, 0.28), 0 0 0 2px rgba(200, 32, 39, 0.25);
+}
+
+.rundown-search-input::-webkit-search-cancel-button {
+  filter: invert(1) opacity(0.7);
+  cursor: pointer;
 }
 
 .rundown-timeline-wrap {
@@ -3338,18 +3390,21 @@ main,
 /* Dress Code Thumbnail Strip & Torn-Paper Clipping Lookbook Modal */
 .dc-thumb-strip {
   position: relative;
-  height: 120px;
+  height: 340px;
   border-radius: 10px;
   overflow: hidden;
-  background: var(--bg-alt);
+  background: #dcdbe2;
+  perspective: 900px;
 }
 
 .dc-thumb-strip img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 12%;
+  object-fit: contain;
+  object-position: center center;
+  background: #dcdbe2;
   display: block;
+  will-change: transform;
   outline: 1px solid oklch(0 0 0 / 0.1);
   outline-offset: -1px;
 }
@@ -3357,7 +3412,8 @@ main,
 .dc-thumb-strip.is-split-4 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3px;
+  gap: 4px;
+  background: #dcdbe2;
 }
 
 .dc-thumb-badge {
@@ -3492,10 +3548,10 @@ main,
 .torn-paper-clip img {
   width: 100%;
   height: auto;
-  max-height: 440px;
+  max-height: 560px;
   object-fit: contain;
   object-position: center;
-  background: #f6f1e7;
+  background: #dcdbe2;
   display: block;
   outline: 1px solid oklch(0 0 0 / 0.1);
   outline-offset: -1px;
@@ -3551,7 +3607,7 @@ main,
 
   .torn-paper-clip img {
     height: auto;
-    max-height: 58vh;
+    max-height: 64vh;
     object-fit: contain;
   }
 }
@@ -3654,14 +3710,15 @@ main,
   }
 
   .dresscode-grid .dresscode-card .dc-thumb-strip {
-    height: 240px;
+    height: 320px;
     border-radius: 12px;
+    background: #dcdbe2;
   }
 
   .dresscode-grid .dresscode-card .dc-thumb-strip img {
     object-fit: contain;
     object-position: center;
-    background: #f6f1e7;
+    background: #dcdbe2;
   }
 
   .dresscode-grid .dresscode-card.is-deck-front {
@@ -4028,14 +4085,15 @@ main,
     justify-content: flex-start;
   }
 
-  .rundown-search-wrap {
+  .rundown-search-wrap,
+  .rundown-search-wrap:focus-within {
     width: 100%;
   }
 
   .rundown-search-input {
     width: 100%;
-    min-height: 38px;
-    font-size: 0.82rem;
+    min-height: 40px;
+    font-size: 0.84rem;
   }
 
   .rundown-list {
@@ -4432,7 +4490,7 @@ main,
   z-index: 8;
   padding: 14px 0 18px;
   background: linear-gradient(to bottom, rgba(233, 215, 183, 0.55), rgba(243, 229, 200, 0.25));
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: none;
   overflow: hidden;
 }
 
@@ -4731,7 +4789,7 @@ main,
 }
 
 .dresscode-card .dc-thumb-strip img {
-  transition: transform 380ms var(--ease-out-cubic);
+  transition: transform 320ms var(--ease-out-cubic);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4741,7 +4799,7 @@ main,
   }
 
   .dresscode-card:hover .dc-thumb-strip img {
-    transform: scale(1.04);
+    transform: scale(1.06);
   }
 }
 
@@ -5228,8 +5286,8 @@ main,
    ========================================================================== */
 
 .fieldmap-viewport {
-  border: 2px solid rgba(137, 80, 46, 0.25);
-  box-shadow: inset 0 0 24px rgba(181, 138, 83, 0.14);
+  border: 2px solid rgba(23, 54, 93, 0.22);
+  box-shadow: inset 0 0 24px rgba(23, 54, 93, 0.08);
 }
 
 .table-card {

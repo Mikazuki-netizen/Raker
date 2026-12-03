@@ -58,7 +58,7 @@ window.RAKER_CONFIG = {
         day: 3,
         date: "Selasa, 13 Jan 2027",
         label: "Day 3 · Penutupan & Adat Jogja",
-        attire: "Co: Surjan / Beskap · Ce: Janggan / Kutu Baru, Celana / Rok Kain",
+        attire: "Pria: Surjan / Beskap · Wanita: Janggan / Kutu Baru, Celana / Rok Kain",
         notes: "Nuansa busana tradisional Yogyakarta sebelum agenda penutupan & kepulangan.",
         accent: "day3"
       }
