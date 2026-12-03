@@ -642,14 +642,14 @@ code {
   }
 }
 
-/* Full-page loopable Vintage Jogja Doodle Background */
+/* Full-page loopable Vintage Batik Parang Background */
 @keyframes doodleDrift {
   0% {
     background-position: 0 0;
   }
 
   100% {
-    background-position: 640px 210px;
+    background-position: 480px 480px;
   }
 }
 
@@ -657,9 +657,9 @@ code {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background-image: url("../assets/bg-doodle-jogja.jpg");
+  background-image: url("../assets/bg-batik-parang.jpg");
   background-repeat: repeat;
-  background-size: 640px auto;
+  background-size: 480px 480px;
   mix-blend-mode: multiply;
   opacity: 0.085;
   pointer-events: none;
@@ -2397,7 +2397,7 @@ main,
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 8px 8px 24px 30px;
+  padding: 8px 8px 24px 8px;
   position: relative;
   scrollbar-width: thin;
   scrollbar-color: #DCC49B transparent;
@@ -2418,16 +2418,8 @@ main,
 }
 
 .rundown-list::before {
-  content: "";
-  position: absolute;
-  left: 12px;
-  top: 24px;
-  bottom: 30px;
-  width: 2px;
-  background: #B88A4B;
-  opacity: 0.45;
-  border-radius: 2px;
-  pointer-events: none;
+  content: none;
+  display: none;
 }
 
 .rundown-item {
@@ -2972,62 +2964,92 @@ main,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  font-size: 0.74rem;
-  font-weight: 600;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
 .gender-pill.is-male {
-  background: #EFF6FF;
   color: #1E40AF;
-  border: 1px solid rgba(30, 64, 175, 0.2);
 }
 
 .gender-pill.is-female {
-  background: #FDF2F8;
   color: #9D174D;
-  border: 1px solid rgba(157, 23, 77, 0.2);
 }
 
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3.5px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 0.75rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
+  color: var(--ink-primary);
 }
 
 .status-pill.is-bod {
-  background: #FFFBEB;
   color: #92400E;
-  border: 1px solid rgba(180, 83, 9, 0.35);
-  box-shadow: 0 1px 3px rgba(180, 83, 9, 0.12);
 }
 
 .status-pill.is-panitia {
-  background: #FEF2F2;
-  color: #991B1B;
-  border: 1px solid rgba(153, 27, 27, 0.32);
+  position: relative;
+  padding: 4px 12px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #F8E39A 0%, #E7BE5A 100%);
+  color: #3D220A;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid #C89B3C;
+  box-shadow: 0 2px 6px rgba(180, 130, 30, 0.22);
+}
+
+.panitia-crown-icon {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(66, 32, 6, 0.3));
+  transform-origin: center bottom;
+  animation: crownJump 1.4s ease-in-out infinite;
+}
+
+@keyframes crownJump {
+  0%, 100% {
+    transform: rotate(18deg) translateY(0) scale(1);
+  }
+  40% {
+    transform: rotate(22deg) translateY(-4px) scale(1.08);
+  }
+  65% {
+    transform: rotate(16deg) translateY(-1px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panitia-crown-icon {
+    animation: none;
+    transform: rotate(18deg);
+  }
 }
 
 .status-pill.is-peserta,
 .status-pill.is-confirmed {
-  background: #F0FDF4;
   color: #166534;
-  border: 1px solid rgba(22, 101, 52, 0.28);
 }
 
 .status-pill.is-pending {
-  background: var(--accent-gold-soft);
   color: var(--accent-gold);
 }
 
 .status-pill.is-absent {
-  background: var(--accent-crimson-soft);
   color: var(--accent-crimson);
 }
 
@@ -4097,14 +4119,12 @@ main,
   }
 
   .rundown-list {
-    padding: 6px 4px 20px 24px;
+    padding: 6px 4px 20px 4px;
     gap: 12px;
   }
 
   .rundown-list::before {
-    left: 8px;
-    top: 20px;
-    bottom: 26px;
+    display: none;
   }
 
   .ri-timeline-node {
@@ -5542,12 +5562,12 @@ main,
   }
 
   .rundown-list {
-    padding: 4px 2px 16px 20px;
+    padding: 4px 2px 16px 4px;
     gap: 10px;
   }
 
   .rundown-list::before {
-    left: 6px;
+    display: none;
   }
 
   .ri-timeline-node {

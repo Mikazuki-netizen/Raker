@@ -250,6 +250,10 @@ window.RakerParticipants = (function () {
 
       const roleText = p.peran || p.status || "Peserta";
       const statusClass = getStatusClass(roleText);
+      const crownHtml =
+        statusClass === "is-panitia"
+          ? '<svg class="panitia-crown-icon" width="15" height="15" viewBox="0 0 24 24" fill="#EAB308" stroke="#422006" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/><line x1="2" y1="21" x2="22" y2="21"/></svg>'
+          : "";
       const isFemale =
         String(p.gender || "").toLowerCase().includes("f") ||
         String(p.gender || "").toLowerCase().includes("perempuan") ||
@@ -265,7 +269,7 @@ window.RakerParticipants = (function () {
         '<td><span class="dept-text">' + escapeHtml(p.divisi) + "</span></td>" +
         '<td><span class="job-position-text">' + escapeHtml(p.jabatan) + "</span></td>" +
         '<td class="td-center"><span class="gender-pill ' + genderClass + '">' + escapeHtml(genderLabel) + "</span></td>" +
-        '<td class="td-center"><span class="status-pill ' + statusClass + '">' + escapeHtml(roleText) + "</span></td>";
+        '<td class="td-center"><span class="status-pill ' + statusClass + '">' + escapeHtml(roleText) + crownHtml + "</span></td>";
 
       const openRow = () => {
         if (typeof onRowInspect === "function") onRowInspect(p);

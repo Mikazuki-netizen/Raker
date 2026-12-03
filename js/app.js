@@ -418,7 +418,7 @@
 
     if (isDay2) {
       const isLeader = activeDay2Variant === "leader";
-      if (title) title.textContent = isLeader ? "Seragam Leader (Cewe & Cowo)" : "Seragam Karyawan (Cewe & Cowo)";
+      if (title) title.textContent = isLeader ? "Seragam Leader Pria dan Wanita" : "Seragam Karyawan Pria dan Wanita";
       if (desc) {
         desc.textContent = isLeader
           ? "Kemeja formal maroon lengan panjang dengan bordir merah SIBA SURYA & celana hitam."
@@ -427,8 +427,8 @@
       if (img) {
         img.src = isLeader ? "assets/dresscode-day2-leader.jpg" : "assets/dresscode-day2-karyawan.jpg";
         img.alt = isLeader
-          ? "Preview model cewe dan cowo mengenakan Seragam Leader"
-          : "Preview model cewe dan cowo mengenakan Seragam Karyawan";
+          ? "Preview model Pria dan Wanita mengenakan Seragam Leader"
+          : "Preview model Pria dan Wanita mengenakan Seragam Karyawan";
       }
       document.querySelectorAll("[data-dc-variant]").forEach((btn) => {
         btn.classList.toggle("is-active", btn.getAttribute("data-dc-variant") === activeDay2Variant);
