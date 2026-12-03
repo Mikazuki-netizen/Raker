@@ -421,11 +421,11 @@
       if (title) title.textContent = isLeader ? "Seragam Leader Pria dan Wanita" : "Seragam Karyawan Pria dan Wanita";
       if (desc) {
         desc.textContent = isLeader
-          ? "Kemeja formal maroon lengan panjang dengan bordir merah SIBA SURYA & celana hitam."
-          : "Kemeja PDH maroon lengan pendek dua saku depan & celana cargo hitam.";
+          ? "Baju seragam leader + Celana hitam bahan kain polos eksekutif."
+          : "Baju seragam karyawan + Celana hitam bahan kain polos eksekutif.";
       }
       if (img) {
-        img.src = isLeader ? "assets/dresscode-day2-leader.jpg" : "assets/dresscode-day2-karyawan.jpg";
+        img.src = isLeader ? "assets/dresscode-day2-leader.webp" : "assets/dresscode-day2-karyawan.webp";
         img.alt = isLeader
           ? "Preview model Pria dan Wanita mengenakan Seragam Leader"
           : "Preview model Pria dan Wanita mengenakan Seragam Karyawan";
@@ -437,7 +437,7 @@
       if (title) title.textContent = item.attire;
       if (desc) desc.textContent = item.notes;
       if (img) {
-        img.src = "assets/dresscode-day" + item.day + ".jpg";
+        img.src = "assets/dresscode-day" + item.day + ".webp";
         img.alt = "Preview model pria dan wanita mengenakan " + item.attire;
       }
     }
