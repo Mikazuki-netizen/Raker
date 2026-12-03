@@ -453,23 +453,58 @@
 
   function openParticipantModal(p) {
     const avatar = document.getElementById("pm-avatar");
+    const genderChip = document.getElementById("pm-gender-chip");
     const name = document.getElementById("pm-name");
     const role = document.getElementById("pm-role");
+    const roleBadgeWrap = document.getElementById("pm-role-badge-wrap");
     const grid = document.getElementById("pm-detail-grid");
+    const serial = document.getElementById("pm-card-serial");
 
-    if (avatar) avatar.textContent = window.RakerParticipants.getInitials(p.nama);
+    const genderRaw = String(p.gender || "").trim();
+    const isFemale =
+      genderRaw.toLowerCase().includes("f") ||
+      genderRaw.toLowerCase().includes("perempuan") ||
+      genderRaw.toLowerCase().includes("wanita");
+    const genderLabel = genderRaw || (isFemale ? "Female" : "Male");
+
+    if (avatar) {
+      avatar.className = "pm-avatar " + (isFemale ? "is-female" : "is-male");
+      avatar.innerHTML = isFemale
+        ? '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M8 8c0-2.8 1.8-4.5 4-4.5s4 1.7 4 4.5v2.5c0 .8.4 1.5 1 2"/><path d="M8 8v2.5c0 .8-.4 1.5-1 2"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>'
+        : '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M8.5 5.5c1-1.2 2.2-1.8 3.5-1.8 2 0 3.3 1 3.8 2.4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>';
+    }
+
+    if (genderChip) {
+      genderChip.textContent = genderLabel;
+      genderChip.className = "pm-gender-chip " + (isFemale ? "is-female" : "is-male");
+    }
+
     if (name) name.textContent = p.nama;
-    if (role) role.textContent = p.jabatan + " · " + p.divisi;
+    if (role) role.textContent = (p.jabatan || "-") + " · " + (p.divisi || "-");
+
+    const roleText = p.peran || p.status || "Peserta";
+    const isPanitia = roleText.toLowerCase().includes("panitia");
+    if (roleBadgeWrap) {
+      if (isPanitia) {
+        roleBadgeWrap.innerHTML =
+          '<span class="status-pill is-panitia">' + escapeHtml(roleText) +
+          '<svg class="panitia-crown-icon" width="15" height="15" viewBox="0 0 24 24" fill="#EAB308" stroke="#422006" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/><line x1="2" y1="21" x2="22" y2="21"/></svg></span>';
+      } else {
+        roleBadgeWrap.innerHTML = '<span class="pm-role-pill">' + escapeHtml(roleText) + "</span>";
+      }
+    }
 
     if (grid) {
       grid.innerHTML =
-        detailField("No. Urut", "#" + escapeHtml(p.no)) +
         detailField("NIP", escapeHtml(p.nip || "-")) +
+        detailField("No. Urut", "#" + escapeHtml(p.no)) +
         detailField("Kantor", escapeHtml(p.kantor || p.kelompok_transport || "-")) +
         detailField("Departemen", escapeHtml(p.divisi || "-")) +
-        detailField("Job Position", escapeHtml(p.jabatan || "-")) +
-        detailField("Gender", escapeHtml(p.gender || "-")) +
-        '<div class="pm-field is-full"><span>Peran</span><strong>' + escapeHtml(p.peran || p.status || "Peserta") + "</strong></div>";
+        '<div class="pm-field is-full"><span>Job Position</span><strong>' + escapeHtml(p.jabatan || "-") + "</strong></div>";
+    }
+
+    if (serial) {
+      serial.textContent = "ID #" + String(p.no || "1").padStart(3, "0");
     }
 
     openModal("participant-modal");
