@@ -13,7 +13,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Besley:wght@700;800&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dela+Gothic+One&family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Slab:wght@500;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261204n" />
+  <link rel="stylesheet" href="css/styles.css?v=20261204t" />
 </head>
 
 <body>
@@ -797,8 +797,10 @@
             </div>
           </div>
 
-          <!-- 2. Flagship Truk SIBA SURYA (Memimpin di Depan) -->
-          <div class="px-truck-rig">
+          <!-- 2. Flagship Truk SIBA SURYA (Memimpin di Depan — Klik untuk Transformasi Robot!) -->
+          <div class="px-truck-rig" id="px-truck-rig" role="button" tabindex="0"
+            title="Klik truk untuk berubah menjadi Robot SIBA SURYA!"
+            aria-label="Klik truk untuk animasi transformasi robot 8-bit">
             <!-- Exhaust Smoke Puffs from Pipe Tip -->
             <div class="px-smoke-emitter">
               <span class="px-smoke s1"></span>
@@ -809,6 +811,10 @@
 
             <!-- 8-Bit 2D Side-View Truck Image -->
             <img src="assets/siba-truck-8bit.webp" alt="Armada Truk 8-Bit PT SIBA SURYA" class="px-truck-sprite" />
+
+            <!-- 8-Bit Transforming & Running Robot Sprite -->
+            <img src="assets/siba-robot-f2.webp?v=20261204s" alt="Robot 8-Bit PT SIBA SURYA" class="px-robot-sprite"
+              id="px-robot-sprite" hidden />
 
             <!-- 6 Spinning 8-Bit Wheel Overlays aligned to exact axle hub centers -->
             <div class="px-wheel" style="left:13.01%; top:87.36%;"><span class="px-wheel-rim"></span></div>
@@ -1474,7 +1480,7 @@
   <script src="js/sheets.js?v=20261203a"></script>
   <script src="js/field-map.js?v=20261204p"></script>
   <script src="js/participants.js?v=20261204b"></script>
-  <script src="js/app.js?v=20261204m"></script>
+  <script src="js/app.js?v=20261204t"></script>
 </body>
 
 </html>

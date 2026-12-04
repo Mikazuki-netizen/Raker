@@ -81,6 +81,93 @@
       });
     }
 
+    // Interactive 8-Bit Truck <-> Robot Transform & Run Animation
+    const truckRig = document.getElementById("px-truck-rig");
+    const robotSprite = document.getElementById("px-robot-sprite");
+    if (truckRig && robotSprite) {
+      const transformFrames = [
+        "assets/siba-robot-f2.webp?v=20261204s",
+        "assets/siba-robot-f3.webp?v=20261204s",
+        "assets/siba-robot-f4.webp?v=20261204s",
+        "assets/siba-robot-f5.webp?v=20261204s"
+      ];
+      const runFrames = [
+        "assets/siba-robot-r1.webp?v=20261204s",
+        "assets/siba-robot-r2.webp?v=20261204s"
+      ];
+      // Preload all 8-bit sprites for zero-flicker frame stepping
+      transformFrames.concat(runFrames).forEach((src) => {
+        const pre = new Image();
+        pre.src = src;
+      });
+
+      let isAnimatingRobot = false;
+      let runTimer = null;
+      let runIdx = 0;
+
+      const clearTimers = () => {
+        if (runTimer) {
+          clearInterval(runTimer);
+          runTimer = null;
+        }
+      };
+
+      const startRobotCycle = () => {
+        if (isAnimatingRobot) return;
+        isAnimatingRobot = true;
+        clearTimers();
+
+        robotSprite.hidden = false;
+        robotSprite.src = transformFrames[0];
+        truckRig.classList.add("is-robot-mode");
+
+        transformFrames.forEach((src, i) => {
+          setTimeout(() => {
+            if (!isAnimatingRobot) return;
+            robotSprite.src = src;
+          }, i * 135);
+        });
+
+        setTimeout(() => {
+          if (!isAnimatingRobot) return;
+          runIdx = 0;
+          robotSprite.src = runFrames[0];
+          truckRig.classList.add("is-robot-running");
+          runTimer = setInterval(() => {
+            runIdx = (runIdx + 1) % runFrames.length;
+            robotSprite.src = runFrames[runIdx];
+          }, 180);
+        }, transformFrames.length * 135);
+      };
+
+      truckRig.addEventListener("animationend", (e) => {
+        if (e.animationName !== "pxRobotRunLap") return;
+        clearTimers();
+        truckRig.classList.remove("is-robot-running");
+        const revFrames = transformFrames.slice().reverse();
+
+        revFrames.forEach((src, i) => {
+          setTimeout(() => {
+            robotSprite.src = src;
+          }, i * 125);
+        });
+
+        setTimeout(() => {
+          truckRig.classList.remove("is-robot-mode");
+          robotSprite.hidden = true;
+          isAnimatingRobot = false;
+        }, revFrames.length * 125);
+      });
+
+      truckRig.addEventListener("click", startRobotCycle);
+      truckRig.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          startRobotCycle();
+        }
+      });
+    }
+
     // Dress Code jump-to-route buttons (stop propagation so card preview doesn't open)
     document.querySelectorAll("[data-jump-day]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
