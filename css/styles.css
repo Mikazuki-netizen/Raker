@@ -1862,9 +1862,8 @@ main,
 }
 
 .dc-day-pill.is-day1 {
-  background: #ffffff;
-  border: 1px solid #d6d0c4;
-  color: var(--ink-primary);
+  background: var(--accent-gold-soft);
+  color: var(--accent-teal-dark);
 }
 
 .dc-day-pill.is-day2 {
@@ -3394,7 +3393,7 @@ main,
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 2000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3884,6 +3883,10 @@ main,
   margin-bottom: 18px;
 }
 
+.dc-tab-slider {
+  display: none;
+}
+
 .dc-modal-tab {
   min-height: 38px;
   padding: 0 14px;
@@ -4038,6 +4041,17 @@ main,
   margin-top: 6px;
 }
 
+.dc-info-headline.is-split-headline {
+  font-size: clamp(1.02rem, 1.48vw, 1.24rem);
+  line-height: 1.32;
+}
+
+@media (min-width: 769px) {
+  .dc-info-headline.is-split-headline .dc-headline-line:first-child {
+    white-space: nowrap;
+  }
+}
+
 .dc-gender-note {
   display: flex;
   flex-wrap: wrap;
@@ -4070,6 +4084,101 @@ main,
 }
 
 @media (max-width: 768px) {
+  .dc-modal-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--bg-alt);
+    border: 1px solid var(--border-strong);
+    margin-bottom: 14px;
+  }
+
+  .dc-tab-slider {
+    display: block;
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 10px;
+    background: var(--ink-secondary);
+    box-shadow: 0 2px 8px rgba(48, 32, 23, 0.22);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .dc-modal-tabs[data-active-day="1"] .dc-tab-slider {
+    transform: translateX(0%);
+  }
+
+  .dc-modal-tabs[data-active-day="2"] .dc-tab-slider {
+    transform: translateX(100%);
+  }
+
+  .dc-modal-tabs[data-active-day="3"] .dc-tab-slider {
+    transform: translateX(200%);
+  }
+
+  .dc-modal-tab {
+    position: relative;
+    z-index: 1;
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+    font-weight: 700;
+    transition: color 220ms ease;
+  }
+
+  .dc-modal-tab.is-active {
+    background: transparent;
+    color: #ffffff;
+  }
+
+  .dc-tab-sub {
+    display: none;
+  }
+
+  .dc-variant-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    width: 100%;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+
+  .dc-variant-tab {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    font-size: 0.74rem;
+    line-height: 1.2;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .modal-dialog {
+    max-height: calc(100dvh - 24px);
+    margin: auto 0;
+  }
+
   .dc-lookbook-stage {
     grid-template-columns: 1fr;
     gap: 14px;
@@ -4086,9 +4195,30 @@ main,
     object-fit: contain;
   }
 
-  .dc-info-headline {
-    font-size: 1.2rem;
-    line-height: 1.25;
+  .dc-lookbook-info {
+    align-items: center;
+    text-align: center;
+  }
+
+  .dc-info-headline,
+  .dc-info-headline.is-split-headline {
+    font-size: 1.15rem;
+    line-height: 1.28;
+    text-align: center;
+  }
+
+  .dc-gender-note {
+    justify-content: center;
+  }
+
+  .dc-modal-desc {
+    text-align: center;
+  }
+
+  .dc-modal-actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
   }
 }
 
@@ -4399,6 +4529,7 @@ main,
   .invitation-grid {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 16px;
   }
 
@@ -4506,12 +4637,14 @@ main,
   /* Meta Cards & Polaroid Location on Mobile */
   .meta-cards {
     order: 5;
+    width: 100%;
     grid-template-columns: 1fr;
     gap: 12px;
     margin-top: 2px;
   }
 
   .meta-card {
+    width: 100%;
     flex-direction: column;
     align-items: center;
     text-align: center;
@@ -4526,12 +4659,66 @@ main,
     justify-content: space-between;
     text-align: left;
     gap: 12px;
-    padding: 12px 14px;
+    padding: 14px 16px;
   }
 
   .meta-card.meta-card-date {
+    width: 100%;
+    grid-template-columns: 0.92fr 1.08fr;
     padding: 0;
     gap: 0;
+    text-align: left;
+  }
+
+  .date-card-left {
+    align-items: flex-start;
+    text-align: left;
+    padding: 14px 12px 14px 14px;
+  }
+
+  .date-card-icon-box {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 8px;
+  }
+
+  .date-card-kicker {
+    font-size: 0.6rem;
+    line-height: 1.25;
+  }
+
+  .date-card-title {
+    font-size: 0.96rem;
+    margin-top: 4px;
+  }
+
+  .date-card-accent-bar {
+    margin: 7px 0 8px;
+  }
+
+  .date-card-duration {
+    font-size: 0.72rem;
+  }
+
+  .date-card-calendar {
+    padding: 12px 12px;
+  }
+
+  .cal-month-title {
+    font-size: 0.78rem;
+  }
+
+  .cal-weekdays {
+    font-size: 0.58rem;
+  }
+
+  .cal-days {
+    font-size: 0.66rem;
+    row-gap: 3px;
+  }
+
+  .cal-days span {
+    height: 20px;
   }
 
   .meta-card-info {
@@ -4545,37 +4732,37 @@ main,
     flex-direction: row;
     align-items: center;
     text-align: left;
-    gap: 10px;
+    gap: 12px;
     flex: 1;
     min-width: 0;
   }
 
   .polaroid-frame {
-    width: 104px;
-    padding: 5px 5px 15px 5px;
+    width: 112px;
+    padding: 5px 5px 16px 5px;
   }
 
   .polaroid-caption-text {
-    font-size: 0.42rem;
+    font-size: 0.44rem;
   }
 
   .meta-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
   }
 
   .meta-label {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
   }
 
   .meta-value {
-    font-size: 0.96rem;
+    font-size: 1.04rem;
     line-height: 1.25;
   }
 
   .meta-sub {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     line-height: 1.3;
   }
 
@@ -5329,20 +5516,9 @@ main,
   cursor: grab;
 }
 
-.clothesline-stage.is-elastic-active {
+.clothesline-stage.is-elastic-active,
+.clothesline-stage.is-elastic-active .memories-track {
   overflow: visible;
-}
-
-@media (min-width: 769px) {
-  .clothesline-stage.is-elastic-active .memories-track {
-    overflow: visible;
-  }
-}
-
-@media (max-width: 768px) {
-  .clothesline-stage.is-elastic-active .memories-track {
-    scroll-snap-type: none;
-  }
 }
 
 .memories-track::-webkit-scrollbar {
@@ -5480,6 +5656,10 @@ main,
     justify-content: flex-start;
     gap: 14px;
     padding: 6px 16px 10px;
+    overflow: visible;
+    width: max-content;
+    touch-action: pan-y;
+    will-change: transform;
   }
 
   .memory-polaroid {

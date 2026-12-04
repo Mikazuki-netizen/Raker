@@ -834,7 +834,14 @@ window.RakerFieldMap = (function () {
     if (scrollListIntoView && els.rundownList) {
       const targetRow = els.rundownList.querySelector('[data-rundown-id="' + CSS.escape(id) + '"]');
       if (targetRow) {
-        targetRow.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        const listRect = els.rundownList.getBoundingClientRect();
+        const rowRect = targetRow.getBoundingClientRect();
+        const offsetTop = rowRect.top - listRect.top + els.rundownList.scrollTop;
+        const targetTop = offsetTop - els.rundownList.clientHeight / 2 + targetRow.offsetHeight / 2;
+        els.rundownList.scrollTo({
+          top: Math.max(0, targetTop),
+          behavior: "smooth"
+        });
       }
     }
   }

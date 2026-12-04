@@ -544,7 +544,10 @@
 
     if (isDay2) {
       const isLeader = activeDay2Variant === "leader";
-      if (title) title.textContent = isLeader ? "Seragam Leader Pria dan Wanita" : "Seragam Karyawan Pria dan Wanita";
+      if (title) {
+        title.classList.remove("is-split-headline");
+        title.textContent = isLeader ? "Seragam Leader Pria dan Wanita" : "Seragam Karyawan Pria dan Wanita";
+      }
       if (desc) {
         desc.textContent = isLeader
           ? "Baju seragam leader + Celana hitam bahan kain polos eksekutif."
@@ -563,10 +566,12 @@
       if (title) {
         const parts = String(item.attire || "").split(/\s*·\s*/).filter(Boolean);
         if (parts.length > 1) {
+          title.classList.add("is-split-headline");
           title.innerHTML = parts
             .map((part) => '<span class="dc-headline-line">' + escapeHtml(part) + "</span>")
             .join("");
         } else {
+          title.classList.remove("is-split-headline");
           title.textContent = item.attire;
         }
       }
@@ -579,6 +584,11 @@
 
     if (jumpBtn) {
       jumpBtn.setAttribute("data-target-day", "Day " + item.day);
+    }
+
+    const tabsWrap = document.getElementById("dc-modal-tabs");
+    if (tabsWrap) {
+      tabsWrap.setAttribute("data-active-day", String(item.day));
     }
 
     document.querySelectorAll("[data-dc-tab]").forEach((tab) => {
@@ -878,6 +888,23 @@
     let rafId = null;
     let lastTime = 0;
     let suppressNextClickCard = null;
+    let trackOffsetX = 0;
+
+    function getMaxTrackOffset() {
+      const containerWidth = stage ? stage.clientWidth : track.clientWidth;
+      return Math.max(0, track.scrollWidth - containerWidth);
+    }
+
+    window.addEventListener("resize", () => {
+      const maxOffset = getMaxTrackOffset();
+      if (maxOffset <= 2) {
+        trackOffsetX = 0;
+        track.style.transform = "";
+      } else if (trackOffsetX > maxOffset) {
+        trackOffsetX = maxOffset;
+        track.style.transform = "translate3d(" + (-trackOffsetX).toFixed(1) + "px, 0, 0)";
+      }
+    });
 
     function createTetherEls() {
       if (!tetherSvg) return null;
@@ -923,13 +950,14 @@
     function getAnchorPoint(card) {
       if (!stage) return { x: 0, y: 0 };
       const stageRect = stage.getBoundingClientRect();
-      const cardRect = card.getBoundingClientRect();
+      const clip = card.querySelector(".memory-clip");
+      const targetRect = clip ? clip.getBoundingClientRect() : card.getBoundingClientRect();
       const state = cardStates.get(card);
       const curX = state ? state.x : 0;
       const curY = state ? state.y : 0;
       return {
-        x: cardRect.left - stageRect.left + cardRect.width / 2 - curX,
-        y: cardRect.top - stageRect.top - curY + 2
+        x: targetRect.left - stageRect.left + targetRect.width / 2 - curX,
+        y: targetRect.top - stageRect.top + (clip ? targetRect.height * 0.45 : 2) - curY
       };
     }
 
@@ -942,12 +970,13 @@
       }
 
       const stageRect = stage.getBoundingClientRect();
-      const cardRect = state.card.getBoundingClientRect();
+      const clip = state.card.querySelector(".memory-clip");
+      const targetRect = clip ? clip.getBoundingClientRect() : state.card.getBoundingClientRect();
       const ax = state.anchorX;
       const ay = state.anchorY;
-      // Top-center of the moved polaroid
-      const tx = cardRect.left - stageRect.left + cardRect.width / 2;
-      const ty = cardRect.top - stageRect.top + 2;
+      // Exact center of the wooden clip on the rotated/moved polaroid
+      const tx = targetRect.left - stageRect.left + targetRect.width / 2;
+      const ty = targetRect.top - stageRect.top + (clip ? targetRect.height * 0.45 : 2);
 
       const tension = Math.min(1, dist / SPRING_CONFIG.maxStretch);
       const width = Math.max(1.7, 4.6 - tension * 2.7);
@@ -1091,7 +1120,7 @@
         state.baseAnchorX = anchor.x;
         state.anchorX = anchor.x;
         state.anchorY = anchor.y;
-        state.startScrollLeft = track.scrollLeft;
+        state.startTrackOffsetX = trackOffsetX;
         state.dragging = true;
         state.active = true;
         state.pointerId = e.pointerId;
@@ -1119,17 +1148,18 @@
         const pointerDy = e.clientY - state.startClientY;
         state.maxDragDist = Math.max(state.maxDragDist, Math.hypot(pointerDx, pointerDy));
 
-        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        const maxOffset = getMaxTrackOffset();
         let rawDx = pointerDx + state.startOffsetX;
         const rawDy = pointerDy + state.startOffsetY;
 
-        if (maxScroll > 2) {
-          const desiredScroll = state.startScrollLeft - pointerDx;
-          const clampedScroll = Math.max(0, Math.min(maxScroll, desiredScroll));
-          track.scrollLeft = clampedScroll;
-          const scrollDelta = clampedScroll - state.startScrollLeft;
-          state.anchorX = state.baseAnchorX - scrollDelta;
-          const overscrollX = clampedScroll - desiredScroll;
+        if (maxOffset > 2) {
+          const desiredOffset = state.startTrackOffsetX - pointerDx;
+          const clampedOffset = Math.max(0, Math.min(maxOffset, desiredOffset));
+          trackOffsetX = clampedOffset;
+          track.style.transform = "translate3d(" + (-trackOffsetX).toFixed(1) + "px, 0, 0)";
+          const offsetDelta = clampedOffset - state.startTrackOffsetX;
+          state.anchorX = state.baseAnchorX - offsetDelta;
+          const overscrollX = clampedOffset - desiredOffset;
           rawDx = overscrollX + state.startOffsetX;
         }
 
