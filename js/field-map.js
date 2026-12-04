@@ -45,7 +45,7 @@ window.RakerFieldMap = (function () {
     },
     RESTO: {
       id: "RESTO",
-      name: "The Allabun Resto Jogja",
+      name: "Amco Bakehouse Jogja",
       typeLabel: "Makan Malam di Resto · Day 2",
       x: 708,
       y: 304,
@@ -215,7 +215,7 @@ window.RakerFieldMap = (function () {
     const loc = (item.lokasi || "").toLowerCase();
     const title = (item.judul || "").toLowerCase();
     if (item.fase === "berangkat" || item.fase === "pulang" || loc.includes("semarang")) return "SEM";
-    if (title.includes("makan malam di resto") || loc.includes("allabun") || loc.includes("external") || loc.trim() === "resto") return "RESTO";
+    if (title.includes("makan malam di resto") || loc.includes("amco") || loc.includes("allabun") || loc.includes("external") || loc.trim() === "resto") return "RESTO";
     if (loc.includes("tambahan") || title.includes("additional") || title.includes("opsional")) return "TOURISM_02";
     if (loc.includes("wisata") || loc.includes("tourism") || title.includes("wisata") || title.includes("oleh-oleh")) return "TOURISM_01";
     return "HOTEL";
