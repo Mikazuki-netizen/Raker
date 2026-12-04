@@ -289,6 +289,110 @@
   function setupDressCodeDeck() {
     window.selectDressCodeDeck(1);
     setupDressCodeParallax();
+    setupDressCodeModalParallax();
+  }
+
+  function setupDressCodeModalParallax() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const modal = document.getElementById("dresscode-modal");
+    const frame = modal ? modal.querySelector(".torn-paper-frame") : null;
+    const img = document.getElementById("dc-modal-img");
+    const tape = modal ? modal.querySelector(".paper-tape") : null;
+    const sheen = modal ? modal.querySelector(".dc-3d-sheen") : null;
+    if (!modal || !frame || !img) return;
+
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let isPointerActive = false;
+    let rafId = null;
+
+    function updateFromClient(clientX, clientY) {
+      const rect = frame.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      targetX = Math.max(-0.5, Math.min(0.5, (clientX - rect.left) / rect.width - 0.5)) * 2;
+      targetY = Math.max(-0.5, Math.min(0.5, (clientY - rect.top) / rect.height - 0.5)) * 2;
+    }
+
+    frame.addEventListener("pointerenter", () => {
+      isPointerActive = true;
+    });
+
+    frame.addEventListener("pointermove", (e) => {
+      isPointerActive = true;
+      updateFromClient(e.clientX, e.clientY);
+    });
+
+    frame.addEventListener("pointerleave", () => {
+      isPointerActive = false;
+    });
+
+    frame.addEventListener("pointerup", () => {
+      isPointerActive = false;
+    });
+
+    frame.addEventListener("pointercancel", () => {
+      isPointerActive = false;
+    });
+
+    function tick(now) {
+      if (modal.hidden) {
+        rafId = null;
+        return;
+      }
+
+      if (!isPointerActive) {
+        // Gentle ambient 3D breathing parallax when idle (desktop & mobile)
+        const t = now * 0.001;
+        targetX = Math.sin(t * 0.85) * 0.28;
+        targetY = Math.cos(t * 0.65) * 0.24;
+      }
+
+      // Smooth lerp interpolation
+      curX += (targetX - curX) * 0.09;
+      curY += (targetY - curY) * 0.09;
+
+      const rx = (-curY * 7.5).toFixed(2);
+      const ry = (curX * 8.5).toFixed(2);
+      const baseTilt = window.innerWidth <= 768 ? 0 : -1;
+
+      frame.style.transform =
+        `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${baseTilt}deg)`;
+      frame.style.boxShadow =
+        `${(-curX * 16).toFixed(1)}px ${(14 - curY * 12).toFixed(1)}px 34px rgba(20, 25, 31, 0.2), 0 0 0 1px oklch(0 0 0 / 0.06)`;
+
+      // Inner photo shifts in opposite direction for true 3D window depth
+      img.style.transform =
+        `translate3d(${(-curX * 12).toFixed(1)}px, ${(-curY * 10).toFixed(1)}px, 14px) scale(1.07)`;
+
+      if (tape) {
+        const stretchY = (1 + curY * 0.08).toFixed(3);
+        const shearX = (-curX * 3.5).toFixed(2);
+        const bendX = (-curY * 6).toFixed(2);
+        tape.style.transform =
+          `translate3d(-50%, 0, 2px) rotate(2deg) rotateX(${bendX}deg) skewX(${shearX}deg) scaleY(${stretchY})`;
+      }
+
+      if (sheen) {
+        const sx = (50 + curX * 28).toFixed(1);
+        const sy = (35 + curY * 26).toFixed(1);
+        sheen.style.background =
+          `radial-gradient(circle at ${sx}% ${sy}%, rgba(255, 255, 255, 0.28) 0%, transparent 62%)`;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // Start loop whenever dresscode-modal becomes visible
+    const observer = new MutationObserver(() => {
+      if (!modal.hidden && !rafId) {
+        curX = 0;
+        curY = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+    observer.observe(modal, { attributes: true, attributeFilter: ["hidden"] });
   }
 
   function setupDressCodeParallax() {
@@ -435,7 +539,7 @@
     const isDay2 = item.day === 2;
     if (variantTabs) variantTabs.hidden = !isDay2;
 
-    if (kicker) kicker.textContent = "Lookbook Referensi · " + item.label;
+    if (kicker) kicker.textContent = item.label;
     if (date) date.textContent = item.date;
 
     if (isDay2) {
@@ -456,7 +560,16 @@
         btn.classList.toggle("is-active", btn.getAttribute("data-dc-variant") === activeDay2Variant);
       });
     } else {
-      if (title) title.textContent = item.attire;
+      if (title) {
+        const parts = String(item.attire || "").split(/\s*·\s*/).filter(Boolean);
+        if (parts.length > 1) {
+          title.innerHTML = parts
+            .map((part) => '<span class="dc-headline-line">' + escapeHtml(part) + "</span>")
+            .join("");
+        } else {
+          title.textContent = item.attire;
+        }
+      }
       if (desc) desc.textContent = item.notes;
       if (img) {
         img.src = "assets/dresscode-day" + item.day + ".webp";
@@ -742,27 +855,319 @@
       })
       .join("");
 
+    // Elastic Spring Physics & Rubber-Band Tether for Memory Polaroids (Hooke's Law)
+    const stage = document.getElementById("memories-clothesline");
+    const strip = document.getElementById("raker-memories");
+    const SPRING_CONFIG = {
+      stiffness: 190,   // Hooke's Law spring constant (k)
+      damping: 12.5,    // Viscous damping (c) for soft overshoot & settling
+      mass: 1.0,        // Card mass (m)
+      maxStretch: 175   // Soft max radial stretch (px)
+    };
+
+    let tetherSvg = stage ? stage.querySelector(".elastic-tethers-svg") : null;
+    if (stage && !tetherSvg) {
+      tetherSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      tetherSvg.setAttribute("class", "elastic-tethers-svg");
+      tetherSvg.setAttribute("aria-hidden", "true");
+      stage.appendChild(tetherSvg);
+    }
+
+    const cards = Array.from(track.querySelectorAll(".memory-polaroid"));
+    const cardStates = new Map();
+    let rafId = null;
+    let lastTime = 0;
+    let suppressNextClickCard = null;
+
+    function createTetherEls() {
+      if (!tetherSvg) return null;
+      const ns = "http://www.w3.org/2000/svg";
+      const g = document.createElementNS(ns, "g");
+      g.style.opacity = "0";
+
+      const shadowPath = document.createElementNS(ns, "path");
+      shadowPath.setAttribute("fill", "none");
+      shadowPath.setAttribute("stroke", "rgba(48, 32, 23, 0.22)");
+      shadowPath.setAttribute("stroke-linecap", "round");
+
+      const bandPath = document.createElementNS(ns, "path");
+      bandPath.setAttribute("fill", "none");
+      bandPath.setAttribute("stroke", "#89502E");
+      bandPath.setAttribute("stroke-linecap", "round");
+
+      const innerHighlight = document.createElementNS(ns, "path");
+      innerHighlight.setAttribute("fill", "none");
+      innerHighlight.setAttribute("stroke", "rgba(255, 245, 227, 0.55)");
+      innerHighlight.setAttribute("stroke-linecap", "round");
+
+      const anchorDot = document.createElementNS(ns, "circle");
+      anchorDot.setAttribute("r", "4");
+      anchorDot.setAttribute("fill", "#6E3D22");
+      anchorDot.setAttribute("stroke", "#FBF5E8");
+      anchorDot.setAttribute("stroke-width", "1.5");
+
+      const attachDot = document.createElementNS(ns, "circle");
+      attachDot.setAttribute("r", "3");
+      attachDot.setAttribute("fill", "#89502E");
+
+      g.appendChild(shadowPath);
+      g.appendChild(bandPath);
+      g.appendChild(innerHighlight);
+      g.appendChild(anchorDot);
+      g.appendChild(attachDot);
+      tetherSvg.appendChild(g);
+
+      return { g, shadowPath, bandPath, innerHighlight, anchorDot, attachDot };
+    }
+
+    function getAnchorPoint(card) {
+      if (!stage) return { x: 0, y: 0 };
+      const stageRect = stage.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const state = cardStates.get(card);
+      const curX = state ? state.x : 0;
+      const curY = state ? state.y : 0;
+      return {
+        x: cardRect.left - stageRect.left + cardRect.width / 2 - curX,
+        y: cardRect.top - stageRect.top - curY + 2
+      };
+    }
+
+    function updateTetherVisual(state) {
+      if (!state.tether || !stage) return;
+      const dist = Math.hypot(state.x, state.y);
+      if (dist < 1.2 && !state.dragging) {
+        state.tether.g.style.opacity = "0";
+        return;
+      }
+
+      const stageRect = stage.getBoundingClientRect();
+      const cardRect = state.card.getBoundingClientRect();
+      const ax = state.anchorX;
+      const ay = state.anchorY;
+      // Top-center of the moved polaroid
+      const tx = cardRect.left - stageRect.left + cardRect.width / 2;
+      const ty = cardRect.top - stageRect.top + 2;
+
+      const tension = Math.min(1, dist / SPRING_CONFIG.maxStretch);
+      const width = Math.max(1.7, 4.6 - tension * 2.7);
+
+      // Dynamic curvature: gravity sag when slack + velocity whip lag
+      const midX = (ax + tx) / 2;
+      const midY = (ay + ty) / 2;
+      const slackSag = Math.max(0, 14 - dist * 0.06);
+      const nx = dist > 0.001 ? -(ty - ay) / dist : 0;
+      const ny = dist > 0.001 ? (tx - ax) / dist : 1;
+      const whip = Math.max(-22, Math.min(22, (state.vx * nx + state.vy * ny) * 0.014));
+      const cx = midX + nx * whip;
+      const cy = midY + slackSag + ny * whip;
+
+      const d = "M " + ax.toFixed(1) + " " + ay.toFixed(1) + " Q " + cx.toFixed(1) + " " + cy.toFixed(1) + " " + tx.toFixed(1) + " " + ty.toFixed(1);
+      const shadowD = "M " + ax.toFixed(1) + " " + (ay + 3).toFixed(1) + " Q " + cx.toFixed(1) + " " + (cy + 4).toFixed(1) + " " + tx.toFixed(1) + " " + (ty + 3).toFixed(1);
+
+      // Shift color smoothly from warm brown to taut terracotta-red under tension
+      const r = Math.round(137 + tension * 52);
+      const gCol = Math.round(80 - tension * 34);
+      const b = Math.round(46 - tension * 10);
+
+      state.tether.g.style.opacity = "1";
+      state.tether.shadowPath.setAttribute("d", shadowD);
+      state.tether.shadowPath.setAttribute("stroke-width", (width + 1.2).toFixed(2));
+      state.tether.bandPath.setAttribute("d", d);
+      state.tether.bandPath.setAttribute("stroke", "rgb(" + r + "," + gCol + "," + b + ")");
+      state.tether.bandPath.setAttribute("stroke-width", width.toFixed(2));
+      state.tether.innerHighlight.setAttribute("d", d);
+      state.tether.innerHighlight.setAttribute("stroke-width", Math.max(0.7, width * 0.28).toFixed(2));
+      state.tether.anchorDot.setAttribute("cx", ax.toFixed(1));
+      state.tether.anchorDot.setAttribute("cy", ay.toFixed(1));
+      state.tether.anchorDot.setAttribute("r", (3.8 + tension * 1.4).toFixed(2));
+      state.tether.attachDot.setAttribute("cx", tx.toFixed(1));
+      state.tether.attachDot.setAttribute("cy", ty.toFixed(1));
+    }
+
+    function updateStageActiveClass() {
+      let anyActive = false;
+      cardStates.forEach((s) => {
+        if (s.active) anyActive = true;
+      });
+      if (stage) stage.classList.toggle("is-elastic-active", anyActive);
+      if (strip) strip.classList.toggle("is-elastic-active", anyActive);
+    }
+
+    function stepPhysics(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.032);
+      lastTime = now;
+
+      let keepRunning = false;
+      const { stiffness, damping, mass } = SPRING_CONFIG;
+
+      cardStates.forEach((state) => {
+        if (!state.active) return;
+
+        if (!state.dragging) {
+          // Hooke's Law: F = -k*x - c*v
+          const fx = -stiffness * state.x - damping * state.vx;
+          const fy = -stiffness * state.y - damping * state.vy;
+          const ax = fx / mass;
+          const ay = fy / mass;
+
+          state.vx += ax * dt;
+          state.vy += ay * dt;
+          state.x += state.vx * dt;
+          state.y += state.vy * dt;
+
+          const speed = Math.hypot(state.vx, state.vy);
+          const dist = Math.hypot(state.x, state.y);
+
+          if (dist < 0.25 && speed < 1.2) {
+            state.x = 0;
+            state.y = 0;
+            state.vx = 0;
+            state.vy = 0;
+            state.active = false;
+            state.card.classList.remove("is-physics-active");
+            state.card.style.transform = "";
+            if (state.tether) state.tether.g.style.opacity = "0";
+            updateStageActiveClass();
+            return;
+          }
+          keepRunning = true;
+        } else {
+          keepRunning = true;
+        }
+
+        const rot = Math.max(-18, Math.min(18, state.x * 0.09 + state.vx * 0.008));
+        const scale = state.dragging ? 1.03 : 1;
+        state.card.style.transform =
+          "translate3d(" + state.x.toFixed(2) + "px, " + state.y.toFixed(2) + "px, 0) rotate(" + rot.toFixed(2) + "deg) scale(" + scale + ")";
+        updateTetherVisual(state);
+      });
+
+      if (keepRunning) {
+        rafId = requestAnimationFrame(stepPhysics);
+      } else {
+        rafId = null;
+        lastTime = 0;
+      }
+    }
+
+    function ensurePhysicsLoop() {
+      if (!rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(stepPhysics);
+      }
+    }
+
+    cards.forEach((card) => {
+      const state = {
+        card,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        anchorX: 0,
+        anchorY: 0,
+        dragging: false,
+        active: false,
+        pointerId: null,
+        startClientX: 0,
+        startClientY: 0,
+        startOffsetX: 0,
+        startOffsetY: 0,
+        lastClientX: 0,
+        lastClientY: 0,
+        lastMoveTime: 0,
+        maxDragDist: 0,
+        tether: createTetherEls()
+      };
+      cardStates.set(card, state);
+
+      card.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+
+        const anchor = getAnchorPoint(card);
+        state.anchorX = anchor.x;
+        state.anchorY = anchor.y;
+        state.dragging = true;
+        state.active = true;
+        state.pointerId = e.pointerId;
+        state.startClientX = e.clientX;
+        state.startClientY = e.clientY;
+        state.startOffsetX = state.x;
+        state.startOffsetY = state.y;
+        state.lastClientX = e.clientX;
+        state.lastClientY = e.clientY;
+        state.lastMoveTime = performance.now();
+        state.maxDragDist = 0;
+
+        card.classList.add("is-physics-active", "is-dragging");
+        updateStageActiveClass();
+        if (card.setPointerCapture) {
+          try { card.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        ensurePhysicsLoop();
+      });
+
+      card.addEventListener("pointermove", (e) => {
+        if (!state.dragging || e.pointerId !== state.pointerId) return;
+        const now = performance.now();
+        const rawDx = e.clientX - state.startClientX + state.startOffsetX;
+        const rawDy = e.clientY - state.startClientY + state.startOffsetY;
+        state.maxDragDist = Math.max(state.maxDragDist, Math.hypot(e.clientX - state.startClientX, e.clientY - state.startClientY));
+
+        // Asymptotic rubber-band resistance near maxStretch
+        const r = Math.hypot(rawDx, rawDy);
+        let effX = rawDx;
+        let effY = rawDy;
+        if (r > 0.001) {
+          const dampedR = SPRING_CONFIG.maxStretch * Math.tanh(r / SPRING_CONFIG.maxStretch);
+          const ratio = dampedR / r;
+          effX = rawDx * ratio;
+          effY = rawDy * ratio;
+        }
+
+        const dt = Math.max(0.008, (now - state.lastMoveTime) / 1000);
+        state.vx = Math.max(-1400, Math.min(1400, (effX - state.x) / dt * 0.35 + state.vx * 0.65));
+        state.vy = Math.max(-1400, Math.min(1400, (effY - state.y) / dt * 0.35 + state.vy * 0.65));
+        state.x = effX;
+        state.y = effY;
+        state.lastClientX = e.clientX;
+        state.lastClientY = e.clientY;
+        state.lastMoveTime = now;
+      });
+
+      function endDrag(e) {
+        if (!state.dragging || e.pointerId !== state.pointerId) return;
+        state.dragging = false;
+        state.pointerId = null;
+        card.classList.remove("is-dragging");
+        if (card.releasePointerCapture) {
+          try { card.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (state.maxDragDist >= 6) {
+          suppressNextClickCard = card;
+          setTimeout(() => {
+            if (suppressNextClickCard === card) suppressNextClickCard = null;
+          }, 120);
+        }
+        ensurePhysicsLoop();
+      }
+
+      card.addEventListener("pointerup", endDrag);
+      card.addEventListener("pointercancel", endDrag);
+    });
+
     track.addEventListener("click", (e) => {
       const card = e.target.closest("[data-memory-idx]");
       if (!card) return;
+      if (suppressNextClickCard === card) {
+        suppressNextClickCard = null;
+        e.preventDefault();
+        return;
+      }
       openMemoryLightbox(Number(card.getAttribute("data-memory-idx")) || 0);
-    });
-
-    // Horizontal drag-to-scroll on clothesline
-    let isDown = false;
-    let startX = 0;
-    let scrollLeft = 0;
-    track.addEventListener("mousedown", (e) => {
-      isDown = true;
-      startX = e.pageX - track.offsetLeft;
-      scrollLeft = track.scrollLeft;
-    });
-    window.addEventListener("mouseup", () => { isDown = false; });
-    track.addEventListener("mousemove", (e) => {
-      if (!isDown) return;
-      e.preventDefault();
-      const x = e.pageX - track.offsetLeft;
-      track.scrollLeft = scrollLeft - (x - startX);
     });
 
     const prevBtn = document.getElementById("ml-prev");

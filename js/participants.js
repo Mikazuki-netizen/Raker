@@ -245,7 +245,9 @@ window.RakerParticipants = (function () {
     const fragment = document.createDocumentFragment();
     filteredParticipants.forEach((p) => {
       const tr = document.createElement("tr");
+      tr.className = "participant-main-row";
       tr.setAttribute("tabindex", "0");
+      tr.setAttribute("aria-expanded", "false");
       tr.setAttribute("aria-label", "Lihat detail " + p.nama);
 
       const roleText = p.peran || p.status || "Peserta";
@@ -260,29 +262,67 @@ window.RakerParticipants = (function () {
         String(p.gender || "").toLowerCase().includes("wanita");
       const genderClass = isFemale ? "is-female" : "is-male";
       const genderLabel = p.gender || "-";
+      const nipLabel = p.nip || p.no_kamar || "-";
+      const kantorLabel = p.kantor || p.kelompok_transport || "-";
 
       tr.innerHTML =
         '<td class="td-mono td-center">' + escapeHtml(p.no) + "</td>" +
-        '<td><div class="participant-name-cell"><strong class="participant-name">' + escapeHtml(p.nama) + "</strong></div></td>" +
-        '<td class="td-mono">' + escapeHtml(p.nip || p.no_kamar || "-") + "</td>" +
-        '<td><span class="office-text">' + escapeHtml(p.kantor || p.kelompok_transport || "-") + "</span></td>" +
+        '<td><div class="participant-name-cell"><strong class="participant-name">' + escapeHtml(p.nama) + '</strong><span class="mobile-job-sub">' + escapeHtml(p.jabatan || "-") + "</span></div></td>" +
+        '<td class="td-mono">' + escapeHtml(nipLabel) + "</td>" +
+        '<td><div class="office-cell-wrap"><span class="office-text">' + escapeHtml(kantorLabel) + '</span><svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></div></td>' +
         '<td><span class="dept-text">' + escapeHtml(p.divisi) + "</span></td>" +
         '<td><span class="job-position-text">' + escapeHtml(p.jabatan) + "</span></td>" +
         '<td class="td-center"><span class="gender-pill ' + genderClass + '">' + escapeHtml(genderLabel) + "</span></td>" +
         '<td class="td-center"><span class="status-pill ' + statusClass + '">' + escapeHtml(roleText) + crownHtml + "</span></td>";
 
-      const openRow = () => {
+      const detailTr = document.createElement("tr");
+      detailTr.className = "participant-accordion-row";
+      detailTr.hidden = true;
+      detailTr.innerHTML =
+        '<td colspan="3" class="mobile-acc-cell">' +
+        '<div class="mobile-acc-drawer">' +
+        '<div class="mobile-acc-grid">' +
+        '<div class="mobile-acc-item"><span class="mobile-acc-label">NIP</span><strong class="mobile-acc-val">' + escapeHtml(nipLabel) + "</strong></div>" +
+        '<div class="mobile-acc-item"><span class="mobile-acc-label">Departemen</span><strong class="mobile-acc-val">' + escapeHtml(p.divisi || "-") + "</strong></div>" +
+        '<div class="mobile-acc-item"><span class="mobile-acc-label">Gender</span><span class="gender-pill ' + genderClass + '">' + escapeHtml(genderLabel) + "</span></div>" +
+        '<div class="mobile-acc-item"><span class="mobile-acc-label">Peran</span><span class="status-pill ' + statusClass + '">' + escapeHtml(roleText) + crownHtml + "</span></div>" +
+        "</div>" +
+        '<button type="button" class="btn-open-idcard">Buka ID Card Peserta →</button>' +
+        "</div>" +
+        "</td>";
+
+      const openModal = () => {
         if (typeof onRowInspect === "function") onRowInspect(p);
       };
-      tr.addEventListener("click", openRow);
+
+      const idCardBtn = detailTr.querySelector(".btn-open-idcard");
+      if (idCardBtn) {
+        idCardBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openModal();
+        });
+      }
+
+      const handleRowAction = () => {
+        if (window.matchMedia("(max-width: 768px)").matches) {
+          const isOpen = tr.classList.toggle("is-expanded");
+          tr.setAttribute("aria-expanded", String(isOpen));
+          detailTr.hidden = !isOpen;
+        } else {
+          openModal();
+        }
+      };
+
+      tr.addEventListener("click", handleRowAction);
       tr.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openRow();
+          handleRowAction();
         }
       });
 
       fragment.appendChild(tr);
+      fragment.appendChild(detailTr);
     });
 
     els.tbody.innerHTML = "";
