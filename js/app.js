@@ -1088,8 +1088,10 @@
         e.preventDefault();
 
         const anchor = getAnchorPoint(card);
+        state.baseAnchorX = anchor.x;
         state.anchorX = anchor.x;
         state.anchorY = anchor.y;
+        state.startScrollLeft = track.scrollLeft;
         state.dragging = true;
         state.active = true;
         state.pointerId = e.pointerId;
@@ -1113,9 +1115,23 @@
       card.addEventListener("pointermove", (e) => {
         if (!state.dragging || e.pointerId !== state.pointerId) return;
         const now = performance.now();
-        const rawDx = e.clientX - state.startClientX + state.startOffsetX;
-        const rawDy = e.clientY - state.startClientY + state.startOffsetY;
-        state.maxDragDist = Math.max(state.maxDragDist, Math.hypot(e.clientX - state.startClientX, e.clientY - state.startClientY));
+        const pointerDx = e.clientX - state.startClientX;
+        const pointerDy = e.clientY - state.startClientY;
+        state.maxDragDist = Math.max(state.maxDragDist, Math.hypot(pointerDx, pointerDy));
+
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        let rawDx = pointerDx + state.startOffsetX;
+        const rawDy = pointerDy + state.startOffsetY;
+
+        if (maxScroll > 2) {
+          const desiredScroll = state.startScrollLeft - pointerDx;
+          const clampedScroll = Math.max(0, Math.min(maxScroll, desiredScroll));
+          track.scrollLeft = clampedScroll;
+          const scrollDelta = clampedScroll - state.startScrollLeft;
+          state.anchorX = state.baseAnchorX - scrollDelta;
+          const overscrollX = clampedScroll - desiredScroll;
+          rawDx = overscrollX + state.startOffsetX;
+        }
 
         // Asymptotic rubber-band resistance near maxStretch
         const r = Math.hypot(rawDx, rawDy);

@@ -5329,9 +5329,20 @@ main,
   cursor: grab;
 }
 
-.clothesline-stage.is-elastic-active,
-.clothesline-stage.is-elastic-active .memories-track {
+.clothesline-stage.is-elastic-active {
   overflow: visible;
+}
+
+@media (min-width: 769px) {
+  .clothesline-stage.is-elastic-active .memories-track {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 768px) {
+  .clothesline-stage.is-elastic-active .memories-track {
+    scroll-snap-type: none;
+  }
 }
 
 .memories-track::-webkit-scrollbar {
