@@ -1713,13 +1713,25 @@ main,
   box-shadow: 0 0 0 4px rgba(140, 48, 36, 0.18);
 }
 
+.stop-dot.is-raker {
+  background: #a05a2c;
+}
+
+.stop-dot.is-speaker {
+  background: #2f6b64;
+}
+
+.stop-dot.is-wisata {
+  background: #c4882e;
+}
+
 .stop-dot.is-return {
   background: #542b18;
 }
 
 .pass-route-line {
   width: 2px;
-  height: 14px;
+  height: 10px;
   margin-left: 4px;
   background: rgba(84, 43, 24, 0.25);
 }
