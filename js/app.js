@@ -1447,7 +1447,7 @@
     if (!modal || !railAtasan || !railBawahan) return;
 
     const WARDROBE_ITEMS = [
-      // Top Rail — 7 Hanging Tops (3 Pria, 4 Wanita)
+      // Top Rail — 6 Hanging Tops (3 Pria, 3 Wanita)
       {
         id: "p-beskap-navy",
         type: "atasan",
@@ -1463,14 +1463,6 @@
         name: "Surjan Lurik Biru",
         note: "Surjan lurik lengan pendek motif garis vertikal biru navy khas Yogyakarta.",
         image: "assets/wardrobe-item-2.webp?v=20261208k"
-      },
-      {
-        id: "w-blus-putih",
-        type: "atasan",
-        gender: "wanita",
-        name: "Blus Putih Lengan Panjang",
-        note: "Blus putih elegan berkerah V dengan detail lengan balon rapi.",
-        image: "assets/wardrobe-item-3.webp?v=20261208k"
       },
       {
         id: "p-surjan-cokelat",
@@ -1504,7 +1496,7 @@
         note: "Kebaya janggan brokat biru navy berkerah tinggi potongan menyamping.",
         image: "assets/wardrobe-item-7.webp?v=20261208k"
       },
-      // Bottom Rail — 3 Hanging Bottoms
+      // Bottom Rail — 2 Hanging Bottoms
       {
         id: "b-celana-hitam",
         type: "bawahan",
@@ -1514,20 +1506,12 @@
         image: "assets/wardrobe-item-8.webp?v=20261208k"
       },
       {
-        id: "b-rok-cream",
+        id: "b-rok-batik",
         type: "bawahan",
         gender: "wanita",
-        name: "Rok Span Cream",
-        note: "Rok kain formal warna cream hangat, serasi dipadukan dengan kebaya.",
-        image: "assets/wardrobe-item-9.webp?v=20261208k"
-      },
-      {
-        id: "b-celana-cream",
-        type: "bawahan",
-        gender: "unisex",
-        name: "Celana Kain Cream",
-        note: "Celana kain formal warna cream berlipit rapi untuk pria & wanita.",
-        image: "assets/wardrobe-item-10.webp?v=20261208k"
+        name: "Rok Kain Batik",
+        note: "Rok lilit kain batik motif bunga klasik cokelat-oranye khas Jawa untuk dipadukan dengan kebaya.",
+        image: "assets/wardrobe-item-11.webp?v=20261208n"
       }
     ];
 
