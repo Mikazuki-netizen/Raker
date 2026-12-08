@@ -41,25 +41,25 @@ window.RAKER_CONFIG = {
       {
         day: 1,
         date: "Senin, 11 Jan 2027",
-        label: "Day 1 · Kedatangan & Pembukaan",
-        attire: "Kemeja / Blus Putih & Celana Cream",
-        notes: "Tampil rapi dan seragam sejak keberangkatan hingga sesi pembukaan.",
+        label: "Day 1 · Kedatangan & Seragam",
+        attire: "Seragam Kantor / Korporat",
+        notes: "Baju seragam karyawan & Baju seragam leader, celana hitam bahan kain polos eksekutif.",
         accent: "day1"
       },
       {
         day: 2,
         date: "Selasa, 12 Jan 2027",
-        label: "Day 2 · Raker Inti & Diskusi",
-        attire: "Seragam Kantor / Korporat",
-        notes: "Gunakan ID Card peserta selama seluruh rangkaian sidang pleno dan komisi.",
+        label: "Day 2 · Raker Inti & Adat Jogja",
+        attire: "Pria: Surjan / Beskap · Wanita: Janggan / Kutu Baru, Celana / Rok Kain",
+        notes: "Nuansa busana tradisional Yogyakarta untuk rangkaian agenda Raker hari ke-2.",
         accent: "day2"
       },
       {
         day: 3,
         date: "Rabu, 13 Jan 2027",
-        label: "Day 3 · Penutupan & Adat Jogja",
-        attire: "Pria: Surjan / Beskap · Wanita: Janggan / Kutu Baru, Celana / Rok Kain",
-        notes: "Nuansa busana tradisional Yogyakarta sebelum agenda penutupan & kepulangan.",
+        label: "Day 3 · Penutupan & Kepulangan",
+        attire: "Kemeja / Blus Putih & Celana Cream",
+        notes: "Tampil rapi dan seragam untuk sesi penutupan hingga kepulangan.",
         accent: "day3"
       }
     ],
@@ -93,6 +93,14 @@ window.RAKER_CONFIG = {
         year: "2026",
         location: "Bali",
         caption: "RAKER 2026 — Kebersamaan & Kolaborasi PT SIBA SURYA di Bali"
+      },
+      {
+        id: "mem-2027",
+        image: "assets/de-djokja-hotel.webp",
+        year: "2027",
+        location: "Jogja",
+        comingSoon: true,
+        caption: "RAKER 2027 — De Djokja Hotel Yogyakarta · COMING SOON!"
       }
     ]
   }

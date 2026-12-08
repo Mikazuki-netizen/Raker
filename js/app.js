@@ -34,6 +34,7 @@
     setupOpeningCurtain();
     setupBackgroundAudio();
     setupMemoriesGallery();
+    setupDay2Wardrobe();
     bindGlobalInteractions();
     populateSheetFormFromSettings();
     setupScrollMotion();
@@ -206,7 +207,7 @@
     document.querySelectorAll("[data-dc-variant]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeDay2Variant = btn.getAttribute("data-dc-variant") || "karyawan";
-        renderDressCodeModalContent(2);
+        renderDressCodeModalContent(1);
       });
     });
 
@@ -623,13 +624,13 @@
     const jumpBtn = document.getElementById("dc-modal-jump-route");
     const variantTabs = document.getElementById("dc-variant-tabs");
 
-    const isDay2 = item.day === 2;
-    if (variantTabs) variantTabs.hidden = !isDay2;
+    const isSeragamDay = item.day === 1;
+    if (variantTabs) variantTabs.hidden = !isSeragamDay;
 
     if (kicker) kicker.textContent = item.label;
     if (date) date.textContent = item.date;
 
-    if (isDay2) {
+    if (isSeragamDay) {
       const isLeader = activeDay2Variant === "leader";
       if (title) {
         title.classList.remove("is-split-headline");
@@ -664,7 +665,7 @@
       }
       if (desc) desc.textContent = item.notes;
       if (img) {
-        img.src = "assets/dresscode-day" + item.day + ".webp";
+        img.src = item.day === 2 ? "assets/dresscode-day3.webp" : "assets/dresscode-day1.webp";
         img.alt = "Preview model pria dan wanita mengenakan " + item.attire;
       }
     }
@@ -938,11 +939,15 @@
           ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.caption || item.location) + '" loading="lazy" />'
           : '<div class="memory-placeholder-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Slot Foto</span></div>';
 
+        const comingSoonHtml = item.comingSoon
+          ? '<span class="memory-coming-soon-badge">COMING SOON!</span>'
+          : "";
+
         return (
-          '<button type="button" class="memory-polaroid" role="listitem" data-memory-idx="' + idx + '" ' +
+          '<button type="button" class="memory-polaroid' + (item.comingSoon ? " is-coming-soon" : "") + '" role="listitem" data-memory-idx="' + idx + '" ' +
           'style="--sway-dur:' + dur + ';--sway-delay:' + delay + ';" aria-label="Lihat ' + escapeHtml(item.location || "Memori Raker") + '">' +
           '<span class="memory-clip" aria-hidden="true"></span>' +
-          '<div class="memory-photo-box">' + mediaHtml + '</div>' +
+          '<div class="memory-photo-box">' + mediaHtml + comingSoonHtml + '</div>' +
           '<div class="memory-caption-bar">' +
           '<span class="memory-year-tag">' + escapeHtml(item.year || "Arsip") + '</span>' +
           '<span class="memory-loc-tag">' + escapeHtml(item.location || "") + '</span>' +
@@ -1370,6 +1375,653 @@
         { threshold: 0.14 }
       );
       revealEls.forEach((el) => obs.observe(el));
+    }
+  }
+
+  /* =========================================================================
+     DAY 2 INTERACTIVE MODERN WARDROBE (KNOCK DOOR + ELASTIC DRAG & DROP)
+     ========================================================================= */
+  function setupDay2Wardrobe() {
+    const modal = document.getElementById("day2-wardrobe-modal");
+    const doorCard = document.querySelector("[data-open-wardrobe]");
+    const doorCurtain = document.getElementById("wardrobe-door-curtain");
+    const railAtasan = document.getElementById("wardrobe-rail-atasan");
+    const railBawahan = document.getElementById("wardrobe-rail-bawahan");
+    const dropAtasan = document.getElementById("wardrobe-drop-atasan");
+    const dropBawahan = document.getElementById("wardrobe-drop-bawahan");
+    const filledAtasan = document.getElementById("wardrobe-filled-atasan");
+    const filledBawahan = document.getElementById("wardrobe-filled-bawahan");
+    const summaryEl = document.getElementById("wardrobe-combo-summary");
+    const resetBtn = document.getElementById("btn-wardrobe-reset");
+    const routeBtn = document.getElementById("btn-wardrobe-route");
+    const tetherSvg = document.getElementById("wardrobe-tether-svg");
+    if (!modal || !railAtasan || !railBawahan) return;
+
+    const WARDROBE_ITEMS = [
+      // Top Rail — 7 Hanging Tops (3 Pria, 4 Wanita)
+      {
+        id: "p-beskap-navy",
+        type: "atasan",
+        gender: "pria",
+        name: "Beskap Navy",
+        note: "Beskap modern warna biru navy berkerah tegak dengan kancing menyamping.",
+        image: "assets/wardrobe-item-1.webp?v=20261208k"
+      },
+      {
+        id: "p-surjan-biru",
+        type: "atasan",
+        gender: "pria",
+        name: "Surjan Lurik Biru",
+        note: "Surjan lurik lengan pendek motif garis vertikal biru navy khas Yogyakarta.",
+        image: "assets/wardrobe-item-2.webp?v=20261208k"
+      },
+      {
+        id: "w-blus-putih",
+        type: "atasan",
+        gender: "wanita",
+        name: "Blus Putih Lengan Panjang",
+        note: "Blus putih elegan berkerah V dengan detail lengan balon rapi.",
+        image: "assets/wardrobe-item-3.webp?v=20261208k"
+      },
+      {
+        id: "p-surjan-cokelat",
+        type: "atasan",
+        gender: "pria",
+        name: "Surjan Lurik Cokelat",
+        note: "Surjan lurik klasik tenun cokelat-hitam lengan panjang khas Jawa.",
+        image: "assets/wardrobe-item-4.webp?v=20261208k"
+      },
+      {
+        id: "w-kutubaru-pink",
+        type: "atasan",
+        gender: "wanita",
+        name: "Kebaya Kutu Baru Floral",
+        note: "Kebaya kutu baru motif bunga pink lembut dengan lengan pendek anggun.",
+        image: "assets/wardrobe-item-5.webp?v=20261208k"
+      },
+      {
+        id: "w-kebaya-encim",
+        type: "atasan",
+        gender: "wanita",
+        name: "Kebaya Encim Bordir",
+        note: "Kebaya encim putih gading dengan detail bordir bunga & renda klasik.",
+        image: "assets/wardrobe-item-6.webp?v=20261208k"
+      },
+      {
+        id: "w-janggan-biru",
+        type: "atasan",
+        gender: "wanita",
+        name: "Kebaya Janggan Biru Brokat",
+        note: "Kebaya janggan brokat biru navy berkerah tinggi potongan menyamping.",
+        image: "assets/wardrobe-item-7.webp?v=20261208k"
+      },
+      // Bottom Rail — 3 Hanging Bottoms
+      {
+        id: "b-celana-hitam",
+        type: "bawahan",
+        gender: "unisex",
+        name: "Celana Kain Hitam",
+        note: "Celana kain formal hitam potongan lurus rapi untuk pria & wanita.",
+        image: "assets/wardrobe-item-8.webp?v=20261208k"
+      },
+      {
+        id: "b-rok-cream",
+        type: "bawahan",
+        gender: "wanita",
+        name: "Rok Span Cream",
+        note: "Rok kain formal warna cream hangat, serasi dipadukan dengan kebaya.",
+        image: "assets/wardrobe-item-9.webp?v=20261208k"
+      },
+      {
+        id: "b-celana-cream",
+        type: "bawahan",
+        gender: "unisex",
+        name: "Celana Kain Cream",
+        note: "Celana kain formal warna cream berlipit rapi untuk pria & wanita.",
+        image: "assets/wardrobe-item-10.webp?v=20261208k"
+      }
+    ];
+
+    function getGarmentSvg(icon, color, accent) {
+      if (icon === "surjan") {
+        return '<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+          '<path d="M16 10 L20 7 H28 L32 10 L40 16 L36 24 L32 21 V40 H16 V21 L12 24 L8 16 Z" fill="' + color + '" stroke="#24140C" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<path d="M20 11 V39 M24 11 V39 M28 11 V39" stroke="' + accent + '" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.8"/>' +
+          '<path d="M21 8 L24 15 L27 8" stroke="' + accent + '" stroke-width="1.6" fill="none"/>' +
+          '</svg>';
+      }
+      if (icon === "beskap") {
+        return '<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+          '<path d="M16 10 L20 7 H28 L32 10 L40 16 L36 24 L32 21 V38 L24 41 L16 38 V21 L12 24 L8 16 Z" fill="' + color + '" stroke="#24140C" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<path d="M20 9 L30 22 V38" stroke="' + accent + '" stroke-width="1.6" fill="none"/>' +
+          '<circle cx="28" cy="24" r="1.4" fill="' + accent + '"/><circle cx="28" cy="30" r="1.4" fill="' + accent + '"/>' +
+          '</svg>';
+      }
+      if (icon === "kebaya-janggan") {
+        return '<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+          '<path d="M17 11 L21 6 H27 L31 11 L39 17 L35 24 L31 21 L33 41 H15 L17 21 L13 24 L9 17 Z" fill="' + color + '" stroke="#24140C" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<rect x="20.5" y="6" width="7" height="5" rx="1.5" fill="' + color + '" stroke="' + accent + '" stroke-width="1.3"/>' +
+          '<path d="M24 12 L29 22 V39" stroke="' + accent + '" stroke-width="1.5" fill="none"/>' +
+          '</svg>';
+      }
+      if (icon === "kebaya-kutubaru") {
+        return '<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+          '<path d="M16 11 L20 8 H28 L32 11 L39 17 L35 24 L31 21 L33 41 H15 L17 21 L13 24 L9 17 Z" fill="' + color + '" stroke="#24140C" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<rect x="20.5" y="14" width="7" height="11" rx="1.5" fill="' + accent + '" opacity="0.88" stroke="#24140C" stroke-width="1.2"/>' +
+          '</svg>';
+      }
+      if (icon === "rok") {
+        return '<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+          '<path d="M16 9 H32 L36 40 H12 Z" fill="' + color + '" stroke="#24140C" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<path d="M16 14 H32 M22 14 L20 40 M27 14 L29 40" stroke="' + accent + '" stroke-width="1.4" opacity="0.85"/>' +
+          '<path d="M15 26 L24 22 L33 26 M14 33 L24 29 L34 33" stroke="' + accent + '" stroke-width="1.2" opacity="0.7"/>' +
+          '</svg>';
+      }
+      return '<svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+        '<path d="M15 9 H33 L35 40 H26 L24 23 L22 40 H13 Z" fill="' + color + '" stroke="#24140C" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<line x1="15" y1="14" x2="33" y2="14" stroke="' + accent + '" stroke-width="1.6"/>' +
+        '</svg>';
+    }
+
+    const selected = { atasan: null, bawahan: null };
+    let activeGender = "all";
+
+    function renderRails() {
+      const renderItem = (item, idx) => {
+        const dur = (4.8 + (idx % 3) * 0.7).toFixed(1) + "s";
+        const delay = (-0.9 * idx).toFixed(1) + "s";
+        const genderLabel = item.gender === "wanita" ? "Wanita" : item.gender === "pria" ? "Pria" : "Pria & Wanita";
+        return (
+          '<div class="wardrobe-garment" role="listitem" tabindex="0" data-garment-id="' + item.id + '" ' +
+          'data-garment-type="' + item.type + '" data-garment-gender="' + item.gender + '" ' +
+          'style="--sway-dur:' + dur + ';--sway-delay:' + delay + ';" aria-label="' + escapeHtml(item.name) + ' (' + genderLabel + ')">' +
+          '<span class="wardrobe-hook" aria-hidden="true"></span>' +
+          '<div class="wardrobe-garment-art"><img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" class="wardrobe-garment-img" loading="lazy" /></div>' +
+          '<div class="wardrobe-garment-tag">' +
+          '<span class="wardrobe-garment-name">' + escapeHtml(item.name) + "</span>" +
+          '<span class="wardrobe-garment-meta is-' + item.gender + '">' + genderLabel + "</span>" +
+          "</div>" +
+          "</div>"
+        );
+      };
+
+      railAtasan.innerHTML = WARDROBE_ITEMS.filter((i) => i.type === "atasan").map(renderItem).join("");
+      railBawahan.innerHTML = WARDROBE_ITEMS.filter((i) => i.type === "bawahan").map(renderItem).join("");
+    }
+
+    function updateDropZoneUI(type) {
+      const item = selected[type];
+      const zone = type === "atasan" ? dropAtasan : dropBawahan;
+      const filled = type === "atasan" ? filledAtasan : filledBawahan;
+      if (!zone || !filled) return;
+
+      if (!item) {
+        zone.classList.remove("has-item");
+        filled.hidden = true;
+        filled.innerHTML = "";
+      } else {
+        zone.classList.add("has-item");
+        filled.hidden = false;
+        const genderLabel = item.gender === "wanita" ? "Wanita" : "Pria";
+        filled.innerHTML =
+          '<div class="wardrobe-filled-art"><img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" class="wardrobe-filled-img" /></div>' +
+          '<div class="wardrobe-filled-info">' +
+          '<span class="wardrobe-filled-kicker">' + (type === "atasan" ? "Atasan Terpilih" : "Bawahan Terpilih") + " · " + genderLabel + "</span>" +
+          '<strong class="wardrobe-filled-title">' + escapeHtml(item.name) + "</strong>" +
+          '<span class="wardrobe-filled-note">' + escapeHtml(item.note) + "</span>" +
+          "</div>" +
+          '<button type="button" class="wardrobe-filled-clear" data-clear-slot="' + type + '" aria-label="Hapus ' + type + '">×</button>';
+      }
+
+      modal.querySelectorAll(".wardrobe-garment").forEach((el) => {
+        const id = el.getAttribute("data-garment-id");
+        const isEq = (selected.atasan && selected.atasan.id === id) || (selected.bawahan && selected.bawahan.id === id);
+        el.classList.toggle("is-equipped", Boolean(isEq));
+      });
+
+      if (summaryEl) {
+        if (selected.atasan && selected.bawahan) {
+          summaryEl.innerHTML =
+            "<strong>Paduan Day 2:</strong> " + escapeHtml(selected.atasan.name) + " + " + escapeHtml(selected.bawahan.name);
+        } else if (selected.atasan) {
+          summaryEl.innerHTML =
+            "<strong>Atasan:</strong> " + escapeHtml(selected.atasan.name) + " — tarik bawahan ke kotak bawah.";
+        } else if (selected.bawahan) {
+          summaryEl.innerHTML =
+            "<strong>Bawahan:</strong> " + escapeHtml(selected.bawahan.name) + " — tarik atasan ke kotak atas.";
+        } else {
+          summaryEl.textContent = "Pilih atasan & bawahan untuk melihat paduan busana Day 2.";
+        }
+      }
+    }
+
+    function equipGarment(item) {
+      if (!item) return;
+      selected[item.type] = item;
+      updateDropZoneUI(item.type);
+    }
+
+    renderRails();
+
+    // Clear slot buttons
+    modal.addEventListener("click", (e) => {
+      const clearBtn = e.target.closest("[data-clear-slot]");
+      if (!clearBtn) return;
+      const slot = clearBtn.getAttribute("data-clear-slot");
+      if (slot === "atasan" || slot === "bawahan") {
+        selected[slot] = null;
+        updateDropZoneUI(slot);
+      }
+    });
+
+    // Gender filter tabs
+    modal.querySelectorAll("[data-wardrobe-gender]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeGender = btn.getAttribute("data-wardrobe-gender") || "all";
+        modal.querySelectorAll("[data-wardrobe-gender]").forEach((b) => {
+          b.classList.toggle("is-active", b === btn);
+        });
+        modal.querySelectorAll(".wardrobe-garment").forEach((el) => {
+          const g = el.getAttribute("data-garment-gender");
+          el.hidden = activeGender !== "all" && g !== "unisex" && g !== activeGender;
+        });
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        selected.atasan = null;
+        selected.bawahan = null;
+        updateDropZoneUI("atasan");
+        updateDropZoneUI("bawahan");
+      });
+    }
+
+    if (routeBtn) {
+      routeBtn.addEventListener("click", () => {
+        closeModal("day2-wardrobe-modal");
+        window.RakerFieldMap.selectDay("Day 2");
+        const mapSection = document.getElementById("peta-rute");
+        if (mapSection) mapSection.scrollIntoView({ behavior: getScrollBehavior() });
+      });
+    }
+
+    // Hooke's Law Elastic Tether Physics + Drag to Right Drop Zone
+    const SPRING = { stiffness: 205, damping: 14, mass: 1.0, maxStretch: 640 };
+    const states = new Map();
+    let rafId = null;
+    let lastTs = 0;
+
+    function createCord() {
+      if (!tetherSvg) return null;
+      const ns = "http://www.w3.org/2000/svg";
+      const g = document.createElementNS(ns, "g");
+      g.style.opacity = "0";
+      const shadow = document.createElementNS(ns, "path");
+      shadow.setAttribute("fill", "none");
+      shadow.setAttribute("stroke", "rgba(20, 10, 4, 0.28)");
+      shadow.setAttribute("stroke-linecap", "round");
+      const band = document.createElementNS(ns, "path");
+      band.setAttribute("fill", "none");
+      band.setAttribute("stroke", "#D9AF62");
+      band.setAttribute("stroke-linecap", "round");
+      const dotA = document.createElementNS(ns, "circle");
+      dotA.setAttribute("r", "4.2");
+      dotA.setAttribute("fill", "#D9AF62");
+      dotA.setAttribute("stroke", "#3C2418");
+      dotA.setAttribute("stroke-width", "1.5");
+      const dotB = document.createElementNS(ns, "circle");
+      dotB.setAttribute("r", "3.2");
+      dotB.setAttribute("fill", "#EBC680");
+      g.appendChild(shadow);
+      g.appendChild(band);
+      g.appendChild(dotA);
+      g.appendChild(dotB);
+      tetherSvg.appendChild(g);
+      return { g, shadow, band, dotA, dotB };
+    }
+
+    function updateCord(st) {
+      if (!st.cord || !tetherSvg) return;
+      const dist = Math.hypot(st.x, st.y);
+      if (dist < 1.5 && !st.dragging) {
+        st.cord.g.style.opacity = "0";
+        return;
+      }
+      const svgRect = tetherSvg.getBoundingClientRect();
+      const hook = st.el.querySelector(".wardrobe-hook");
+      const targetRect = hook ? hook.getBoundingClientRect() : st.el.getBoundingClientRect();
+      const ax = st.anchorX - svgRect.left;
+      const ay = st.anchorY - svgRect.top;
+      const tx = targetRect.left + targetRect.width / 2 - svgRect.left;
+      const ty = targetRect.top + (hook ? 4 : 2) - svgRect.top;
+
+      const tension = Math.min(1, dist / 340);
+      const width = Math.max(1.8, 4.4 - tension * 2.4);
+      const midX = (ax + tx) / 2;
+      const midY = (ay + ty) / 2;
+      const slackSag = Math.max(0, 16 - dist * 0.04);
+      const nx = dist > 0.001 ? -(ty - ay) / dist : 0;
+      const ny = dist > 0.001 ? (tx - ax) / dist : 1;
+      const whip = Math.max(-24, Math.min(24, (st.vx * nx + st.vy * ny) * 0.012));
+      const cx = midX + nx * whip;
+      const cy = midY + slackSag + ny * whip;
+
+      const d = "M " + ax.toFixed(1) + " " + ay.toFixed(1) + " Q " + cx.toFixed(1) + " " + cy.toFixed(1) + " " + tx.toFixed(1) + " " + ty.toFixed(1);
+      const sd = "M " + ax.toFixed(1) + " " + (ay + 3).toFixed(1) + " Q " + cx.toFixed(1) + " " + (cy + 4).toFixed(1) + " " + tx.toFixed(1) + " " + (ty + 3).toFixed(1);
+
+      st.cord.g.style.opacity = "1";
+      st.cord.shadow.setAttribute("d", sd);
+      st.cord.shadow.setAttribute("stroke-width", (width + 1.2).toFixed(2));
+      st.cord.band.setAttribute("d", d);
+      st.cord.band.setAttribute("stroke-width", width.toFixed(2));
+      st.cord.dotA.setAttribute("cx", ax.toFixed(1));
+      st.cord.dotA.setAttribute("cy", ay.toFixed(1));
+      st.cord.dotB.setAttribute("cx", tx.toFixed(1));
+      st.cord.dotB.setAttribute("cy", ty.toFixed(1));
+    }
+
+    function stepWardrobePhysics(now) {
+      if (!lastTs) lastTs = now;
+      const dt = Math.min((now - lastTs) / 1000, 0.032);
+      lastTs = now;
+      let running = false;
+
+      states.forEach((st) => {
+        if (!st.active) return;
+        if (!st.dragging) {
+          const fx = -SPRING.stiffness * st.x - SPRING.damping * st.vx;
+          const fy = -SPRING.stiffness * st.y - SPRING.damping * st.vy;
+          st.vx += (fx / SPRING.mass) * dt;
+          st.vy += (fy / SPRING.mass) * dt;
+          st.x += st.vx * dt;
+          st.y += st.vy * dt;
+
+          if (Math.hypot(st.x, st.y) < 0.3 && Math.hypot(st.vx, st.vy) < 1.5) {
+            st.x = 0;
+            st.y = 0;
+            st.vx = 0;
+            st.vy = 0;
+            st.active = false;
+            st.el.classList.remove("is-physics-active");
+            st.el.style.transform = "";
+            if (st.cord) st.cord.g.style.opacity = "0";
+            return;
+          }
+          running = true;
+        } else {
+          running = true;
+        }
+
+        const rot = Math.max(-14, Math.min(14, st.x * 0.035 + st.vx * 0.006));
+        const sc = st.dragging ? 1.05 : 1;
+        st.el.style.transform =
+          "translate3d(" + st.x.toFixed(1) + "px, " + st.y.toFixed(1) + "px, 0) rotate(" + rot.toFixed(2) + "deg) scale(" + sc + ")";
+        updateCord(st);
+      });
+
+      if (running) {
+        rafId = requestAnimationFrame(stepWardrobePhysics);
+      } else {
+        rafId = null;
+        lastTs = 0;
+      }
+    }
+
+    function ensureLoop() {
+      if (!rafId) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(stepWardrobePhysics);
+      }
+    }
+
+    function isOverZone(clientX, clientY, zone) {
+      if (!zone) return false;
+      const r = zone.getBoundingClientRect();
+      return clientX >= r.left - 12 && clientX <= r.right + 12 && clientY >= r.top - 12 && clientY <= r.bottom + 12;
+    }
+
+    // Garment Detail Preview Lightbox (Click/Tap)
+    const previewOverlay = document.getElementById("wardrobe-item-preview");
+    const wpImg = document.getElementById("wp-img");
+    const wpTitle = document.getElementById("wp-title");
+    const wpDesc = document.getElementById("wp-desc");
+    const wpCat = document.getElementById("wp-cat");
+    const wpGender = document.getElementById("wp-gender");
+    const wpClose = document.getElementById("wp-close");
+    const wpPrev = document.getElementById("wp-prev");
+    const wpNext = document.getElementById("wp-next");
+    let activePreviewIdx = 0;
+
+    function getVisibleWardrobeItems() {
+      return WARDROBE_ITEMS.filter((it) => activeGender === "all" || it.gender === "unisex" || it.gender === activeGender);
+    }
+
+    function showGarmentPreview(targetItem) {
+      if (!previewOverlay || !targetItem) return;
+      const list = getVisibleWardrobeItems();
+      activePreviewIdx = Math.max(0, list.findIndex((i) => i.id === targetItem.id));
+      const cur = list[activePreviewIdx] || targetItem;
+      const genderLabel = cur.gender === "wanita" ? "Wanita" : cur.gender === "pria" ? "Pria" : "Pria & Wanita";
+      if (wpImg) {
+        wpImg.src = cur.image;
+        wpImg.alt = cur.name;
+      }
+      if (wpTitle) wpTitle.textContent = cur.name;
+      if (wpDesc) wpDesc.textContent = cur.note;
+      if (wpCat) wpCat.textContent = cur.type === "atasan" ? "Atasan" : "Bawahan";
+      if (wpGender) {
+        wpGender.textContent = genderLabel;
+        wpGender.className = "wardrobe-garment-meta is-" + cur.gender;
+      }
+      previewOverlay.hidden = false;
+    }
+
+    function stepGarmentPreview(delta) {
+      const list = getVisibleWardrobeItems();
+      if (!list.length) return;
+      activePreviewIdx = (activePreviewIdx + delta + list.length) % list.length;
+      showGarmentPreview(list[activePreviewIdx]);
+    }
+
+    if (wpClose) {
+      wpClose.addEventListener("click", () => { if (previewOverlay) previewOverlay.hidden = true; });
+    }
+    if (wpPrev) {
+      wpPrev.addEventListener("click", () => stepGarmentPreview(-1));
+    }
+    if (wpNext) {
+      wpNext.addEventListener("click", () => stepGarmentPreview(1));
+    }
+    if (previewOverlay) {
+      previewOverlay.addEventListener("click", (ev) => {
+        if (ev.target === previewOverlay) previewOverlay.hidden = true;
+      });
+    }
+    document.addEventListener("keydown", (ev) => {
+      if (!previewOverlay || previewOverlay.hidden) return;
+      if (ev.key === "Escape") {
+        ev.stopPropagation();
+        previewOverlay.hidden = true;
+      } else if (ev.key === "ArrowLeft") {
+        stepGarmentPreview(-1);
+      } else if (ev.key === "ArrowRight") {
+        stepGarmentPreview(1);
+      }
+    }, true);
+
+    modal.querySelectorAll(".wardrobe-garment").forEach((el) => {
+      const id = el.getAttribute("data-garment-id");
+      const item = WARDROBE_ITEMS.find((w) => w.id === id);
+      if (!item) return;
+
+      const st = {
+        el,
+        item,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        anchorX: 0,
+        anchorY: 0,
+        dragging: false,
+        active: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        startOffX: 0,
+        startOffY: 0,
+        lastMove: 0,
+        maxDist: 0,
+        cord: createCord()
+      };
+      states.set(el, st);
+
+      const targetZone = item.type === "atasan" ? dropAtasan : dropBawahan;
+
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+        const hook = el.querySelector(".wardrobe-hook");
+        const baseRect = hook ? hook.getBoundingClientRect() : el.getBoundingClientRect();
+        st.anchorX = baseRect.left + baseRect.width / 2 - st.x;
+        st.anchorY = baseRect.top + (hook ? 4 : 2) - st.y;
+        st.dragging = true;
+        st.active = true;
+        st.pointerId = e.pointerId;
+        st.startX = e.clientX;
+        st.startY = e.clientY;
+        st.startOffX = st.x;
+        st.startOffY = st.y;
+        st.lastMove = performance.now();
+        st.maxDist = 0;
+
+        el.classList.add("is-physics-active", "is-dragging");
+        if (targetZone) targetZone.classList.add("is-drop-ready");
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        ensureLoop();
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (!st.dragging || e.pointerId !== st.pointerId) return;
+        const now = performance.now();
+        const dx = e.clientX - st.startX;
+        const dy = e.clientY - st.startY;
+        st.maxDist = Math.max(st.maxDist, Math.hypot(dx, dy));
+
+        const rawX = dx + st.startOffX;
+        const rawY = dy + st.startOffY;
+        const r = Math.hypot(rawX, rawY);
+        let effX = rawX;
+        let effY = rawY;
+        if (r > 0.001) {
+          const dampedR = SPRING.maxStretch * Math.tanh(r / SPRING.maxStretch);
+          const ratio = dampedR / r;
+          effX = rawX * ratio;
+          effY = rawY * ratio;
+        }
+
+        const dt = Math.max(0.008, (now - st.lastMove) / 1000);
+        st.vx = Math.max(-1600, Math.min(1600, (effX - st.x) / dt * 0.35 + st.vx * 0.65));
+        st.vy = Math.max(-1600, Math.min(1600, (effY - st.y) / dt * 0.35 + st.vy * 0.65));
+        st.x = effX;
+        st.y = effY;
+        st.lastMove = now;
+
+        if (targetZone) {
+          targetZone.classList.toggle("is-drop-hover", isOverZone(e.clientX, e.clientY, targetZone));
+        }
+      });
+
+      function finishDrag(e) {
+        if (!st.dragging || e.pointerId !== st.pointerId) return;
+        const wasTap = st.maxDist < 7;
+        st.dragging = false;
+        st.pointerId = null;
+        el.classList.remove("is-dragging");
+        if (el.releasePointerCapture) {
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        ensureLoop();
+        if (wasTap) {
+          showGarmentPreview(item);
+        }
+      }
+
+      el.addEventListener("pointerup", finishDrag);
+      el.addEventListener("pointercancel", finishDrag);
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          showGarmentPreview(item);
+        }
+      });
+    });
+
+    // 3D Parallax Room Preview inside Day 2 Card + Zoom-In Portal Dive
+    const roomPortal = document.getElementById("dc-room-portal");
+    if (doorCard && roomPortal && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let rmHover = false;
+      doorCard.addEventListener("pointermove", (e) => {
+        rmHover = true;
+        const rect = roomPortal.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+        const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+        roomPortal.style.setProperty("--rm-bx", (-nx * 14).toFixed(1) + "px");
+        roomPortal.style.setProperty("--rm-by", (-ny * 10).toFixed(1) + "px");
+        roomPortal.style.setProperty("--rm-fx", (-nx * 26).toFixed(1) + "px");
+        roomPortal.style.setProperty("--rm-fy", (-ny * 16).toFixed(1) + "px");
+      });
+      doorCard.addEventListener("pointerleave", () => {
+        rmHover = false;
+        roomPortal.style.setProperty("--rm-bx", "0px");
+        roomPortal.style.setProperty("--rm-by", "0px");
+        roomPortal.style.setProperty("--rm-fx", "0px");
+        roomPortal.style.setProperty("--rm-fy", "0px");
+      });
+
+      // Gentle ambient 3D room drift when idle (mobile & desktop)
+      const driftRoom = (now) => {
+        if (!rmHover && !roomPortal.classList.contains("is-zooming-in")) {
+          const t = now * 0.001;
+          const ox = Math.sin(t * 0.9) * 0.25;
+          const oy = Math.cos(t * 0.7) * 0.2;
+          roomPortal.style.setProperty("--rm-bx", (ox * 10).toFixed(1) + "px");
+          roomPortal.style.setProperty("--rm-by", (oy * 7).toFixed(1) + "px");
+          roomPortal.style.setProperty("--rm-fx", (ox * 20).toFixed(1) + "px");
+          roomPortal.style.setProperty("--rm-fy", (oy * 12).toFixed(1) + "px");
+        }
+        requestAnimationFrame(driftRoom);
+      };
+      requestAnimationFrame(driftRoom);
+    }
+
+    function openWardrobeWithZoom() {
+      if (roomPortal) {
+        roomPortal.classList.add("is-zooming-in");
+      }
+      setTimeout(() => {
+        openModal("day2-wardrobe-modal");
+        setTimeout(() => {
+          if (roomPortal) roomPortal.classList.remove("is-zooming-in");
+        }, 380);
+      }, 240);
+    }
+
+    if (doorCard) {
+      doorCard.addEventListener("click", (e) => {
+        if (e.target.closest("[data-jump-day]")) return;
+        openWardrobeWithZoom();
+      });
+      doorCard.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openWardrobeWithZoom();
+        }
+      });
     }
   }
 
