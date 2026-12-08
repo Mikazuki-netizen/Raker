@@ -821,7 +821,15 @@ window.RakerFieldMap = (function () {
     els.inspDesc.textContent = item.keterangan;
     els.inspLocation.textContent = item.lokasi;
     els.inspPic.textContent = item.pic;
-    els.inspDress.textContent = item.dress_code;
+    els.inspDress.textContent = getOfficialDressCode(item.hari, item.dress_code);
+  }
+
+  function getOfficialDressCode(hari, fallback) {
+    const m = String(hari || "").match(/(\d+)/);
+    const dayNum = m ? Number(m[1]) : 0;
+    const list = (window.RAKER_CONFIG && window.RAKER_CONFIG.event && window.RAKER_CONFIG.event.dressCodes) || [];
+    const match = list.find((d) => Number(d.day) === dayNum);
+    return (match && match.attire) || fallback || "-";
   }
 
   function selectStop(id, scrollListIntoView) {

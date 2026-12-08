@@ -42,7 +42,7 @@ window.RAKER_CONFIG = {
         day: 1,
         date: "Senin, 11 Jan 2027",
         label: "Day 1 · Kedatangan & Seragam",
-        attire: "Seragam Kantor / Korporat",
+        attire: "Seragam (Karyawan & Leader)",
         notes: "Baju seragam karyawan & Baju seragam leader, celana hitam bahan kain polos eksekutif.",
         accent: "day1"
       },

@@ -83,6 +83,14 @@ window.RakerSheets = (function () {
     return val;
   }
 
+  function resolveOfficialDressCode(hari, rawValue) {
+    const m = String(hari || "").match(/(\d+)/);
+    const dayNum = m ? Number(m[1]) : 0;
+    const list = (window.RAKER_CONFIG && window.RAKER_CONFIG.event && window.RAKER_CONFIG.event.dressCodes) || [];
+    const match = list.find((d) => Number(d.day) === dayNum);
+    return (match && match.attire) || rawValue || "-";
+  }
+
   function normalizeRundownRow(raw, idx) {
     const hariRaw = pick(raw, ["hari", "day", "hari_ke"], "Day 1");
     const hari = /^[123]$/.test(hariRaw) ? "Day " + hariRaw : hariRaw;
@@ -99,7 +107,7 @@ window.RakerSheets = (function () {
       judul: pick(raw, ["judul", "agenda", "kegiatan", "acara", "title", "aktivitas"], "Agenda " + (idx + 1)),
       lokasi: pick(raw, ["lokasi", "tempat", "ruangan", "location", "venue"], "De Djokja Hotel"),
       pic: pick(raw, ["pic", "pembicara", "koordinator", "speaker", "penanggung_jawab"], "-"),
-      dress_code: pick(raw, ["dress_code", "dresscode", "busana", "pakaian", "seragam"], "-"),
+      dress_code: resolveOfficialDressCode(hari, pick(raw, ["dress_code", "dresscode", "busana", "pakaian", "seragam"], "-")),
       keterangan: pick(raw, ["keterangan", "deskripsi", "catatan", "notes", "detail"], "-"),
       status: pick(raw, ["status", "state"], "Terjadwal"),
       koordinat_x: parseFloat(pick(raw, ["koordinat_x", "x"], "")) || null,
