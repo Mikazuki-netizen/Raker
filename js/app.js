@@ -224,6 +224,31 @@
       });
     }
 
+    const openWardrobeFromLookbook = () => {
+      closeModal("dresscode-modal");
+      openModal("day2-wardrobe-modal");
+    };
+
+    const dcOpenWardrobeBtn = document.getElementById("dc-modal-open-wardrobe");
+    if (dcOpenWardrobeBtn) {
+      dcOpenWardrobeBtn.addEventListener("click", openWardrobeFromLookbook);
+    }
+
+    const dcModalFrame = document.getElementById("dc-modal-frame");
+    if (dcModalFrame) {
+      dcModalFrame.addEventListener("click", () => {
+        if (dcModalFrame.classList.contains("is-wardrobe-link")) {
+          openWardrobeFromLookbook();
+        }
+      });
+      dcModalFrame.addEventListener("keydown", (e) => {
+        if (dcModalFrame.classList.contains("is-wardrobe-link") && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          openWardrobeFromLookbook();
+        }
+      });
+    }
+
     // Refresh data button
     if (dom.refreshBtn) {
       dom.refreshBtn.addEventListener("click", () => syncSpreadsheetData(true));
@@ -622,10 +647,32 @@
     const desc = document.getElementById("dc-modal-desc");
     const img = document.getElementById("dc-modal-img");
     const jumpBtn = document.getElementById("dc-modal-jump-route");
+    const openWardrobeBtn = document.getElementById("dc-modal-open-wardrobe");
+    const modalFrame = document.getElementById("dc-modal-frame");
+    const wardrobeBadge = document.getElementById("dc-modal-wardrobe-badge");
     const variantTabs = document.getElementById("dc-variant-tabs");
 
     const isSeragamDay = item.day === 1;
+    const isWardrobeDay = item.day === 2;
     if (variantTabs) variantTabs.hidden = !isSeragamDay;
+    if (openWardrobeBtn) openWardrobeBtn.hidden = !isWardrobeDay;
+    if (wardrobeBadge) wardrobeBadge.hidden = !isWardrobeDay;
+    if (modalFrame) {
+      modalFrame.classList.toggle("is-wardrobe-link", isWardrobeDay);
+      if (isWardrobeDay) {
+        modalFrame.setAttribute("role", "button");
+        modalFrame.setAttribute("tabindex", "0");
+        modalFrame.setAttribute("aria-label", "Klik untuk masuk ke ruang 3D Wardrobe Day 2");
+      } else {
+        modalFrame.removeAttribute("role");
+        modalFrame.removeAttribute("tabindex");
+        modalFrame.removeAttribute("aria-label");
+      }
+    }
+    if (jumpBtn) {
+      jumpBtn.classList.toggle("btn-primary", !isWardrobeDay);
+      jumpBtn.classList.toggle("btn-secondary", isWardrobeDay);
+    }
 
     if (kicker) kicker.textContent = item.label;
     if (date) date.textContent = item.date;
@@ -665,8 +712,10 @@
       }
       if (desc) desc.textContent = item.notes;
       if (img) {
-        img.src = item.day === 2 ? "assets/dresscode-day3.webp" : "assets/dresscode-day1.webp";
-        img.alt = "Preview model pria dan wanita mengenakan " + item.attire;
+        img.src = item.day === 2 ? "assets/wardrobe-window-front.webp?v=20261208i" : "assets/dresscode-day1.webp";
+        img.alt = item.day === 2
+          ? "Preview Ruang 3D Lemari Busana Adat Jawa — Klik untuk masuk Wardrobe"
+          : "Preview model pria dan wanita mengenakan " + item.attire;
       }
     }
 

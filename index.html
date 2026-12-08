@@ -13,7 +13,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Besley:wght@700;800&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dela+Gothic+One&family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Slab:wght@500;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261208k" />
+  <link rel="stylesheet" href="css/styles.css?v=20261208l" />
 </head>
 
 <body>
@@ -1340,11 +1340,12 @@
         </div>
 
         <div class="dc-lookbook-stage">
-          <div class="torn-paper-frame">
+          <div class="torn-paper-frame" id="dc-modal-frame">
             <span class="paper-tape" aria-hidden="true"></span>
             <div class="torn-paper-clip">
               <img id="dc-modal-img" src="assets/dresscode-day2-karyawan.webp"
                 alt="Preview model pria dan wanita mengenakan dress code" />
+              <span class="dc-modal-wardrobe-badge" id="dc-modal-wardrobe-badge" hidden>Masuk Ruang 3D · Wardrobe →</span>
               <span class="dc-3d-sheen" aria-hidden="true"></span>
             </div>
           </div>
@@ -1359,6 +1360,14 @@
               Baju seragam karyawan + Celana hitam bahan kain polos eksekutif.
             </p>
             <div class="dc-modal-actions">
+              <button type="button" class="btn btn-primary" id="dc-modal-open-wardrobe" hidden>
+                <span>Masuk Wardrobe 3D</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
               <button type="button" class="btn btn-primary" id="dc-modal-jump-route">
                 <span>Lihat Rute Hari Ini</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -1575,7 +1584,7 @@
   <script src="js/sheets.js?v=20261203a"></script>
   <script src="js/field-map.js?v=20261204p"></script>
   <script src="js/participants.js?v=20261204b"></script>
-  <script src="js/app.js?v=20261208k"></script>
+  <script src="js/app.js?v=20261208l"></script>
 </body>
 
 </html>
