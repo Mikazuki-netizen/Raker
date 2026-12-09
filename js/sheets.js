@@ -28,6 +28,7 @@ window.RakerSheets = (function () {
       spreadsheetUrl: spreadsheetUrl,
       rundownSheetName: saved.rundownSheetName || base.rundownSheetName || "rundown",
       pesertaSheetName: saved.pesertaSheetName || base.pesertaSheetName || "peserta",
+      ucapanSheetName: saved.ucapanSheetName || base.ucapanSheetName || "ucapan",
       rundownCsvUrl: saved.rundownCsvUrl || base.rundownCsvUrl || "",
       pesertaCsvUrl: saved.pesertaCsvUrl || base.pesertaCsvUrl || "",
       appsScriptUrl: saved.appsScriptUrl || base.appsScriptUrl || ""
@@ -78,6 +79,12 @@ window.RakerSheets = (function () {
       if (parts.length >= 3) {
         const d = new Date(parts[0], parts[1], parts[2]);
         return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+      }
+    }
+    if (/GMT|UTC|\d{4}-\d{2}-\d{2}T/i.test(val)) {
+      const parsed = Date.parse(val);
+      if (!Number.isNaN(parsed)) {
+        return new Date(parsed).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
       }
     }
     return val;
@@ -362,11 +369,102 @@ window.RakerSheets = (function () {
     };
   }
 
+  function normalizeUcapanRow(raw, idx) {
+    const msg = pick(raw, ["pesan", "ucapan", "message", "msg", "harapan"], "");
+    const nama = pick(raw, ["nama", "name", "pengirim"], "");
+    if (!msg && !nama) return null;
+    return {
+      id: pick(raw, ["id"], "ucp-" + (idx + 1)),
+      waktu: pick(raw, ["waktu", "timestamp", "tanggal"], ""),
+      name: nama || "Peserta Raker",
+      unit: pick(raw, ["unit", "cabang", "divisi", "departemen"], "PT SIBA SURYA"),
+      tag: pick(raw, ["tag", "stempel", "kategori"], "🚀 Akselerasi"),
+      msg: msg
+    };
+  }
+
+  async function loadUcapan() {
+    const settings = getSettings();
+    if (settings.appsScriptUrl) {
+      try {
+        const res = await fetch(settings.appsScriptUrl, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.ucapan)) {
+            return {
+              mode: "live",
+              items: json.ucapan.map(normalizeUcapanRow).filter(Boolean).reverse()
+            };
+          }
+        }
+      } catch (e) {
+        console.warn("[RakerSheets] loadUcapan Apps Script gagal:", e);
+      }
+    }
+
+    const sheetId = window.RakerCsv.extractSpreadsheetId(settings.spreadsheetUrl);
+    if (sheetId) {
+      try {
+        const rows = await loadSheetTab(sheetId, settings.ucapanSheetName || "ucapan", "");
+        if (rows && rows.length) {
+          return {
+            mode: "live",
+            items: rows.map(normalizeUcapanRow).filter(Boolean).reverse()
+          };
+        }
+      } catch (e) {
+        console.warn("[RakerSheets] loadUcapan tab gagal:", e);
+      }
+    }
+    return { mode: "local", items: null };
+  }
+
+  async function addUcapan(entry) {
+    const settings = getSettings();
+    if (!settings.appsScriptUrl) {
+      return { ok: false, reason: "no_apps_script" };
+    }
+    const res = await fetch(settings.appsScriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "add_ucapan",
+        id: entry.id,
+        waktu: entry.waktu || new Date().toISOString(),
+        nama: entry.name,
+        unit: entry.unit,
+        tag: entry.tag,
+        pesan: entry.msg
+      })
+    });
+    return res.json();
+  }
+
+  async function deleteUcapan(id, password) {
+    const settings = getSettings();
+    if (!settings.appsScriptUrl) {
+      return { ok: false, reason: "no_apps_script" };
+    }
+    const res = await fetch(settings.appsScriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "delete_ucapan",
+        id: id,
+        password: password
+      })
+    });
+    return res.json();
+  }
+
   return {
     getSettings,
     saveSettings,
     clearSavedSettings,
     isConfigured,
-    loadAllData
+    loadAllData,
+    loadUcapan,
+    addUcapan,
+    deleteUcapan
   };
 })();

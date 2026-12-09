@@ -368,11 +368,31 @@
   function setupStickyScrollNav() {
     const header = document.getElementById("site-header");
     if (!header) return;
-    const onScroll = () => {
-      header.classList.toggle("is-scrolled", window.scrollY > 30);
+    let isScrolled = false;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      // Hysteresis deadband (16px..72px) prevents sticky header height-change flicker loops
+      if (!isScrolled && y > 72) {
+        isScrolled = true;
+        header.classList.add("is-scrolled");
+      } else if (isScrolled && y < 16) {
+        isScrolled = false;
+        header.classList.remove("is-scrolled");
+      }
     };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    update();
   }
 
   let currentDeckDay = 1;

@@ -20,13 +20,14 @@ window.RAKER_CONFIG = {
   // Nama tab di Google Spreadsheet (case-sensitive sesuai nama tab)
   rundownSheetName: "rundown",
   pesertaSheetName: "peserta",
+  ucapanSheetName: "ucapan",
 
   // Opsional: Jika menggunakan "Publish to web" (CSV) per tab, isi URL di bawah ini
   rundownCsvUrl: "",
   pesertaCsvUrl: "",
 
   // Opsional: Jika menggunakan Google Apps Script Web App URL (mengembalikan JSON { rundown: [...], peserta: [...] })
-  appsScriptUrl: "",
+  appsScriptUrl: "https://script.google.com/macros/s/AKfycbwQA2Gh3z5bbIVzhIez8IA_LW3qiqBlmv8nZUHq8yPfX38JQTGImzAVvJ-JvZyv-fAd/exec",
 
   // Metadata acara (tampil di halaman undangan)
   event: {

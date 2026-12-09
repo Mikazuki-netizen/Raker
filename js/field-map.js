@@ -86,6 +86,8 @@ window.RakerFieldMap = (function () {
   let selectedId = null;
   let selectedLocationId = null;
   let panelDayFilter = "ALL";
+  let liveItemId = null;
+  let hasUserInteracted = false;
 
   const els = {};
 
@@ -131,6 +133,80 @@ window.RakerFieldMap = (function () {
     bindEvents();
     setData(items);
     updateTabIndicator();
+    setInterval(refreshLiveHighlight, 30000);
+  }
+
+  function getNowDate() {
+    try {
+      const sim = new URLSearchParams(window.location.search).get("simTime");
+      if (sim) {
+        const d = new Date(sim);
+        if (!Number.isNaN(d.getTime())) return d;
+      }
+    } catch (_) {}
+    return new Date();
+  }
+
+  function parseTimeMins(str) {
+    const m = String(str || "").match(/(\d{1,2})[:.](\d{2})/);
+    if (!m) return null;
+    return Number(m[1]) * 60 + Number(m[2]);
+  }
+
+  function resolveDayNumberFromItem(item) {
+    const t = String(item.tanggal || "").toLowerCase();
+    if (t.includes("11")) return 1;
+    if (t.includes("12")) return 2;
+    if (t.includes("13")) return 3;
+    const h = String(item.hari || "").match(/(\d+)/);
+    return h ? Number(h[1]) : 0;
+  }
+
+  function findLiveSession() {
+    const now = getNowDate();
+    const y = now.getFullYear();
+    const mo = now.getMonth() + 1;
+    const d = now.getDate();
+    if (y !== 2027 || mo !== 1 || d < 11 || d > 13) return null;
+
+    const todayDayNum = d - 10; // 11->1, 12->2, 13->3
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+
+    for (let i = 0; i < allItems.length; i++) {
+      const item = allItems[i];
+      if (resolveDayNumberFromItem(item) !== todayDayNum) continue;
+      const parts = String(item.waktu || "").split(/\s*[-–]\s*/);
+      const startMins = parseTimeMins(parts[0]);
+      if (startMins === null) continue;
+      let endMins = parts[1] ? parseTimeMins(parts[1]) : null;
+      if (endMins === null) endMins = 24 * 60;
+      if (endMins <= startMins) endMins = 24 * 60;
+      if (nowMins >= startMins && nowMins < endMins) {
+        return { id: item.id, hari: item.hari || "Day " + todayDayNum };
+      }
+    }
+    return null;
+  }
+
+  function refreshLiveHighlight(autoFocus) {
+    const live = findLiveSession();
+    const nextId = live ? live.id : null;
+    const changed = nextId !== liveItemId;
+    liveItemId = nextId;
+
+    if (live && (autoFocus || !hasUserInteracted)) {
+      if (activeDay !== live.hari) {
+        selectDay(live.hari);
+      }
+      if (selectedId !== live.id) {
+        selectStop(live.id, true);
+      }
+      return;
+    }
+
+    if (changed) {
+      renderList();
+    }
   }
 
   function bindEvents() {
@@ -138,6 +214,7 @@ window.RakerFieldMap = (function () {
       els.tabsContainer.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-day]");
         if (!btn) return;
+        hasUserInteracted = true;
         selectDay(btn.getAttribute("data-day"));
       });
     }
@@ -182,6 +259,20 @@ window.RakerFieldMap = (function () {
 
   function setData(items) {
     allItems = Array.isArray(items) ? items : [];
+    const live = findLiveSession();
+    liveItemId = live ? live.id : null;
+    if (live && !hasUserInteracted) {
+      activeDay = live.hari;
+      if (els.tabsContainer) {
+        els.tabsContainer.querySelectorAll("[data-day]").forEach((btn) => {
+          const isMatch = btn.getAttribute("data-day") === activeDay;
+          btn.classList.toggle("is-active", isMatch);
+          btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+        updateTabIndicator();
+      }
+      selectedId = live.id;
+    }
     applyFilter();
   }
 
@@ -729,9 +820,10 @@ window.RakerFieldMap = (function () {
 
     const fragment = document.createDocumentFragment();
     visibleItems.forEach((item, idx) => {
+      const isLive = item.id === liveItemId;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "rundown-item" + (item.id === selectedId ? " is-active" : "");
+      btn.className = "rundown-item" + (item.id === selectedId ? " is-active" : "") + (isLive ? " is-live-now" : "");
       btn.setAttribute("data-rundown-id", item.id);
       btn.setAttribute("aria-pressed", item.id === selectedId ? "true" : "false");
 
@@ -759,6 +851,7 @@ window.RakerFieldMap = (function () {
               '<span class="ri-date">' + escapeHtml(dateDisplay) + '</span>' +
             '</div>' +
             '<div class="ri-time-pill">' +
+              (isLive ? '<span class="ri-live-dot" aria-hidden="true"></span><span class="ri-live-tag">LIVE</span>' : "") +
               '<svg class="ri-clock-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
                 '<circle cx="12" cy="12" r="10"></circle>' +
                 '<polyline points="12 6 12 12 16 14"></polyline>' +

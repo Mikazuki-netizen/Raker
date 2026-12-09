@@ -14,6 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Besley:wght@700;800&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dela+Gothic+One&family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Slab:wght@500;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=20261208o" />
+  <link rel="stylesheet" href="css/remake-enhancements.css?v=20261209a" />
 </head>
 
 <body>
@@ -135,8 +136,14 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" id="btn-passport" class="btn-passport" title="Paspor Eksplorasi Raker"
+          aria-label="Buka Paspor Eksplorasi Raker" aria-haspopup="dialog" aria-controls="passport-modal">
+          <span class="passport-seal" aria-hidden="true">✦</span>
+          <span class="passport-count" id="passport-count">0/6</span>
+        </button>
         <button type="button" id="bgm-toggle-btn" class="btn-icon bgm-header-btn" title="Matikan / Putar Musik Latar"
           aria-label="Matikan atau putar musik latar" aria-pressed="false">
+          <span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
           <svg class="bgm-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
@@ -162,6 +169,7 @@
       </div>
     </div>
     <div class="header-heritage-border" aria-hidden="true"></div>
+    <div class="header-scroll-progress" id="header-scroll-progress" aria-hidden="true"></div>
   </header>
 
   <!-- Hanging Memory Gallery: Raker Memories -->
@@ -218,6 +226,22 @@
                 Kerja Tahunan — menyelaraskan strategi, kolaborasi lintas unit, serta penguatan budaya inovasi di
                 Yogyakarta.
               </p>
+
+              <!-- Live Event Countdown Ribbon -->
+              <div class="raker-countdown" id="raker-countdown" aria-label="Hitung Mundur Raker 2027">
+                <div class="cd-label">
+                  <span>Menuju Keberangkatan · 11 Jan 2027</span>
+                </div>
+                <div class="cd-grid">
+                  <div class="cd-cell"><strong id="cd-days">00</strong><span>Hari</span></div>
+                  <span class="cd-sep" aria-hidden="true">:</span>
+                  <div class="cd-cell"><strong id="cd-hours">00</strong><span>Jam</span></div>
+                  <span class="cd-sep" aria-hidden="true">:</span>
+                  <div class="cd-cell"><strong id="cd-mins">00</strong><span>Menit</span></div>
+                  <span class="cd-sep" aria-hidden="true">:</span>
+                  <div class="cd-cell"><strong id="cd-secs">00</strong><span>Detik</span></div>
+                </div>
+              </div>
 
               <div class="meta-cards">
                 <!-- Location Card with Floating Vintage Polaroid Travel Memory -->
@@ -331,9 +355,12 @@
                       <span class="is-weekend">9</span>
                       <span class="is-weekend">10</span>
 
-                      <span class="is-range-start">11</span>
-                      <span class="is-range-mid">12</span>
-                      <span class="is-range-end">13</span>
+                      <button type="button" class="is-range-start is-cal-interactive" data-cal-day="1"
+                        title="Klik untuk lihat agenda Day 1">11</button>
+                      <button type="button" class="is-range-mid is-cal-interactive" data-cal-day="2"
+                        title="Klik untuk lihat agenda Day 2">12</button>
+                      <button type="button" class="is-range-end is-cal-interactive" data-cal-day="3"
+                        title="Klik untuk lihat agenda Day 3">13</button>
                       <span>14</span>
                       <span>15</span>
                       <span class="is-weekend">16</span>
@@ -495,7 +522,8 @@
                   </div>
 
                   <div class="pass-route-preview">
-                    <div class="pass-route-stop">
+                    <div class="pass-route-stop is-clickable" data-ticket-day="Day 1" role="button" tabindex="0"
+                      title="Lihat rute Day 1">
                       <span class="stop-dot is-origin"></span>
                       <div>
                         <small>Titik Kumpul · 11 Jan</small>
@@ -503,7 +531,8 @@
                       </div>
                     </div>
                     <div class="pass-route-line" aria-hidden="true"></div>
-                    <div class="pass-route-stop">
+                    <div class="pass-route-stop is-clickable" data-ticket-day="Day 1" role="button" tabindex="0"
+                      title="Lihat rute Venue Utama">
                       <span class="stop-dot is-venue"></span>
                       <div>
                         <small>Venue Utama · 11–13 Jan</small>
@@ -511,7 +540,8 @@
                       </div>
                     </div>
                     <div class="pass-route-line" aria-hidden="true"></div>
-                    <div class="pass-route-stop">
+                    <div class="pass-route-stop is-clickable" data-ticket-day="Day 2" role="button" tabindex="0"
+                      title="Lihat rute Raker">
                       <span class="stop-dot is-raker"></span>
                       <div>
                         <small>11–12 Jan</small>
@@ -519,7 +549,8 @@
                       </div>
                     </div>
                     <div class="pass-route-line" aria-hidden="true"></div>
-                    <div class="pass-route-stop">
+                    <div class="pass-route-stop is-clickable" data-ticket-day="Day 3" role="button" tabindex="0"
+                      title="Lihat sesi Pembicara">
                       <span class="stop-dot is-speaker"></span>
                       <div>
                         <small>Pembicara · 13 Jan</small>
@@ -527,7 +558,8 @@
                       </div>
                     </div>
                     <div class="pass-route-line" aria-hidden="true"></div>
-                    <div class="pass-route-stop">
+                    <div class="pass-route-stop is-clickable" data-ticket-day="Day 3" role="button" tabindex="0"
+                      title="Lihat rute Wisata">
                       <span class="stop-dot is-wisata"></span>
                       <div>
                         <small>Wisata · 13 Jan</small>
@@ -535,7 +567,8 @@
                       </div>
                     </div>
                     <div class="pass-route-line" aria-hidden="true"></div>
-                    <div class="pass-route-stop">
+                    <div class="pass-route-stop is-clickable" data-ticket-day="Day 3" role="button" tabindex="0"
+                      title="Lihat rute Kepulangan">
                       <span class="stop-dot is-return"></span>
                       <div>
                         <small>Kepulangan · 13 Jan</small>
@@ -612,14 +645,15 @@
                 </div>
                 <div class="dc-thumb-strip is-3d-room-window" id="dc-room-portal" aria-hidden="true">
                   <div class="dc-room-scene">
-                    <img src="assets/wardrobe-window-front.webp?v=20261208i" alt="Preview Ruang 3D Lemari Busana Adat Jawa"
-                      class="dc-window-bg-img" loading="lazy" />
+                    <img src="assets/wardrobe-window-front.webp?v=20261208i"
+                      alt="Preview Ruang 3D Lemari Busana Adat Jawa" class="dc-window-bg-img" loading="lazy" />
                     <div class="dc-window-glass-sheen"></div>
                   </div>
                   <span class="dc-thumb-badge">Masuk Ruang 3D · Wardrobe</span>
                 </div>
                 <h3 class="dc-attire">Pria: Surjan / Beskap · Wanita: Janggan / Kutu Baru</h3>
-                <p class="dc-desc">Dipadukan dengan celana atau rok kain batik — klik untuk masuk ke lemari interaktif adat Jogja.</p>
+                <p class="dc-desc">Dipadukan dengan celana atau rok kain batik — klik untuk masuk ke lemari interaktif
+                  adat Jogja.</p>
                 <div class="dc-swatches">
                   <button type="button" class="dc-jump-btn" data-jump-day="Day 2">Rute Day 2 →</button>
                 </div>
@@ -661,10 +695,51 @@
             transformasi digital, ketangguhan rantai pasok, dan kolaborasi lintas unit.
           </p>
         </div>
+
+        <!-- Interactive 8-Bit Arcade Control HUD -->
+        <div class="arcade-control-bar" role="toolbar" aria-label="Kontrol Interaktif Konvoi 8-Bit">
+          <div class="arcade-actions-group">
+            <button type="button" class="arcade-btn is-primary" id="btn-arcade-robot">
+              <span aria-hidden="true">⚡</span>
+              <span>Transformasi Robot</span>
+            </button>
+            <button type="button" class="arcade-btn" id="btn-arcade-bus">
+              <span aria-hidden="true">🚌</span>
+              <span>Bus Salip!</span>
+            </button>
+            <button type="button" class="arcade-btn" id="btn-arcade-horn">
+              <span aria-hidden="true">📯</span>
+              <span>Klakson Telolet</span>
+            </button>
+            <button type="button" class="arcade-btn is-game" id="btn-arcade-game">
+              <span aria-hidden="true">🎮</span>
+              <span id="btn-arcade-game-label">Mainkan Mini-Game</span>
+            </button>
+          </div>
+          <div class="arcade-sky-tabs" id="arcade-sky-tabs" role="tablist" aria-label="Pilih Suasana Langit">
+            <button type="button" class="arcade-sky-tab is-active" data-sky="day" role="tab"
+              aria-selected="true">Pagi</button>
+            <button type="button" class="arcade-sky-tab" data-sky="sunset" role="tab"
+              aria-selected="false">Senja</button>
+            <button type="button" class="arcade-sky-tab" data-sky="night" role="tab"
+              aria-selected="false">Malam</button>
+          </div>
+        </div>
       </div>
 
       <!-- Full-width 8-Bit Parallax Driving Stage (Truck stays centered) -->
-      <div class="pixel-journey-stage" aria-hidden="true">
+      <div class="pixel-journey-stage" id="pixel-journey-stage" data-sky="day" aria-hidden="true">
+        <div class="px-stars" aria-hidden="true"></div>
+        <!-- Playable SIBA Arcade Mini-Game Overlay -->
+        <div class="arcade-game-hud" id="arcade-game-hud" hidden>
+          <div class="arcade-hud-stats">
+            <span class="arcade-score-pill">SKOR: <strong id="arcade-score">0</strong></span>
+            <span class="arcade-score-pill is-best">REKOR: <strong id="arcade-best">0</strong></span>
+          </div>
+          <div class="arcade-hud-hint">Tekan <kbd>Spasi</kbd> / Klik Layar untuk Lompat!</div>
+          <button type="button" class="arcade-jump-btn" id="btn-arcade-jump">LOMPAT ▲</button>
+        </div>
+        <canvas id="arcade-game-canvas" class="arcade-game-canvas" hidden></canvas>
         <!-- Layer 1: Distant 8-bit Clouds (Slowest) -->
         <div class="px-layer px-clouds">
           <div class="px-track px-clouds-track">
@@ -914,6 +989,11 @@
                   <span>Semarang to Yogyakarta · <strong id="map-step-counter">Pos 1 / 14</strong></span>
                 </div>
                 <div class="map-zoom-controls" aria-label="Kontrol Navigasi Rute">
+                  <button type="button" class="btn-tour-toggle" id="btn-autoplay-tour"
+                    title="Putar Tur Otomatis Rute Raker">
+                    <span class="tour-play-icon" aria-hidden="true">▶</span>
+                    <span id="tour-toggle-label">Putar Tur</span>
+                  </button>
                   <button type="button" class="btn-step" id="btn-prev-stop" title="Pos Sebelumnya (Panah Kiri)"
                     aria-label="Pos Sebelumnya">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -985,6 +1065,9 @@
                     <span class="badge-time" id="insp-time">06:00 - 06:30</span>
                   </div>
                   <span class="badge-status" id="insp-status">Terjadwal</span>
+                  <button type="button" class="btn-copy-stop" id="btn-copy-stop" title="Salin ringkasan pos ini">
+                    <span>Salin Info</span>
+                  </button>
                 </div>
 
                 <h3 class="inspector-title" id="insp-title">Memuat agenda...</h3>
@@ -1142,6 +1225,69 @@
         </div>
       </div>
     </section>
+
+    <!-- ===================================================================
+         SECTION 4: KARTU POS HARAPAN & APRESIASI RAKER 2027
+         =================================================================== -->
+    <section id="ucapan-raker" class="section section-alt">
+      <div class="container">
+        <div class="section-header ucapan-section-header">
+          <div>
+            <span class="section-kicker">Papan Kartu Pos · Suara Tim SIBA SURYA</span>
+            <h2 class="section-title">Dinding Harapan &amp; Semangat Raker 2027</h2>
+            <p class="section-subtitle">
+              Tinggalkan pesan, doa, atau semangat kolaborasi Anda pada papan kartu pos virtual menuju Yogyakarta.
+            </p>
+          </div>
+          <div class="ucapan-admin-bar">
+            <button type="button" class="btn-admin-ucapan" id="btn-admin-ucapan" title="Mode Admin"
+              aria-label="Mode Admin">
+              <svg class="lock-icon-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <svg class="lock-icon-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="postcard-wall-layout">
+          <form class="postcard-composer" id="postcard-composer">
+            <div class="composer-header">
+              <span class="composer-stamp">POS JOGJA · 2027</span>
+              <strong>Tulis Kartu Pos Anda</strong>
+            </div>
+            <div class="composer-fields">
+              <input type="text" id="pc-name" class="text-input" placeholder="Nama Anda (cth: Budi Santoso)"
+                maxlength="40" required />
+              <input type="text" id="pc-unit" class="text-input" placeholder="Unit / Cabang (cth: Operasional Semarang)"
+                maxlength="40" required />
+              <textarea id="pc-message" class="text-input composer-textarea" rows="3"
+                placeholder="Tulis harapan atau semangat Raker 2027..." maxlength="160" required></textarea>
+            </div>
+            <div class="composer-stamps" id="composer-stamps" role="radiogroup" aria-label="Pilih Stempel Kartu Pos">
+              <button type="button" class="pc-stamp-opt is-active" data-stamp-tag="🚀 Akselerasi">🚀 Akselerasi</button>
+              <button type="button" class="pc-stamp-opt" data-stamp-tag="🤝 Kolaborasi">🤝 Kolaborasi</button>
+              <button type="button" class="pc-stamp-opt" data-stamp-tag="💡 Inovasi">💡 Inovasi</button>
+              <button type="button" class="pc-stamp-opt" data-stamp-tag="🎉 Gas Jogja!">🎉 Gas Jogja!</button>
+            </div>
+            <button type="submit" class="btn btn-primary composer-submit">
+              <span>Tempelkan ke Papan</span>
+              <span aria-hidden="true">✦</span>
+            </button>
+          </form>
+
+          <div class="postcard-board" id="postcard-board" aria-live="polite">
+            <!-- Populated dynamically by js/remake-enhancements.js -->
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer" id="informasi">
@@ -1155,6 +1301,10 @@
       </div>
       <div class="footer-right">
         <span>11 – 13 Januari 2027 · Yogyakarta</span>
+        <button type="button" class="btn-back-to-top" id="btn-back-to-top" aria-label="Kembali ke atas halaman">
+          <span>Kembali ke Atas</span>
+          <span aria-hidden="true">↑</span>
+        </button>
       </div>
     </div>
     <div class="container footer-trucks" aria-hidden="true">
@@ -1369,7 +1519,8 @@
             <div class="torn-paper-clip">
               <img id="dc-modal-img" src="assets/dresscode-day2-karyawan.webp"
                 alt="Preview model pria dan wanita mengenakan dress code" />
-              <span class="dc-modal-wardrobe-badge" id="dc-modal-wardrobe-badge" hidden>Masuk Ruang 3D · Wardrobe →</span>
+              <span class="dc-modal-wardrobe-badge" id="dc-modal-wardrobe-badge" hidden>Masuk Ruang 3D · Wardrobe
+                →</span>
               <span class="dc-3d-sheen" aria-hidden="true"></span>
             </div>
           </div>
@@ -1477,9 +1628,11 @@
             </svg>
           </button>
           <div class="wardrobe-preview-stage">
-            <button type="button" class="wardrobe-preview-nav is-prev" id="wp-prev" aria-label="Busana sebelumnya">‹</button>
+            <button type="button" class="wardrobe-preview-nav is-prev" id="wp-prev"
+              aria-label="Busana sebelumnya">‹</button>
             <img id="wp-img" src="" alt="" class="wardrobe-preview-img" />
-            <button type="button" class="wardrobe-preview-nav is-next" id="wp-next" aria-label="Busana berikutnya">›</button>
+            <button type="button" class="wardrobe-preview-nav is-next" id="wp-next"
+              aria-label="Busana berikutnya">›</button>
           </div>
           <div class="wardrobe-preview-info">
             <div class="wardrobe-preview-badges">
@@ -1595,6 +1748,106 @@
     </div>
   </div>
 
+  <!-- ===================================================================
+       MODAL 6: RAKER EXPLORER PASSPORT (COLLECTIBLE STAMPS)
+       =================================================================== -->
+  <div class="modal-backdrop" id="passport-modal" role="dialog" aria-modal="true" aria-labelledby="passport-title"
+    hidden>
+    <div class="modal-dialog modal-md passport-modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Gamifikasi Undangan · Yogyakarta</span>
+          <h3 id="passport-title">Paspor Eksplorasi Raker 2027</h3>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="passport-modal" aria-label="Tutup paspor">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="passport-intro">Kumpulkan <strong>6 Stempel Vintage Jogja</strong> dengan mencoba fitur-fitur
+          interaktif di halaman ini!</p>
+        <div class="passport-progress-bar">
+          <div class="passport-progress-fill" id="passport-progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="passport-vip-banner" id="passport-vip-banner" hidden>
+          <span aria-hidden="true">🏆</span>
+          <div>
+            <strong>Lencana Penjelajah Utama Terbuka!</strong>
+            <span>Selamat! Anda telah menaklukkan seluruh fitur interaktif Raker 2027.</span>
+          </div>
+        </div>
+        <div class="passport-stamps-grid" id="passport-stamps-grid">
+          <div class="passport-stamp-card" data-stamp="curtain">
+            <div class="stamp-seal-icon">⚜</div>
+            <strong>Gerbang Keraton</strong>
+            <span>Buka Tirai Undangan</span>
+          </div>
+          <div class="passport-stamp-card" data-stamp="memories">
+            <div class="stamp-seal-icon">📷</div>
+            <strong>Penjelajah Memori</strong>
+            <span>Tarik / Buka Foto Memori</span>
+          </div>
+          <div class="passport-stamp-card" data-stamp="convoy">
+            <div class="stamp-seal-icon">🤖</div>
+            <strong>Transformer SIBA</strong>
+            <span>Ubah Truk / Salip Bus</span>
+          </div>
+          <div class="passport-stamp-card" data-stamp="map">
+            <div class="stamp-seal-icon">🗺</div>
+            <strong>Navigator Rute</strong>
+            <span>Jelajahi Peta Rundown</span>
+          </div>
+          <div class="passport-stamp-card" data-stamp="wardrobe">
+            <div class="stamp-seal-icon">👘</div>
+            <strong>Kurator Busana</strong>
+            <span>Buka Lemari 3D Day 2</span>
+          </div>
+          <div class="passport-stamp-card" data-stamp="maestro">
+            <div class="stamp-seal-icon">🎵</div>
+            <strong>Maestro Jogja</strong>
+            <span>Mainkan Gamelan / Mini-Game</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Interactive Javanese Gamelan Mini-Studio -->
+  <div class="gamelan-dock" id="gamelan-dock">
+    <button type="button" class="gamelan-toggle-pill" id="btn-gamelan-toggle" aria-expanded="false"
+      aria-controls="gamelan-panel">
+      <span class="gamelan-gong-dot" aria-hidden="true">🥁</span>
+      <span>Gamelan Jogja</span>
+    </button>
+    <div class="gamelan-panel" id="gamelan-panel" hidden>
+      <div class="gamelan-panel-head">
+        <div>
+          <small>Laras Slendro · Synthesizer</small>
+          <strong>Mini Saron Yogyakarta</strong>
+        </div>
+        <button type="button" class="gamelan-melody-btn" id="btn-gamelan-melody">▶ Melodi</button>
+      </div>
+      <div class="gamelan-keys" id="gamelan-keys">
+        <button type="button" class="gamelan-key" data-note="261.63"
+          data-key="1"><span>1</span><small>Ji</small></button>
+        <button type="button" class="gamelan-key" data-note="293.66"
+          data-key="2"><span>2</span><small>Ro</small></button>
+        <button type="button" class="gamelan-key" data-note="329.63"
+          data-key="3"><span>3</span><small>Lu</small></button>
+        <button type="button" class="gamelan-key" data-note="392.00"
+          data-key="5"><span>5</span><small>Ma</small></button>
+        <button type="button" class="gamelan-key" data-note="440.00"
+          data-key="6"><span>6</span><small>Nem</small></button>
+        <button type="button" class="gamelan-key is-high" data-note="523.25"
+          data-key="i"><span>1̇</span><small>Ji'</small></button>
+      </div>
+    </div>
+  </div>
+
   <!-- Ambient Background Sound -->
   <audio id="bgm-audio" src="assets/bgm-raker.m4a?v=20261203b" loop preload="metadata"></audio>
 
@@ -1609,6 +1862,7 @@
   <script src="js/field-map.js?v=20261208p"></script>
   <script src="js/participants.js?v=20261204b"></script>
   <script src="js/app.js?v=20261208n"></script>
+  <script src="js/remake-enhancements.js?v=20261209a"></script>
 </body>
 
 </html>

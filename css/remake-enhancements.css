@@ -1,0 +1,1700 @@
+/* ==========================================================================
+   RAKER 2027 — STITCH UI REMAKE ENHANCEMENTS
+   Vintage Yogyakarta Heritage × Interactive Arcade Expedition
+   ========================================================================== */
+
+/* 1. Sticky Header Scroll Progress & Equalizer & Passport Pill */
+.header-scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #89502e 0%, #b58a53 45%, #c82027 100%);
+  pointer-events: none;
+  z-index: 5;
+  transition: transform 60ms linear;
+}
+
+.bgm-header-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  min-width: 44px;
+  padding: 0 11px;
+}
+
+.bgm-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  opacity: 0.45;
+  transition: opacity 200ms ease;
+}
+
+.bgm-eq i {
+  display: block;
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom center;
+}
+
+.bgm-header-btn[aria-pressed="true"] .bgm-eq {
+  opacity: 1;
+  color: var(--siba-red, #c82027);
+}
+
+.bgm-header-btn[aria-pressed="true"] .bgm-eq i:nth-child(1) {
+  animation: eqBounce 0.72s ease-in-out infinite alternate;
+}
+
+.bgm-header-btn[aria-pressed="true"] .bgm-eq i:nth-child(2) {
+  animation: eqBounce 0.56s ease-in-out 0.15s infinite alternate;
+}
+
+.bgm-header-btn[aria-pressed="true"] .bgm-eq i:nth-child(3) {
+  animation: eqBounce 0.64s ease-in-out 0.3s infinite alternate;
+}
+
+@keyframes eqBounce {
+  0% {
+    height: 3px;
+  }
+  100% {
+    height: 12px;
+  }
+}
+
+.btn-passport {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(181, 138, 83, 0.55);
+  background: linear-gradient(180deg, #fbf5e8 0%, #efe0cb 100%);
+  color: #4b2818;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(48, 32, 23, 0.08);
+  transition: transform 160ms var(--ease-out-cubic), box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.btn-passport:hover {
+  transform: translateY(-1px);
+  border-color: #c82027;
+  box-shadow: 0 5px 12px rgba(48, 32, 23, 0.12);
+}
+
+.btn-passport:active {
+  transform: translateY(1px);
+}
+
+.btn-passport.is-complete {
+  background: linear-gradient(180deg, #c82027 0%, #8f1720 100%);
+  color: #fbf5e8;
+  border-color: #b58a53;
+}
+
+.btn-passport.is-pop {
+  animation: passportPop 460ms var(--ease-out-cubic);
+}
+
+@keyframes passportPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.passport-seal {
+  color: #c82027;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.btn-passport.is-complete .passport-seal {
+  color: #f3e5c8;
+}
+
+/* 2. Memories Header */
+.memories-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 3. Live Event Countdown Ribbon */
+.raker-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin: 18px 0 20px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(251, 245, 232, 0.96) 0%, rgba(233, 215, 183, 0.72) 100%);
+  border: 1px solid rgba(75, 40, 24, 0.2);
+  box-shadow: 0 4px 14px rgba(48, 32, 23, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.cd-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4b2818;
+}
+
+.cd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c82027;
+  box-shadow: 0 0 0 0 rgba(200, 32, 39, 0.45);
+  animation: cdPulse 2s ease-out infinite;
+}
+
+@keyframes cdPulse {
+  0% { box-shadow: 0 0 0 0 rgba(200, 32, 39, 0.45); }
+  70% { box-shadow: 0 0 0 7px rgba(200, 32, 39, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 32, 39, 0); }
+}
+
+.cd-grid {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cd-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #fbf5e8;
+  border: 1px solid rgba(75, 40, 24, 0.16);
+}
+
+.cd-cell strong {
+  font-family: var(--font-slab);
+  font-size: 1.05rem;
+  line-height: 1.1;
+  color: #c82027;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-cell span {
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6e4e3a;
+}
+
+.cd-sep {
+  font-weight: 700;
+  color: #89502e;
+  font-size: 0.95rem;
+}
+
+/* Interactive Calendar Day Buttons */
+.cal-days button.is-cal-interactive {
+  appearance: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 150ms var(--ease-out-cubic), box-shadow 150ms ease, filter 150ms ease;
+}
+
+.cal-days button.is-cal-interactive:hover {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 4px 10px rgba(200, 32, 39, 0.25);
+  z-index: 2;
+}
+
+/* 4. 3D Interactive Cinema Ticket & Clickable Stops */
+.invitation-pass {
+  perspective: 1100px;
+}
+
+.ticket-main-sheet {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 220ms var(--ease-out-cubic), box-shadow 220ms ease;
+}
+
+.ticket-main-sheet.is-tilting {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
+}
+
+.ticket-main-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 244, 214, 0.42) 0%,
+    rgba(181, 138, 83, 0.12) 35%,
+    transparent 70%
+  );
+  transition: opacity 220ms ease;
+}
+
+.ticket-main-sheet.is-tilting::after {
+  opacity: 1;
+}
+
+.pass-route-stop.is-clickable {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  transition: background-color 160ms ease, transform 160ms var(--ease-out-cubic);
+}
+
+.pass-route-stop.is-clickable:hover {
+  background-color: rgba(181, 138, 83, 0.16);
+  transform: translateX(3px);
+}
+
+/* 5. Interactive 8-Bit Arcade Control Bar & Sky Modes */
+.arcade-control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 860px;
+  margin: 22px auto 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(251, 245, 232, 0.92);
+  border: 1px solid rgba(75, 40, 24, 0.22);
+  box-shadow: 0 6px 20px rgba(48, 32, 23, 0.08);
+}
+
+.arcade-actions-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arcade-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(75, 40, 24, 0.24);
+  background: #fbf5e8;
+  color: #302017;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(75, 40, 24, 0.22);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+
+.arcade-btn:hover {
+  background: #efe0cb;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 rgba(75, 40, 24, 0.26);
+}
+
+.arcade-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 rgba(75, 40, 24, 0.22);
+}
+
+.arcade-btn.is-primary {
+  background: #c82027;
+  color: #fbf5e8;
+  border-color: #8f1720;
+  box-shadow: 0 2px 0 #6e1017;
+}
+
+.arcade-btn.is-primary:hover {
+  background: #b01b22;
+  box-shadow: 0 3px 0 #6e1017;
+}
+
+.arcade-sky-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #e9d7b7;
+  border: 1px solid rgba(75, 40, 24, 0.16);
+}
+
+.arcade-sky-tab {
+  min-height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #4b2818;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.arcade-sky-tab.is-active {
+  background: #4b2818;
+  color: #fbf5e8;
+}
+
+/* Sky Modes for Pixel Journey Stage */
+.pixel-journey-stage {
+  transition: background 600ms ease;
+}
+
+.px-stars {
+  position: absolute;
+  inset: 0 0 40% 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+  background-image:
+    radial-gradient(2px 2px at 8% 22%, #fbf5e8 100%, transparent),
+    radial-gradient(2px 2px at 18% 48%, #f3e5c8 100%, transparent),
+    radial-gradient(3px 3px at 29% 18%, #b58a53 100%, transparent),
+    radial-gradient(2px 2px at 41% 38%, #fbf5e8 100%, transparent),
+    radial-gradient(2px 2px at 56% 15%, #fbf5e8 100%, transparent),
+    radial-gradient(3px 3px at 67% 42%, #f3e5c8 100%, transparent),
+    radial-gradient(2px 2px at 79% 25%, #fbf5e8 100%, transparent),
+    radial-gradient(2px 2px at 91% 45%, #b58a53 100%, transparent);
+}
+
+.pixel-journey-stage[data-sky="sunset"] {
+  background: linear-gradient(180deg, #6e3b3b 0%, #b8633e 48%, #e4a663 100%);
+}
+
+.pixel-journey-stage[data-sky="night"] {
+  background: linear-gradient(180deg, #161a2e 0%, #26233d 55%, #3c2c3e 100%);
+}
+
+.pixel-journey-stage[data-sky="night"] .px-stars {
+  opacity: 0.9;
+  animation: starTwinkle 2.8s ease-in-out infinite alternate;
+}
+
+.pixel-journey-stage[data-sky="sunset"] .px-truck-rig::after,
+.pixel-journey-stage[data-sky="night"] .px-truck-rig::after,
+.pixel-journey-stage[data-sky="night"] .px-bus-rig::after {
+  content: "";
+  position: absolute;
+  right: -52px;
+  bottom: 22%;
+  width: 68px;
+  height: 22px;
+  background: linear-gradient(90deg, rgba(255, 232, 160, 0.72) 0%, rgba(255, 232, 160, 0) 100%);
+  clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 65%);
+  pointer-events: none;
+}
+
+@keyframes starTwinkle {
+  0% { opacity: 0.55; }
+  100% { opacity: 1; }
+}
+
+/* 6. Auto-Play Map Tour Button */
+.btn-tour-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(75, 40, 24, 0.24);
+  background: #fbf5e8;
+  color: #4b2818;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.btn-tour-toggle:hover {
+  background: #4b2818;
+  color: #fbf5e8;
+  border-color: #4b2818;
+}
+
+.btn-tour-toggle.is-playing {
+  background: #c82027;
+  color: #fbf5e8;
+  border-color: #8f1720;
+}
+
+/* 7. Footer Back to Top */
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.btn-back-to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(75, 40, 24, 0.26);
+  background: rgba(251, 245, 232, 0.9);
+  color: #4b2818;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out-cubic), background-color 160ms ease, color 160ms ease;
+}
+
+.btn-back-to-top:hover {
+  transform: translateY(-2px);
+  background: #4b2818;
+  color: #fbf5e8;
+}
+
+/* 8. Raker Explorer Passport Modal */
+.passport-intro {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  margin-bottom: 12px;
+}
+
+.passport-progress-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 18px;
+}
+
+.passport-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b58a53 0%, #c82027 100%);
+  transition: width 360ms var(--ease-out-cubic);
+}
+
+.passport-stamps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.passport-stamp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 16px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(75, 40, 24, 0.24);
+  background: rgba(233, 215, 183, 0.35);
+  opacity: 0.65;
+  transition: transform 220ms var(--ease-out-cubic), opacity 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.passport-stamp-card.is-unlocked {
+  opacity: 1;
+  border-style: solid;
+  border-color: #c82027;
+  background: #fbf5e8;
+  box-shadow: 0 6px 16px rgba(200, 32, 39, 0.1);
+}
+
+.passport-stamp-card.is-unlocked .stamp-seal-icon {
+  background: #c82027;
+  color: #fbf5e8;
+  border-color: #b58a53;
+  animation: stampSlam 420ms var(--ease-out-cubic);
+}
+
+@keyframes stampSlam {
+  0% { transform: scale(1.6) rotate(-14deg); opacity: 0.2; }
+  65% { transform: scale(0.92) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.stamp-seal-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px dashed rgba(75, 40, 24, 0.3);
+  font-size: 1.25rem;
+  margin-bottom: 6px;
+}
+
+.passport-stamp-card strong {
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+
+.passport-stamp-card span {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+/* Celebratory Confetti Particles */
+.raker-confetti {
+  position: fixed;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 9999;
+  animation: confettiFall 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .arcade-control-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .arcade-actions-group {
+    justify-content: center;
+  }
+  .arcade-sky-tabs {
+    align-self: center;
+  }
+  .footer-right {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgm-eq i,
+  .cd-dot,
+  .px-stars,
+  .raker-confetti {
+    animation: none !important;
+  }
+}
+
+/* 9. AMBIENT CANVAS REMOVED PER USER REQUEST */
+
+/* ==========================================================================
+   10. PLAYABLE 8-BIT SIBA ARCADE MINI-GAME HUD
+   ========================================================================== */
+.arcade-btn.is-game {
+  background: linear-gradient(180deg, #b58a53 0%, #89502e 100%);
+  color: #fbf5e8;
+  border-color: #4b2818;
+  box-shadow: 0 2px 0 #302017;
+}
+
+.arcade-btn.is-game.is-active {
+  background: #302017;
+  color: #f3e5c8;
+}
+
+.arcade-game-hud {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(48, 32, 23, 0.88);
+  color: #fbf5e8;
+  border: 1.5px solid #b58a53;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+}
+
+.arcade-game-hud[hidden] {
+  display: none !important;
+}
+
+.arcade-hud-stats {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.arcade-score-pill {
+  font-family: var(--font-slab);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(251, 245, 232, 0.12);
+}
+
+.arcade-score-pill strong {
+  color: #f3e5c8;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-score-pill.is-best strong {
+  color: #e6b86a;
+}
+
+.arcade-hud-hint {
+  font-size: 0.78rem;
+  color: #e9d7b7;
+}
+
+.arcade-hud-hint kbd {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #4b2818;
+  border: 1px solid #b58a53;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.arcade-jump-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #b58a53;
+  background: #c82027;
+  color: #fbf5e8;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.arcade-jump-btn:active {
+  transform: scale(0.95);
+}
+
+.arcade-game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 14;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pixel-journey-stage.is-gaming .px-convoy-anchor {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+/* ==========================================================================
+   11. INSPECTOR COPY STOP BUTTON
+   ========================================================================== */
+.btn-copy-stop {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(75, 40, 24, 0.24);
+  background: #fbf5e8;
+  color: #4b2818;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.btn-copy-stop:hover {
+  background: #4b2818;
+  color: #fbf5e8;
+}
+
+/* ==========================================================================
+   12. KARTU POS HARAPAN & DINDING APRESIASI
+   ========================================================================== */
+.postcard-wall-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.postcard-composer {
+  padding: 20px;
+  border-radius: 12px;
+  background: #fbf5e8;
+  border: 1px solid rgba(75, 40, 24, 0.22);
+  box-shadow: 0 10px 28px rgba(48, 32, 23, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.composer-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.composer-stamp {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px dashed #c82027;
+  color: #c82027;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.composer-header strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--ink-primary);
+}
+
+.composer-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.composer-textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.composer-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pc-stamp-opt {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(75, 40, 24, 0.22);
+  background: #f3e5c8;
+  color: #4b2818;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.pc-stamp-opt.is-active {
+  background: #c82027;
+  color: #fbf5e8;
+  border-color: #8f1720;
+}
+
+.composer-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+.postcard-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.pinned-postcard {
+  position: relative;
+  padding: 18px 16px 14px;
+  border-radius: 10px;
+  background: #fbf5e8;
+  border: 1px solid rgba(75, 40, 24, 0.2);
+  box-shadow: 0 6px 18px rgba(48, 32, 23, 0.08);
+  transition: transform 200ms var(--ease-out-cubic), box-shadow 200ms ease;
+}
+
+.pinned-postcard:nth-child(odd) {
+  transform: rotate(-0.8deg);
+}
+
+.pinned-postcard:nth-child(even) {
+  transform: rotate(0.7deg);
+}
+
+.pinned-postcard:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 14px 28px rgba(48, 32, 23, 0.14);
+  z-index: 2;
+}
+
+.pinned-postcard::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e44d53, #8f1720);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.pc-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #efe0cb;
+  color: #89502e;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.pc-msg {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-primary);
+  margin-bottom: 12px;
+}
+
+.pc-author {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px dashed rgba(75, 40, 24, 0.2);
+  padding-top: 8px;
+}
+
+.pc-author strong {
+  font-size: 0.82rem;
+  color: #4b2818;
+}
+
+.pc-author span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   13. FLOATING JAVANESE GAMELAN MINI-STUDIO
+   ========================================================================== */
+.gamelan-dock {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gamelan-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid #b58a53;
+  background: linear-gradient(180deg, #4b2818 0%, #302017 100%);
+  color: #f3e5c8;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(48, 32, 23, 0.28);
+  transition: transform 160ms var(--ease-out-cubic), box-shadow 160ms ease;
+}
+
+.gamelan-toggle-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(48, 32, 23, 0.34);
+}
+
+.gamelan-panel {
+  width: min(320px, calc(100vw - 40px));
+  padding: 14px;
+  border-radius: 14px;
+  background: #fbf5e8;
+  border: 1.5px solid #b58a53;
+  box-shadow: 0 18px 40px rgba(48, 32, 23, 0.26);
+}
+
+.gamelan-panel[hidden] {
+  display: none !important;
+}
+
+.gamelan-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.gamelan-panel-head small {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #89502e;
+  font-weight: 700;
+}
+
+.gamelan-panel-head strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: #302017;
+}
+
+.gamelan-melody-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #8f1720;
+  background: #c82027;
+  color: #fbf5e8;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gamelan-keys {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.gamelan-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 66px;
+  border-radius: 8px;
+  border: 1px solid #89502e;
+  background: linear-gradient(180deg, #e5be79 0%, #b58a53 65%, #8d6433 100%);
+  color: #302017;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #5b3b1a;
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+}
+
+.gamelan-key span {
+  font-family: var(--font-slab);
+  font-size: 0.98rem;
+}
+
+.gamelan-key small {
+  font-size: 0.64rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.gamelan-key:active,
+.gamelan-key.is-struck {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #5b3b1a;
+  filter: brightness(1.1);
+}
+
+/* VIP Passport Banner */
+.passport-vip-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #c82027 0%, #8f1720 100%);
+  color: #fbf5e8;
+  border: 1.5px solid #b58a53;
+}
+
+.passport-vip-banner[hidden] {
+  display: none !important;
+}
+
+.passport-vip-banner span:first-child {
+  font-size: 1.6rem;
+}
+
+.passport-vip-banner strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.passport-vip-banner span {
+  font-size: 0.78rem;
+  opacity: 0.92;
+}
+
+@media (max-width: 860px) {
+  .postcard-wall-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .gamelan-dock {
+    left: 12px;
+    bottom: 12px;
+  }
+}
+
+/* ==========================================================================
+   14. MOBILE UI POLISH (<= 768px, <= 640px, <= 480px)
+   ========================================================================== */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  .header-inner {
+    gap: 10px;
+  }
+
+  .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .brand-text {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .brand-text small {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .memories-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .raker-countdown {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .cd-label {
+    justify-content: center;
+  }
+
+  .cd-grid {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cd-cell {
+    flex: 1 1 0;
+    min-width: 48px;
+    max-width: 72px;
+    padding: 6px 4px;
+  }
+
+  .map-hud-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .map-zoom-controls {
+    margin-left: auto;
+  }
+
+  .btn-tour-toggle {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  .inspector-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-copy-stop {
+    min-height: 34px;
+    padding: 4px 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .arcade-control-bar {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .arcade-actions-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .arcade-btn {
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    text-align: center;
+  }
+
+  .arcade-sky-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .arcade-sky-tab {
+    min-height: 38px;
+    text-align: center;
+  }
+
+  .arcade-game-hud {
+    width: calc(100% - 20px);
+    top: 10px;
+    padding: 8px 10px;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .arcade-hud-hint {
+    display: none;
+  }
+
+  .arcade-jump-btn {
+    min-height: 40px;
+    padding: 0 16px;
+  }
+
+  /* Swipeable Horizontal Snap-Carousel for Postcards on Mobile */
+  .postcard-board {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    padding: 8px 4px 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pinned-postcard {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+
+  .pc-stamp-opt {
+    min-height: 36px;
+  }
+
+  .composer-submit {
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 540px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .passport-stamps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .passport-stamp-card {
+    padding: 12px 8px;
+  }
+
+  .stamp-seal-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+  }
+
+  .gamelan-dock {
+    left: 10px;
+    bottom: 10px;
+  }
+
+  .gamelan-toggle-pill {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 0.78rem;
+  }
+
+  .gamelan-panel {
+    width: calc(100vw - 20px);
+    max-width: 340px;
+    padding: 12px;
+  }
+
+  .gamelan-key {
+    height: 58px;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn-passport {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.76rem;
+    gap: 4px;
+  }
+
+  .bgm-header-btn {
+    min-width: 36px;
+    padding: 0 8px;
+  }
+
+  .bgm-eq {
+    display: none;
+  }
+
+  .footer-right {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .btn-back-to-top {
+    justify-content: center;
+    min-height: 42px;
+  }
+}
+
+/* ==========================================================================
+   15. UCAPAN ADMIN MODE & DELETE BUTTON
+   ========================================================================== */
+.ucapan-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ucapan-admin-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ucapan-sync-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(251, 245, 232, 0.9);
+  border: 1px solid rgba(75, 40, 24, 0.2);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #6e4e3a;
+}
+
+.ucapan-sync-badge.is-live {
+  border-color: rgba(40, 125, 101, 0.45);
+  color: #1f634f;
+  background: #eaf7f2;
+}
+
+.btn-admin-ucapan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(75, 40, 24, 0.24);
+  background: #fbf5e8;
+  color: #4b2818;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.btn-admin-ucapan:hover {
+  transform: translateY(-1px);
+  border-color: #c82027;
+}
+
+.btn-admin-ucapan .lock-icon-open {
+  display: none;
+}
+
+.btn-admin-ucapan.is-unlocked .lock-icon-closed {
+  display: none;
+}
+
+.btn-admin-ucapan.is-unlocked .lock-icon-open {
+  display: block;
+}
+
+.btn-admin-ucapan.is-unlocked {
+  background: #c82027;
+  color: #fbf5e8;
+  border-color: #8f1720;
+}
+
+.pc-delete-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(200, 32, 39, 0.4);
+  background: #fef2f2;
+  color: #c82027;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pc-delete-btn:hover {
+  background: #c82027;
+  color: #fbf5e8;
+}
+
+/* ==========================================================================
+   16. RUNDOWN CARD DATE OVERLAP GUARD
+   ========================================================================== */
+.ri-header-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ri-date {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+  .ri-header-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+
+/* ==========================================================================
+   17. PESERTA DIRECTORY TABLE REDESIGN (VINTAGE HERITAGE LEDGER)
+   ========================================================================== */
+#peserta .kpi-strip {
+  gap: 14px;
+}
+
+#peserta .kpi-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fbf5e8 0%, #f3e5c8 100%);
+  border: 1px solid rgba(75, 40, 24, 0.22);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(48, 32, 23, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: transform 180ms var(--ease-out-cubic), box-shadow 180ms ease;
+}
+
+#peserta .kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #89502e, #b58a53);
+}
+
+#peserta .kpi-card:nth-child(2)::before {
+  background: linear-gradient(90deg, #1f634f, #287d65);
+}
+
+#peserta .kpi-card:nth-child(3)::before {
+  background: linear-gradient(90deg, #c82027, #b58a53);
+}
+
+#peserta .kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(48, 32, 23, 0.1);
+}
+
+#peserta .kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #6e4e3a;
+}
+
+#peserta .kpi-value {
+  font-family: var(--font-slab);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified Heritage Filter Command Bar */
+#peserta .table-toolbar {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(251, 245, 232, 0.94);
+  border: 1px solid rgba(75, 40, 24, 0.2);
+  box-shadow: 0 6px 20px rgba(48, 32, 23, 0.06);
+  margin-bottom: 16px;
+}
+
+#peserta .search-input,
+#peserta .select-input {
+  background-color: #fffaf0;
+  border: 1px solid rgba(75, 40, 24, 0.22);
+  border-radius: 10px;
+  color: #302017;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+#peserta .search-input:focus,
+#peserta .select-input:focus {
+  outline: none;
+  border-color: #c82027;
+  box-shadow: 0 0 0 3px rgba(200, 32, 39, 0.14);
+}
+
+#peserta #btn-export-peserta {
+  border-radius: 10px;
+  border: 1px solid #89502e;
+  background: #4b2818;
+  color: #fbf5e8;
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+#peserta #btn-export-peserta:hover {
+  background: #c82027;
+  border-color: #8f1720;
+  transform: translateY(-1px);
+}
+
+/* Heritage Ledger Table Card */
+#peserta .table-card {
+  background: #fbf5e8;
+  border: 1.5px solid rgba(75, 40, 24, 0.24);
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(48, 32, 23, 0.1);
+  overflow: hidden;
+}
+
+#peserta .data-table thead th {
+  background: linear-gradient(180deg, #4b2818 0%, #381e12 100%) !important;
+  color: #f3e5c8 !important;
+  border-bottom: 2px solid #b58a53 !important;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+#peserta .data-table thead th.sortable:hover {
+  background: linear-gradient(180deg, #5c321f 0%, #4b2818 100%) !important;
+  color: #ffffff !important;
+}
+
+#peserta .data-table thead th.is-sorted-asc .sort-arrow,
+#peserta .data-table thead th.is-sorted-desc .sort-arrow {
+  color: #e6b86a;
+}
+
+#peserta .data-table tbody tr.participant-main-row {
+  background: #fbf5e8;
+  border-bottom: 1px solid rgba(75, 40, 24, 0.1);
+  transition: background-color 140ms ease;
+  cursor: pointer;
+}
+
+#peserta .data-table tbody tr.participant-main-row:nth-of-type(4n + 3) {
+  background: rgba(233, 215, 183, 0.28);
+}
+
+#peserta .data-table tbody tr.participant-main-row:hover {
+  background: rgba(181, 138, 83, 0.18);
+}
+
+#peserta .data-table tbody tr.participant-main-row:hover td:first-child {
+  box-shadow: inset 3px 0 0 #c82027;
+}
+
+#peserta .participant-name {
+  color: #302017;
+  font-weight: 700;
+}
+
+#peserta .dept-text {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(137, 80, 46, 0.1);
+  border: 1px solid rgba(137, 80, 46, 0.18);
+  color: #4b2818;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+#peserta .job-position-text {
+  color: #4b2818;
+}
+
+#peserta .gender-pill {
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+}
+
+#peserta .gender-pill.is-male {
+  background: rgba(57, 123, 145, 0.13);
+  color: #23586b;
+  border: 1px solid rgba(57, 123, 145, 0.26);
+}
+
+#peserta .gender-pill.is-female {
+  background: rgba(200, 32, 39, 0.1);
+  color: #9e1b22;
+  border: 1px solid rgba(200, 32, 39, 0.24);
+}
+
+#peserta .status-pill {
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+}
+
+#peserta .table-footer {
+  background: #efe0cb;
+  border-top: 1px solid rgba(75, 40, 24, 0.18);
+  color: #4b2818;
+  padding: 12px 18px;
+}
+
+@media (max-width: 768px) {
+  #peserta .table-toolbar {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  #peserta .filter-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  #peserta #btn-export-peserta {
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  #peserta .mobile-acc-drawer {
+    background: #f3e5c8;
+    border-top: 1px dashed rgba(75, 40, 24, 0.22);
+    border-bottom: 1px solid rgba(75, 40, 24, 0.18);
+  }
+
+  #peserta .btn-open-idcard {
+    background: #c82027;
+    color: #fbf5e8;
+    border: none;
+    border-radius: 8px;
+    min-height: 40px;
+    font-weight: 700;
+  }
+}
+
+/* ==========================================================================
+   18. DRESS CODE MODAL: HIDE WARDROBE 3D ON DAY 1 & DAY 3
+   ========================================================================== */
+#dc-modal-open-wardrobe[hidden],
+#dc-modal-wardrobe-badge[hidden],
+#dc-variant-tabs[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   19. LIVE RUNDOWN SESSION HIGHLIGHT
+   ========================================================================== */
+.rundown-item.is-live-now {
+  border-color: #c82027 !important;
+  background: linear-gradient(135deg, #fff6ec 0%, #fce8dc 100%) !important;
+  box-shadow: 0 0 0 2px rgba(200, 32, 39, 0.22), 0 8px 20px rgba(200, 32, 39, 0.12) !important;
+}
+
+.ri-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c82027;
+  box-shadow: 0 0 0 0 rgba(200, 32, 39, 0.55);
+  animation: cdPulse 1.6s ease-out infinite;
+}
+
+.ri-live-tag {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #c82027;
+}
+
+.rundown-item.is-active .ri-live-tag {
+  color: #f3e5c8;
+}
+
+.rundown-item.is-active .ri-live-dot {
+  background: #f3e5c8;
+}
