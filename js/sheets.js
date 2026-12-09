@@ -29,6 +29,7 @@ window.RakerSheets = (function () {
       rundownSheetName: saved.rundownSheetName || base.rundownSheetName || "rundown",
       pesertaSheetName: saved.pesertaSheetName || base.pesertaSheetName || "peserta",
       ucapanSheetName: saved.ucapanSheetName || base.ucapanSheetName || "ucapan",
+      momentsSheetName: saved.momentsSheetName || base.momentsSheetName || "moments",
       rundownCsvUrl: saved.rundownCsvUrl || base.rundownCsvUrl || "",
       pesertaCsvUrl: saved.pesertaCsvUrl || base.pesertaCsvUrl || "",
       appsScriptUrl: saved.appsScriptUrl || base.appsScriptUrl || ""
@@ -457,6 +458,94 @@ window.RakerSheets = (function () {
     return res.json();
   }
 
+  function normalizeMomentRow(raw, idx) {
+    const thumb = pick(raw, ["thumb_url", "thumbnail", "full_url", "url", "image"], "");
+    const full = pick(raw, ["full_url", "url", "thumb_url", "image"], thumb);
+    if (!thumb && !full) return null;
+    return {
+      id: pick(raw, ["id"], "mom-" + (idx + 1)),
+      waktu: pick(raw, ["waktu", "timestamp", "tanggal"], ""),
+      nama: pick(raw, ["nama", "name", "pengirim"], "Peserta Raker"),
+      caption: pick(raw, ["caption", "judul", "keterangan"], "Momen Raker 2027"),
+      fileId: pick(raw, ["file_id"], ""),
+      thumbUrl: thumb,
+      fullUrl: full
+    };
+  }
+
+  async function loadMoments() {
+    const settings = getSettings();
+    if (settings.appsScriptUrl) {
+      try {
+        const res = await fetch(settings.appsScriptUrl, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.moments)) {
+            return {
+              mode: "live",
+              items: json.moments.map(normalizeMomentRow).filter(Boolean).reverse()
+            };
+          }
+        }
+      } catch (e) {
+        console.warn("[RakerSheets] loadMoments Apps Script gagal:", e);
+      }
+    }
+
+    const sheetId = window.RakerCsv.extractSpreadsheetId(settings.spreadsheetUrl);
+    if (sheetId) {
+      try {
+        const rows = await loadSheetTab(sheetId, settings.momentsSheetName || "moments", "");
+        if (rows && rows.length) {
+          return {
+            mode: "live",
+            items: rows.map(normalizeMomentRow).filter(Boolean).reverse()
+          };
+        }
+      } catch (e) {
+        console.warn("[RakerSheets] loadMoments tab gagal:", e);
+      }
+    }
+    return { mode: "local", items: null };
+  }
+
+  async function addMoment(entry) {
+    const settings = getSettings();
+    if (!settings.appsScriptUrl) {
+      return { ok: false, reason: "no_apps_script" };
+    }
+    const res = await fetch(settings.appsScriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "add_moment",
+        id: entry.id,
+        waktu: entry.waktu || new Date().toISOString(),
+        nama: entry.nama,
+        caption: entry.caption,
+        imageBase64: entry.imageBase64
+      })
+    });
+    return res.json();
+  }
+
+  async function deleteMoment(id, password) {
+    const settings = getSettings();
+    if (!settings.appsScriptUrl) {
+      return { ok: false, reason: "no_apps_script" };
+    }
+    const res = await fetch(settings.appsScriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "delete_moment",
+        id: id,
+        password: password
+      })
+    });
+    return res.json();
+  }
+
   return {
     getSettings,
     saveSettings,
@@ -465,6 +554,9 @@ window.RakerSheets = (function () {
     loadAllData,
     loadUcapan,
     addUcapan,
-    deleteUcapan
+    deleteUcapan,
+    loadMoments,
+    addMoment,
+    deleteMoment
   };
 })();

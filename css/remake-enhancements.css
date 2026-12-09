@@ -1698,3 +1698,396 @@ body {
 .rundown-item.is-active .ri-live-dot {
   background: #f3e5c8;
 }
+
+/* ==========================================================================
+   20. CAPTURE EVERY MOMENT RAKER 2027 (HANGING PHOTOS + CAMERA)
+   ========================================================================== */
+.moments-section {
+  background: linear-gradient(180deg, rgba(233, 215, 183, 0.35) 0%, rgba(243, 229, 200, 0.6) 100%);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.moments-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.moments-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moments-count-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fbf5e8;
+  border: 1px solid rgba(75, 40, 24, 0.22);
+  color: #4b2818;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.moments-clothesline-shell {
+  position: relative;
+  max-width: 1240px;
+  margin: 18px auto 0;
+  padding: 0 24px;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+
+/* Left Pinned Camera Button */
+.moments-camera-dock {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.btn-camera-capture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 92px;
+  height: 118px;
+  border-radius: 14px;
+  border: 2px dashed #c82027;
+  background: linear-gradient(180deg, #fbf5e8 0%, #efe0cb 100%);
+  color: #8f1720;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(48, 32, 23, 0.1);
+  transition: transform 180ms var(--ease-out-cubic), background 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-camera-capture:hover {
+  transform: translateY(-3px) scale(1.03);
+  background: #c82027;
+  color: #fbf5e8;
+  border-style: solid;
+  box-shadow: 0 12px 26px rgba(200, 32, 39, 0.24);
+}
+
+.camera-btn-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(200, 32, 39, 0.12);
+}
+
+.btn-camera-capture:hover .camera-btn-ring {
+  background: rgba(251, 245, 232, 0.22);
+}
+
+.camera-btn-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Horizontal Rope & Hanging Polaroids */
+.moments-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.moments-rope {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #89502e 0%, #4b2818 50%, #89502e 100%);
+  box-shadow: 0 2px 4px rgba(48, 32, 23, 0.25);
+  z-index: 1;
+}
+
+.moments-track {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  padding: 14px 36px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(137, 80, 46, 0.4) transparent;
+}
+
+.moments-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(75, 40, 24, 0.25);
+  background: rgba(251, 245, 232, 0.94);
+  color: #4b2818;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(48, 32, 23, 0.16);
+  transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.moments-nav-btn:hover {
+  background: #4b2818;
+  color: #fbf5e8;
+}
+
+.moments-nav-btn.is-prev { left: 4px; }
+.moments-nav-btn.is-next { right: 4px; }
+
+.moment-polaroid {
+  position: relative;
+  flex: 0 0 168px;
+  scroll-snap-align: start;
+  padding: 10px 10px 12px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: #fbf5e8;
+  border: 1px solid rgba(75, 40, 24, 0.2);
+  box-shadow: 0 8px 18px rgba(48, 32, 23, 0.14);
+  cursor: pointer;
+  transform-origin: top center;
+  animation: momentSway var(--sway-dur, 4.4s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+  will-change: transform;
+  transition: box-shadow 180ms ease;
+}
+
+.moments-stage.is-paused .moment-polaroid {
+  animation-play-state: paused;
+}
+
+.moment-polaroid:hover {
+  animation-play-state: paused;
+  box-shadow: 0 14px 28px rgba(48, 32, 23, 0.22);
+  z-index: 4;
+}
+
+/* Clothespin on top */
+.moment-polaroid::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 20px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #c49349 0%, #89502e 100%);
+  border: 1px solid #4b2818;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes momentSway {
+  0% { transform: rotate(-2.2deg); }
+  100% { transform: rotate(2.2deg); }
+}
+
+.moment-thumb-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e9d7b7;
+}
+
+.moment-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.moment-polaroid-meta {
+  margin-top: 8px;
+  text-align: left;
+}
+
+.moment-polaroid-meta strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #302017;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-polaroid-meta span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #6e4e3a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-load-more-card {
+  flex: 0 0 148px;
+  align-self: center;
+  min-height: 110px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(75, 40, 24, 0.3);
+  background: rgba(251, 245, 232, 0.85);
+  color: #4b2818;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.moment-load-more-card:hover {
+  background: #4b2818;
+  color: #fbf5e8;
+}
+
+/* Camera Modal & Preview Modal */
+.camera-viewfinder {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1f1713;
+  border: 2px solid #89502e;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+
+.camera-video,
+.camera-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.camera-video[hidden],
+.camera-canvas[hidden],
+.camera-fallback-box[hidden],
+.camera-save-form[hidden],
+.camera-controls-row[hidden] {
+  display: none !important;
+}
+
+.camera-fallback-box {
+  padding: 20px;
+  text-align: center;
+  color: #f3e5c8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.camera-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.camera-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.moment-preview-stage {
+  width: 100%;
+  max-height: 62vh;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #231812;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+
+.moment-preview-img {
+  max-width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .moments-clothesline-shell {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .btn-camera-capture {
+    width: 74px;
+    height: 104px;
+    gap: 5px;
+  }
+
+  .camera-btn-ring {
+    width: 40px;
+    height: 40px;
+  }
+
+  .moment-polaroid {
+    flex: 0 0 144px;
+  }
+
+  .moments-nav-btn {
+    display: none;
+  }
+
+  .moments-track {
+    padding: 14px 10px 18px;
+    gap: 14px;
+  }
+
+  .camera-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment-polaroid {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   21. COMPACT CAMERA MODAL UI
+   ========================================================================== */
+.camera-modal-dialog {
+  max-width: 460px !important;
+  width: min(460px, calc(100vw - 28px));
+}
+
+.camera-modal-dialog .modal-body {
+  padding: 14px 18px 18px;
+}
+
+.camera-modal-dialog .camera-viewfinder {
+  max-height: 290px;
+  margin: 0 auto 12px;
+}

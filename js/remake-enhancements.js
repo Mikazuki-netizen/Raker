@@ -23,6 +23,7 @@
     setupArcadeMiniGame();
     setupGamelanStudio();
     setupPostcardWall();
+    setupCaptureMoments();
     setupCopyStopInfo();
   }
 
@@ -831,7 +832,411 @@
     }, 30000);
   }
 
-  /* 14. Copy Field Map Stop Summary */
+  /* 14. Capture Every Moment Raker 2027 (Hanging Photos + Camera + Drive Sync) */
+  function setupCaptureMoments() {
+    const stage = document.getElementById("moments-stage");
+    const track = document.getElementById("moments-track");
+    const countPill = document.getElementById("moments-count-pill");
+    const openCamBtn = document.getElementById("btn-open-camera");
+    const prevScrollBtn = document.getElementById("moments-scroll-prev");
+    const nextScrollBtn = document.getElementById("moments-scroll-next");
+    const adminBtn = document.getElementById("btn-admin-moments");
+
+    const camModal = document.getElementById("camera-capture-modal");
+    const video = document.getElementById("camera-video");
+    const canvas = document.getElementById("camera-canvas");
+    const fallbackBox = document.getElementById("camera-fallback-box");
+    const fallbackInput = document.getElementById("camera-fallback-input");
+    const liveControls = document.getElementById("camera-live-controls");
+    const switchBtn = document.getElementById("btn-switch-camera");
+    const shutterBtn = document.getElementById("btn-shutter-snap");
+    const retakeBtn = document.getElementById("btn-retake-photo");
+    const saveForm = document.getElementById("camera-save-form");
+    const submitBtn = document.getElementById("btn-submit-moment");
+
+    const previewModal = document.getElementById("moment-preview-modal");
+    const mpImg = document.getElementById("mp-img");
+    const mpAuthor = document.getElementById("mp-author");
+    const mpCaption = document.getElementById("mp-caption");
+    const mpCounter = document.getElementById("mp-counter");
+    const mpPrev = document.getElementById("mp-prev");
+    const mpNext = document.getElementById("mp-next");
+
+    if (!stage || !track) return;
+
+    const BATCH_SIZE = 18;
+    let moments = [];
+    let visibleLimit = BATCH_SIZE;
+    let currentPreviewIdx = 0;
+    let stream = null;
+    let facingMode = "environment";
+    let capturedDataUrl = "";
+    let isAdminUnlocked = false;
+    let adminPassword = "";
+    let isUploading = false;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function openModalEl(el) {
+      if (!el) return;
+      el.hidden = false;
+      el.classList.remove("is-closing");
+      requestAnimationFrame(() => el.classList.add("is-open"));
+    }
+
+    function closeModalEl(el) {
+      if (!el || el.hidden) return;
+      el.classList.remove("is-open");
+      el.hidden = true;
+    }
+
+    function renderMoments() {
+      if (countPill) countPill.textContent = moments.length + " momen";
+
+      if (!moments.length) {
+        track.innerHTML =
+          '<div class="moment-polaroid" style="--sway-dur:5s;cursor:default;">' +
+          '<div class="moment-thumb-wrap" style="display:grid;place-items:center;color:#6e4e3a;font-size:0.76rem;padding:10px;text-align:center;">Belum ada foto</div>' +
+          '<div class="moment-polaroid-meta"><strong>Raker 2027</strong><span>Klik Jepret di kiri!</span></div>' +
+          "</div>";
+        return;
+      }
+
+      const slice = moments.slice(0, visibleLimit);
+      let html = slice
+        .map((m, i) => {
+          const dur = (3.8 + (i % 5) * 0.45).toFixed(2) + "s";
+          const delay = ((i % 4) * -0.9).toFixed(2) + "s";
+          return (
+            '<article class="moment-polaroid" role="listitem" tabindex="0" data-moment-idx="' + i + '" style="--sway-dur:' + dur + ";--sway-delay:" + delay + ';">' +
+            (isAdminUnlocked
+              ? '<button type="button" class="pc-delete-btn" data-del-moment="' + esc(m.id) + '" data-del-idx="' + i + '">✕</button>'
+              : "") +
+            '<div class="moment-thumb-wrap"><img src="' + esc(m.thumbUrl || m.fullUrl) + '" alt="' + esc(m.caption) + '" loading="lazy" decoding="async" /></div>' +
+            '<div class="moment-polaroid-meta"><strong>' + esc(m.nama) + "</strong><span>" + esc(m.caption) + "</span></div>" +
+            "</article>"
+          );
+        })
+        .join("");
+
+      if (moments.length > visibleLimit) {
+        const remaining = moments.length - visibleLimit;
+        html +=
+          '<button type="button" class="moment-load-more-card" id="btn-load-more-moments">' +
+          "Muat " + Math.min(BATCH_SIZE, remaining) + " Foto Lagi<br><small>(" + remaining + " tersisa)</small>" +
+          "</button>";
+      }
+
+      track.innerHTML = html;
+
+      track.querySelectorAll("[data-moment-idx]").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target && e.target.closest("[data-del-moment]")) return;
+          openPreview(Number(card.getAttribute("data-moment-idx")));
+        });
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPreview(Number(card.getAttribute("data-moment-idx")));
+          }
+        });
+      });
+
+      const loadMoreBtn = document.getElementById("btn-load-more-moments");
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener("click", () => {
+          visibleLimit += BATCH_SIZE;
+          renderMoments();
+        });
+      }
+
+      if (isAdminUnlocked) {
+        track.querySelectorAll("[data-del-moment]").forEach((delBtn) => {
+          delBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const id = delBtn.getAttribute("data-del-moment");
+            const idx = Number(delBtn.getAttribute("data-del-idx"));
+            if (!Number.isNaN(idx)) moments.splice(idx, 1);
+            renderMoments();
+            if (id && window.RakerSheets && typeof window.RakerSheets.deleteMoment === "function") {
+              try {
+                await window.RakerSheets.deleteMoment(id, adminPassword);
+                await syncMoments();
+              } catch (err) {
+                console.warn("[Moments] Gagal hapus:", err);
+              }
+            }
+          });
+        });
+      }
+    }
+
+    function openPreview(idx) {
+      if (!moments.length || !previewModal) return;
+      currentPreviewIdx = (idx + moments.length) % moments.length;
+      const m = moments[currentPreviewIdx];
+      if (mpImg) mpImg.src = m.fullUrl || m.thumbUrl;
+      if (mpAuthor) mpAuthor.textContent = m.nama || "Peserta Raker";
+      if (mpCaption) mpCaption.textContent = m.caption || "Momen Raker 2027";
+      if (mpCounter) mpCounter.textContent = currentPreviewIdx + 1 + " / " + moments.length;
+      openModalEl(previewModal);
+    }
+
+    if (mpPrev) mpPrev.addEventListener("click", () => openPreview(currentPreviewIdx - 1));
+    if (mpNext) mpNext.addEventListener("click", () => openPreview(currentPreviewIdx + 1));
+
+    if (prevScrollBtn) {
+      prevScrollBtn.addEventListener("click", () => track.scrollBy({ left: -340, behavior: "smooth" }));
+    }
+    if (nextScrollBtn) {
+      nextScrollBtn.addEventListener("click", () => track.scrollBy({ left: 340, behavior: "smooth" }));
+    }
+
+    /* Pause sway animation when off-screen for zero CPU/GPU overhead */
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            stage.classList.toggle("is-paused", !entry.isIntersecting);
+          });
+        },
+        { threshold: 0.05 }
+      );
+      obs.observe(stage);
+    }
+
+    /* Camera Handling */
+    function stopCameraStream() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      if (video) video.srcObject = null;
+    }
+
+    async function startCamera() {
+      stopCameraStream();
+      capturedDataUrl = "";
+      if (canvas) canvas.hidden = true;
+      if (saveForm) saveForm.hidden = true;
+      if (fallbackBox) fallbackBox.hidden = true;
+      if (video) video.hidden = false;
+      if (liveControls) liveControls.hidden = false;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (video) video.hidden = true;
+        if (liveControls) liveControls.hidden = true;
+        if (fallbackBox) fallbackBox.hidden = false;
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        if (video) {
+          video.srcObject = stream;
+          await video.play();
+        }
+      } catch (err) {
+        console.warn("[Camera] Fallback ke file input:", err);
+        if (video) video.hidden = true;
+        if (liveControls) liveControls.hidden = true;
+        if (fallbackBox) fallbackBox.hidden = false;
+      }
+    }
+
+    function compressSourceToCanvas(sourceEl, srcW, srcH) {
+      if (!canvas) return;
+      const maxW = 1080;
+      const scale = srcW > maxW ? maxW / srcW : 1;
+      canvas.width = Math.round(srcW * scale);
+      canvas.height = Math.round(srcH * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(sourceEl, 0, 0, canvas.width, canvas.height);
+      capturedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+
+      stopCameraStream();
+      if (video) video.hidden = true;
+      if (liveControls) liveControls.hidden = true;
+      if (fallbackBox) fallbackBox.hidden = true;
+      canvas.hidden = false;
+      if (saveForm) saveForm.hidden = false;
+    }
+
+    if (openCamBtn && camModal) {
+      openCamBtn.addEventListener("click", () => {
+        openModalEl(camModal);
+        startCamera();
+      });
+    }
+
+    if (switchBtn) {
+      switchBtn.addEventListener("click", () => {
+        facingMode = facingMode === "environment" ? "user" : "environment";
+        startCamera();
+      });
+    }
+
+    if (shutterBtn && video) {
+      shutterBtn.addEventListener("click", () => {
+        if (!video.videoWidth) return;
+        compressSourceToCanvas(video, video.videoWidth, video.videoHeight);
+      });
+    }
+
+    if (retakeBtn) {
+      retakeBtn.addEventListener("click", () => startCamera());
+    }
+
+    if (fallbackInput) {
+      fallbackInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          compressSourceToCanvas(img, img.naturalWidth, img.naturalHeight);
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      });
+    }
+
+    // Stop camera when modal closes
+    if (camModal) {
+      camModal.addEventListener("click", (e) => {
+        if (e.target === camModal || e.target.closest('[data-close-modal="camera-capture-modal"]')) {
+          stopCameraStream();
+        }
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !camModal.hidden) stopCameraStream();
+      });
+    }
+
+    if (saveForm) {
+      saveForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!capturedDataUrl) return;
+        const nama = (document.getElementById("mom-name").value || "").trim() || "Peserta Raker";
+        const caption = (document.getElementById("mom-caption").value || "").trim() || "Momen Raker 2027";
+        const id = "mom-" + Date.now();
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Mengunggah...";
+        }
+        isUploading = true;
+
+        const localPreviewItem = {
+          id,
+          waktu: localPreviewItemTime(),
+          nama,
+          caption,
+          thumbUrl: capturedDataUrl,
+          fullUrl: capturedDataUrl
+        };
+
+        function localPreviewItemTime() {
+          return new Date().toISOString();
+        }
+
+        moments.unshift(localPreviewItem);
+        renderMoments();
+
+        let uploadOk = false;
+        let uploadErr = "";
+        if (window.RakerSheets && typeof window.RakerSheets.addMoment === "function") {
+          try {
+            const res = await window.RakerSheets.addMoment({
+              id,
+              waktu: localPreviewItem.waktu,
+              nama,
+              caption,
+              imageBase64: capturedDataUrl
+            });
+            if (res && res.ok) {
+              uploadOk = true;
+              localPreviewItem.thumbUrl = res.thumbUrl || capturedDataUrl;
+              localPreviewItem.fullUrl = res.fullUrl || capturedDataUrl;
+              renderMoments();
+            } else {
+              uploadErr = (res && res.error) || "Apps Script tidak merespons ok:true";
+            }
+          } catch (err) {
+            uploadErr = err && err.message ? err.message : "Gagal terhubung ke Apps Script";
+            console.warn("[Moments] Gagal unggah ke Drive/Sheets:", err);
+          }
+        } else {
+          uploadErr = "Konektor RakerSheets belum siap";
+        }
+
+        isUploading = false;
+
+        if (!uploadOk) {
+          window.alert("Foto gagal tersimpan ke Google Drive: " + uploadErr + "\n\nPastikan Apps Script sudah di-Deploy ulang dengan izin Google Drive.");
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Gantungkan Foto ✦";
+        }
+        saveForm.reset();
+        closeModalEl(camModal);
+      });
+    }
+
+    if (adminBtn) {
+      adminBtn.addEventListener("click", () => {
+        if (isAdminUnlocked) {
+          isAdminUnlocked = false;
+          adminPassword = "";
+          adminBtn.classList.remove("is-unlocked");
+          renderMoments();
+          return;
+        }
+        const pwd = window.prompt("Masukkan Password Admin untuk moderasi foto momen:");
+        if (pwd === "5555") {
+          isAdminUnlocked = true;
+          adminPassword = pwd;
+          adminBtn.classList.add("is-unlocked");
+          renderMoments();
+        } else if (pwd !== null) {
+          window.alert("Password admin salah.");
+        }
+      });
+    }
+
+    async function syncMoments() {
+      if (isUploading) return;
+      if (!window.RakerSheets || typeof window.RakerSheets.loadMoments !== "function") return;
+      try {
+        const res = await window.RakerSheets.loadMoments();
+        if (!isUploading && res && res.mode === "live" && Array.isArray(res.items)) {
+          moments = res.items;
+          renderMoments();
+        }
+      } catch (err) {
+        console.warn("[Moments] Gagal sinkronisasi:", err);
+      }
+    }
+
+    renderMoments();
+    syncMoments();
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncMoments();
+    });
+    setInterval(() => {
+      if (document.visibilityState === "visible") syncMoments();
+    }, 30000);
+  }
+
+  /* 15. Copy Field Map Stop Summary */
   function setupCopyStopInfo() {
     const btn = document.getElementById("btn-copy-stop");
     if (!btn) return;

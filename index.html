@@ -1227,6 +1227,61 @@
     </section>
 
     <!-- ===================================================================
+         SECTION 3B: CAPTURE EVERY MOMENT RAKER 2027 (HANGING PHOTOS)
+         =================================================================== -->
+    <section id="capture-moments" class="section moments-section" aria-label="Capture Every Moment Raker 2027">
+      <div class="container">
+        <div class="section-header moments-section-header">
+          <div>
+            <span class="section-kicker">Galeri Langsung · Foto Peserta</span>
+            <h2 class="section-title">Capture Every Moment Raker 2027</h2>
+            <p class="section-subtitle">
+              Abadikan keseruan Raker 2027 langsung dari kamera Anda. Klik ikon kamera di kiri untuk menjepret, atau klik foto gantung untuk melihat preview.
+            </p>
+          </div>
+          <div class="moments-header-actions">
+            <span class="moments-count-pill" id="moments-count-pill">0 momen</span>
+            <button type="button" class="btn-admin-ucapan" id="btn-admin-moments" title="Mode Admin Momen" aria-label="Mode Admin Momen">
+              <svg class="lock-icon-closed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <svg class="lock-icon-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="moments-clothesline-shell">
+        <!-- Pinned Camera Trigger on the Left -->
+        <div class="moments-camera-dock">
+          <button type="button" class="btn-camera-capture" id="btn-open-camera" title="Ambil Foto Momen Raker 2027" aria-label="Ambil Foto Momen Raker 2027">
+            <span class="camera-btn-ring" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </span>
+            <span class="camera-btn-label">Jepret</span>
+          </button>
+        </div>
+
+        <!-- Horizontal Hanging Rope & Swaying Polaroids -->
+        <div class="moments-stage" id="moments-stage">
+          <div class="moments-rope" aria-hidden="true"></div>
+          <button type="button" class="moments-nav-btn is-prev" id="moments-scroll-prev" aria-label="Geser foto ke kiri">‹</button>
+          <div class="moments-track" id="moments-track" role="list">
+            <!-- Populated dynamically -->
+          </div>
+          <button type="button" class="moments-nav-btn is-next" id="moments-scroll-next" aria-label="Geser foto ke kanan">›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
          SECTION 4: KARTU POS HARAPAN & APRESIASI RAKER 2027
          =================================================================== -->
     <section id="ucapan-raker" class="section section-alt">
@@ -1844,6 +1899,97 @@
           data-key="6"><span>6</span><small>Nem</small></button>
         <button type="button" class="gamelan-key is-high" data-note="523.25"
           data-key="i"><span>1̇</span><small>Ji'</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 7: CAMERA CAPTURE (CAPTURE EVERY MOMENT RAKER 2027)
+       =================================================================== -->
+  <div class="modal-backdrop" id="camera-capture-modal" role="dialog" aria-modal="true" aria-labelledby="cam-modal-title" hidden>
+    <div class="modal-dialog modal-md camera-modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Kamera Langsung · Raker 2027</span>
+          <h3 id="cam-modal-title">Capture Every Moment</h3>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="camera-capture-modal" aria-label="Tutup kamera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="camera-viewfinder">
+          <video id="camera-video" class="camera-video" autoplay playsinline muted></video>
+          <canvas id="camera-canvas" class="camera-canvas" hidden></canvas>
+          <div class="camera-fallback-box" id="camera-fallback-box" hidden>
+            <p>Kamera langsung tidak tersedia atau izin ditolak. Gunakan kamera perangkat / pilih foto:</p>
+            <label class="btn btn-primary camera-file-label">
+              <span>Buka Kamera / Galeri</span>
+              <input type="file" id="camera-fallback-input" accept="image/*" capture="environment" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="camera-controls-row" id="camera-live-controls">
+          <button type="button" class="btn btn-secondary" id="btn-switch-camera" title="Ganti Kamera Depan/Belakang">
+            <span>↻ Putar Kamera</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-shutter" id="btn-shutter-snap">
+            <span>📸 Jepret Foto</span>
+          </button>
+        </div>
+
+        <form class="camera-save-form" id="camera-save-form" hidden>
+          <div class="camera-form-row">
+            <input type="text" id="mom-name" class="text-input" placeholder="Nama Anda" maxlength="50" required />
+            <input type="text" id="mom-caption" class="text-input" placeholder="Caption singkat momen (opsional)" maxlength="100" />
+          </div>
+          <div class="camera-controls-row">
+            <button type="button" class="btn btn-secondary" id="btn-retake-photo">↺ Foto Ulang</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-moment">
+              <span>Gantungkan Foto ✦</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 8: MOMENT PHOTO PREVIEW LIGHTBOX
+       =================================================================== -->
+  <div class="modal-backdrop" id="moment-preview-modal" role="dialog" aria-modal="true" aria-labelledby="mp-title" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="mp-kicker">Momen Raker 2027</span>
+          <h3 id="mp-title">Foto Momen</h3>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="moment-preview-modal" aria-label="Tutup preview foto">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="moment-preview-stage">
+          <img id="mp-img" src="" alt="Preview Foto Momen Raker 2027" class="moment-preview-img" />
+        </div>
+        <div class="memory-lightbox-meta">
+          <div>
+            <span class="ml-meta-year" id="mp-author">Peserta Raker</span>
+            <p class="ml-meta-caption" id="mp-caption"></p>
+          </div>
+          <div class="ml-nav-controls">
+            <span class="ml-counter" id="mp-counter">1 / 1</span>
+            <button type="button" class="btn-step" id="mp-prev" aria-label="Foto sebelumnya">‹</button>
+            <button type="button" class="btn-step" id="mp-next" aria-label="Foto berikutnya">›</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>

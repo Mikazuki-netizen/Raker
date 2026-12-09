@@ -21,13 +21,14 @@ window.RAKER_CONFIG = {
   rundownSheetName: "rundown",
   pesertaSheetName: "peserta",
   ucapanSheetName: "ucapan",
+  momentsSheetName: "moments",
 
   // Opsional: Jika menggunakan "Publish to web" (CSV) per tab, isi URL di bawah ini
   rundownCsvUrl: "",
   pesertaCsvUrl: "",
 
   // Opsional: Jika menggunakan Google Apps Script Web App URL (mengembalikan JSON { rundown: [...], peserta: [...] })
-  appsScriptUrl: "https://script.google.com/macros/s/AKfycbwQA2Gh3z5bbIVzhIez8IA_LW3qiqBlmv8nZUHq8yPfX38JQTGImzAVvJ-JvZyv-fAd/exec",
+  appsScriptUrl: "https://script.google.com/macros/s/AKfycbzkAhuTb-znu61DZ8Efz-2_ZTsEZT5-QDsTQjKgw_208MO5IEISXn5OK0oNz9R0TA-4/exec",
 
   // Metadata acara (tampil di halaman undangan)
   event: {
