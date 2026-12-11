@@ -6242,11 +6242,10 @@ main,
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 76%;
+  width: 82%;
   max-width: none;
   height: auto;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  image-rendering: auto;
   filter: drop-shadow(0 5px 0 rgba(48, 32, 23, 0.24));
   pointer-events: none;
 }

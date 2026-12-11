@@ -82,22 +82,26 @@
       });
     }
 
-    // Interactive 8-Bit Truck <-> Robot Transform & Run Animation
+    // Interactive Truck <-> Robot Transform & Run Animation (10-frame sequence)
     const truckRig = document.getElementById("px-truck-rig");
     const robotSprite = document.getElementById("px-robot-sprite");
     if (truckRig && robotSprite) {
-      const transformFrames = [
-        "assets/siba-robot-f2.webp?v=20261204s",
-        "assets/siba-robot-f3.webp?v=20261204s",
-        "assets/siba-robot-f4.webp?v=20261204s",
-        "assets/siba-robot-f5.webp?v=20261204s"
+      const transformSeq = [
+        { src: "assets/siba-robot-f1.webp?v=20261211a", dur: 95 },
+        { src: "assets/siba-robot-f2.webp?v=20261211a", dur: 120 },
+        { src: "assets/siba-robot-f3.webp?v=20261211a", dur: 125 },
+        { src: "assets/siba-robot-f4.webp?v=20261211a", dur: 130 },
+        { src: "assets/siba-robot-f5.webp?v=20261211a", dur: 140 },
+        { src: "assets/siba-robot-f6.webp?v=20261211a", dur: 220 }
       ];
       const runFrames = [
-        "assets/siba-robot-r1.webp?v=20261204s",
-        "assets/siba-robot-r2.webp?v=20261204s"
+        "assets/siba-robot-r1.webp?v=20261211a",
+        "assets/siba-robot-r2.webp?v=20261211a",
+        "assets/siba-robot-r3.webp?v=20261211a",
+        "assets/siba-robot-r4.webp?v=20261211a"
       ];
-      // Preload all 8-bit sprites for zero-flicker frame stepping
-      transformFrames.concat(runFrames).forEach((src) => {
+      // Preload all sprites for zero-flicker frame stepping
+      transformSeq.map((f) => f.src).concat(runFrames).forEach((src) => {
         const pre = new Image();
         pre.src = src;
       });
@@ -119,14 +123,17 @@
         clearTimers();
 
         robotSprite.hidden = false;
-        robotSprite.src = transformFrames[0];
+        robotSprite.src = transformSeq[0].src;
         truckRig.classList.add("is-robot-mode");
 
-        transformFrames.forEach((src, i) => {
+        let elapsed = 0;
+        transformSeq.forEach((step) => {
+          const delay = elapsed;
           setTimeout(() => {
             if (!isAnimatingRobot) return;
-            robotSprite.src = src;
-          }, i * 135);
+            robotSprite.src = step.src;
+          }, delay);
+          elapsed += step.dur;
         });
 
         setTimeout(() => {
@@ -137,27 +144,27 @@
           runTimer = setInterval(() => {
             runIdx = (runIdx + 1) % runFrames.length;
             robotSprite.src = runFrames[runIdx];
-          }, 180);
-        }, transformFrames.length * 135);
+          }, 115);
+        }, elapsed);
       };
 
       truckRig.addEventListener("animationend", (e) => {
         if (e.animationName !== "pxRobotRunLap") return;
         clearTimers();
         truckRig.classList.remove("is-robot-running");
-        const revFrames = transformFrames.slice().reverse();
+        const revFrames = transformSeq.map((f) => f.src).reverse();
 
         revFrames.forEach((src, i) => {
           setTimeout(() => {
             robotSprite.src = src;
-          }, i * 125);
+          }, i * 115);
         });
 
         setTimeout(() => {
           truckRig.classList.remove("is-robot-mode");
           robotSprite.hidden = true;
           isAnimatingRobot = false;
-        }, revFrames.length * 125);
+        }, revFrames.length * 115);
       });
 
       truckRig.addEventListener("click", startRobotCycle);
