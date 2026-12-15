@@ -275,7 +275,7 @@
       });
     }
 
-    // Open Spreadsheet Connector modal (always lock with password 5555)
+    // Open Spreadsheet Connector modal (always lock with admin password)
     if (dom.openSheetBtn) {
       dom.openSheetBtn.addEventListener("click", () => {
         const lockForm = document.getElementById("sheet-lock-form");
@@ -299,7 +299,7 @@
         const pwdInput = document.getElementById("input-sheet-password");
         const lockErr = document.getElementById("sheet-lock-error");
         const settingsView = document.getElementById("sheet-settings-view");
-        if (pwdInput && pwdInput.value === "5555") {
+        if (pwdInput && pwdInput.value === "150794") {
           unlockedSheetPassword = pwdInput.value;
           lockForm.hidden = true;
           if (settingsView) settingsView.hidden = false;

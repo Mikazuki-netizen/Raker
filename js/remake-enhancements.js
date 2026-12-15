@@ -765,6 +765,47 @@
       });
     });
 
+    const ADMIN_PASSCODE = "150794";
+
+    function openAdminPasswordModal(opts) {
+      const modal = document.getElementById("admin-lock-modal");
+      const form = document.getElementById("admin-lock-form");
+      const kickerEl = document.getElementById("admin-lock-kicker");
+      const titleEl = document.getElementById("admin-lock-title");
+      const labelEl = document.getElementById("admin-lock-label");
+      const inputEl = document.getElementById("input-admin-password");
+      const errEl = document.getElementById("admin-lock-error");
+      if (!modal || !form || !inputEl) return;
+
+      if (kickerEl) kickerEl.textContent = (opts && opts.kicker) || "Mode Admin";
+      if (titleEl) titleEl.textContent = (opts && opts.title) || "Verifikasi Sandi Admin";
+      if (labelEl) labelEl.textContent = (opts && opts.label) || "Masukkan Sandi Admin";
+      inputEl.value = "";
+      if (errEl) errEl.hidden = true;
+
+      modal.hidden = false;
+      modal.classList.remove("is-closing");
+      requestAnimationFrame(() => modal.classList.add("is-open"));
+      setTimeout(() => inputEl.focus(), 60);
+
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const val = String(inputEl.value || "").trim();
+        if (val === ADMIN_PASSCODE) {
+          modal.classList.remove("is-open");
+          modal.hidden = true;
+          if (errEl) errEl.hidden = true;
+          if (opts && typeof opts.onSuccess === "function") {
+            opts.onSuccess(val);
+          }
+        } else {
+          if (errEl) errEl.hidden = false;
+          inputEl.value = "";
+          inputEl.focus();
+        }
+      };
+    }
+
     if (adminBtn) {
       adminBtn.addEventListener("click", () => {
         if (isAdminUnlocked) {
@@ -775,16 +816,18 @@
           render();
           return;
         }
-        const pwd = window.prompt("Masukkan Password Admin untuk moderasi kartu pos:");
-        if (pwd === "5555") {
-          isAdminUnlocked = true;
-          adminPassword = pwd;
-          adminBtn.classList.add("is-unlocked");
-          adminBtn.title = "Keluar Mode Admin";
-          render();
-        } else if (pwd !== null) {
-          window.alert("Password admin salah.");
-        }
+        openAdminPasswordModal({
+          kicker: "Mode Admin · Kartu Pos",
+          title: "Moderasi Kartu Pos Harapan",
+          label: "Masukkan Sandi Admin untuk moderasi kartu pos",
+          onSuccess: (pwd) => {
+            isAdminUnlocked = true;
+            adminPassword = pwd;
+            adminBtn.classList.add("is-unlocked");
+            adminBtn.title = "Keluar Mode Admin";
+            render();
+          }
+        });
       });
     }
 
@@ -1199,15 +1242,43 @@
           renderMoments();
           return;
         }
-        const pwd = window.prompt("Masukkan Password Admin untuk moderasi foto momen:");
-        if (pwd === "5555") {
-          isAdminUnlocked = true;
-          adminPassword = pwd;
-          adminBtn.classList.add("is-unlocked");
-          renderMoments();
-        } else if (pwd !== null) {
-          window.alert("Password admin salah.");
-        }
+        const modal = document.getElementById("admin-lock-modal");
+        const form = document.getElementById("admin-lock-form");
+        const kickerEl = document.getElementById("admin-lock-kicker");
+        const titleEl = document.getElementById("admin-lock-title");
+        const labelEl = document.getElementById("admin-lock-label");
+        const inputEl = document.getElementById("input-admin-password");
+        const errEl = document.getElementById("admin-lock-error");
+        if (!modal || !form || !inputEl) return;
+
+        if (kickerEl) kickerEl.textContent = "Mode Admin · Galeri Momen";
+        if (titleEl) titleEl.textContent = "Moderasi Foto Momen";
+        if (labelEl) labelEl.textContent = "Masukkan Sandi Admin untuk moderasi foto momen";
+        inputEl.value = "";
+        if (errEl) errEl.hidden = true;
+
+        modal.hidden = false;
+        modal.classList.remove("is-closing");
+        requestAnimationFrame(() => modal.classList.add("is-open"));
+        setTimeout(() => inputEl.focus(), 60);
+
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          const val = String(inputEl.value || "").trim();
+          if (val === "150794") {
+            modal.classList.remove("is-open");
+            modal.hidden = true;
+            if (errEl) errEl.hidden = true;
+            isAdminUnlocked = true;
+            adminPassword = val;
+            adminBtn.classList.add("is-unlocked");
+            renderMoments();
+          } else {
+            if (errEl) errEl.hidden = false;
+            inputEl.value = "";
+            inputEl.focus();
+          }
+        };
       });
     }
 

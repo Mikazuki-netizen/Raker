@@ -2020,6 +2020,43 @@
     </div>
   </div>
 
+  <!-- ===================================================================
+       MODAL 9: ADMIN PASSWORD GATE (MODERASI MOMEN & KARTU POS)
+       =================================================================== -->
+  <div class="modal-backdrop" id="admin-lock-modal" role="dialog" aria-modal="true" aria-labelledby="admin-lock-title"
+    hidden>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="admin-lock-kicker">Mode Admin</span>
+          <h3 id="admin-lock-title">Verifikasi Sandi Admin</h3>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal="admin-lock-modal"
+          aria-label="Tutup verifikasi admin">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="admin-lock-form" class="sheet-form">
+          <div class="form-group">
+            <label for="input-admin-password" id="admin-lock-label">Masukkan Sandi Admin</label>
+            <div class="password-inline-row">
+              <input type="password" id="input-admin-password" class="text-input" inputmode="numeric"
+                autocomplete="off" placeholder="******" required />
+              <button type="submit" class="btn btn-primary btn-save-pwd">Masuk</button>
+            </div>
+            <small class="form-help" id="admin-lock-error" style="color: var(--accent-crimson);" hidden>Sandi admin
+              salah.</small>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Ambient Background Sound -->
   <audio id="bgm-audio" src="assets/bgm-raker.m4a?v=20261203b" loop preload="metadata"></audio>
 
@@ -2033,8 +2070,8 @@
   <script src="js/sheets.js?v=20261208p"></script>
   <script src="js/field-map.js?v=20261208p"></script>
   <script src="js/participants.js?v=20261204b"></script>
-  <script src="js/app.js?v=20261211a"></script>
-  <script src="js/remake-enhancements.js?v=20261209a"></script>
+  <script src="js/app.js?v=20261215b"></script>
+  <script src="js/remake-enhancements.js?v=20261215c"></script>
 </body>
 
 </html>

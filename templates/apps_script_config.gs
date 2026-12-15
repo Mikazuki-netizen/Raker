@@ -8,7 +8,7 @@
  */
 const DEFAULT_SHEET_URL =
   "https://docs.google.com/spreadsheets/d/1VHLK_qjf_-vnhYYwoq3Qavz6yHXZoIyNeIjdbUtZODs/edit?usp=sharing";
-const ADMIN_PASSWORD = "5555";
+const ADMIN_PASSWORD = "150794";
 const MOMENTS_FOLDER_NAME = "RAKER_2027_MOMENTS";
 
 function doGet() {
