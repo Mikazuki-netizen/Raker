@@ -7255,8 +7255,8 @@ main,
 
 .wardrobe-rail-overlay.is-top-rail {
   top: 22.1%;
-  left: 7%;
-  right: 7%;
+  left: 10%;
+  right: 10%;
   height: 29.5%;
 }
 
@@ -7270,10 +7270,17 @@ main,
 .wardrobe-boutique-stage .wardrobe-garment {
   width: auto;
   flex: 1 1 0;
+  min-width: 0;
   height: 100%;
   padding: 0;
   gap: 0;
   justify-content: flex-start;
+  overflow: visible;
+}
+
+.wardrobe-boutique-stage .wardrobe-garment:hover,
+.wardrobe-boutique-stage .wardrobe-garment:focus-visible {
+  z-index: 25;
 }
 
 .wardrobe-boutique-stage .wardrobe-hook {
@@ -7289,12 +7296,13 @@ main,
   display: flex;
   align-items: flex-start;
   justify-content: center;
+  overflow: visible;
 }
 
 .wardrobe-boutique-stage .wardrobe-garment-img {
   height: 100%;
   width: auto;
-  max-width: 100%;
+  max-width: none;
   object-fit: contain;
   object-position: top center;
 }
