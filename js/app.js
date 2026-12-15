@@ -1479,24 +1479,24 @@
         id: "p-beskap-navy",
         type: "atasan",
         gender: "pria",
-        name: "Beskap Navy",
-        note: "Beskap modern warna biru navy berkerah tegak dengan kancing menyamping.",
+        name: "Beskap Modern",
+        note: "Beskap modern berkerah tegak dengan kancing menyamping. Warna: Bebas.",
         image: "assets/wardrobe-item-1.webp?v=20261208k"
       },
       {
         id: "p-surjan-biru",
         type: "atasan",
         gender: "pria",
-        name: "Surjan Lurik Biru",
-        note: "Surjan lurik lengan pendek motif garis vertikal biru navy khas Yogyakarta.",
+        name: "Surjan Lurik Lengan Pendek",
+        note: "Surjan lurik lengan pendek motif garis vertikal khas Yogyakarta. Warna: Bebas.",
         image: "assets/wardrobe-item-2.webp?v=20261208k"
       },
       {
         id: "p-surjan-cokelat",
         type: "atasan",
         gender: "pria",
-        name: "Surjan Lurik Cokelat",
-        note: "Surjan lurik klasik tenun cokelat-hitam lengan panjang khas Jawa.",
+        name: "Surjan Lurik Lengan Panjang",
+        note: "Surjan lurik klasik tenun lengan panjang khas Jawa. Warna: Bebas.",
         image: "assets/wardrobe-item-4.webp?v=20261208k"
       },
       {
@@ -1504,7 +1504,7 @@
         type: "atasan",
         gender: "wanita",
         name: "Kebaya Kutu Baru Floral",
-        note: "Kebaya kutu baru motif bunga pink lembut dengan lengan pendek anggun.",
+        note: "Kebaya kutu baru motif bunga dengan lengan pendek anggun. Warna: Bebas.",
         image: "assets/wardrobe-item-5.webp?v=20261208k"
       },
       {
@@ -1512,15 +1512,15 @@
         type: "atasan",
         gender: "wanita",
         name: "Kebaya Encim Bordir",
-        note: "Kebaya encim putih gading dengan detail bordir bunga & renda klasik.",
+        note: "Kebaya encim dengan detail bordir bunga & renda klasik. Warna: Bebas.",
         image: "assets/wardrobe-item-6.webp?v=20261208k"
       },
       {
         id: "w-janggan-biru",
         type: "atasan",
         gender: "wanita",
-        name: "Kebaya Janggan Biru Brokat",
-        note: "Kebaya janggan brokat biru navy berkerah tinggi potongan menyamping.",
+        name: "Kebaya Janggan Brokat",
+        note: "Kebaya janggan brokat berkerah tinggi potongan menyamping. Warna: Bebas.",
         image: "assets/wardrobe-item-7.webp?v=20261208k"
       },
       // Bottom Rail — 2 Hanging Bottoms
@@ -1528,8 +1528,8 @@
         id: "b-celana-hitam",
         type: "bawahan",
         gender: "unisex",
-        name: "Celana Kain Hitam",
-        note: "Celana kain formal hitam potongan lurus rapi untuk pria & wanita.",
+        name: "Celana Kain Formal",
+        note: "Celana kain formal potongan lurus rapi untuk pria & wanita. Warna: Bebas.",
         image: "assets/wardrobe-item-8.webp?v=20261208k"
       },
       {
@@ -1537,7 +1537,7 @@
         type: "bawahan",
         gender: "wanita",
         name: "Rok Kain Batik",
-        note: "Rok lilit kain batik motif bunga klasik cokelat-oranye khas Jawa untuk dipadukan dengan kebaya.",
+        note: "Rok lilit kain batik motif bunga klasik khas Jawa untuk dipadukan dengan kebaya. Warna: Bebas.",
         image: "assets/wardrobe-item-11.webp?v=20261208n"
       }
     ];
