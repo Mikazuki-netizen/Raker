@@ -7168,8 +7168,66 @@ main,
 .wardrobe-header-controls {
   margin-left: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+.wardrobe-color-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #E7D5B4;
+  border: 1px solid rgba(137, 80, 46, 0.22);
+}
+
+.wardrobe-swatch {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 252, 245, 0.9);
+  background: var(--swatch, #4B2818);
+  box-shadow: 0 1px 4px rgba(38, 22, 12, 0.28);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.wardrobe-swatch:hover {
+  transform: scale(1.12);
+}
+
+.wardrobe-swatch.is-light {
+  border-color: rgba(137, 80, 46, 0.35);
+}
+
+.wardrobe-swatch.is-reset {
+  background: linear-gradient(135deg, #FFFDF8 0%, #E7D5B4 100%);
+  color: #4B2818;
+  border-color: rgba(137, 80, 46, 0.32);
+}
+
+.swatch-reset-icon {
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.wardrobe-swatch.is-active {
+  transform: scale(1.12);
+  border-color: #FFFDF8;
+  box-shadow: 0 0 0 2.5px #4B2818, 0 3px 8px rgba(38, 22, 12, 0.32);
+}
+
+.wardrobe-swatch.is-light.is-active,
+.wardrobe-swatch.is-reset.is-active {
+  border-color: #4B2818;
+  box-shadow: 0 0 0 2px #FFFDF8, 0 0 0 3.5px #4B2818;
 }
 
 .wardrobe-gender-tabs {
@@ -7469,6 +7527,47 @@ main,
   flex-direction: column;
   align-items: center;
   gap: 5px;
+}
+
+.wardrobe-preview-colors {
+  margin-top: 8px;
+  padding-top: 10px;
+  width: 100%;
+  border-top: 1px solid rgba(137, 80, 46, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wardrobe-preview-colors[hidden] {
+  display: none !important;
+}
+
+.wp-colors-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #6B4730;
+}
+
+.wp-colors-current {
+  color: #3D2315;
+  font-weight: 800;
+}
+
+.wp-swatches {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wp-swatches .wardrobe-swatch {
+  width: 30px;
+  height: 30px;
 }
 
 .wardrobe-preview-badges {

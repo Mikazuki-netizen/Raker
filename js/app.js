@@ -1473,6 +1473,15 @@
     const tetherSvg = document.getElementById("wardrobe-tether-svg");
     if (!modal || !railAtasan || !railBawahan) return;
 
+    const WARDROBE_COLORS = [
+      { key: "default", label: "Asli", hex: null },
+      { key: "merah", label: "Merah Maroon", hex: "#7A1622" },
+      { key: "biru", label: "Biru Navy", hex: "#1B3158" },
+      { key: "hijau", label: "Hijau Botol", hex: "#144A34" },
+      { key: "hitam", label: "Hitam", hex: "#1E1E22" },
+      { key: "putih", label: "Putih", hex: "#F6F3EC", isLight: true }
+    ];
+
     const WARDROBE_ITEMS = [
       // Top Rail — 6 Hanging Tops (3 Pria, 3 Wanita)
       {
@@ -1481,7 +1490,15 @@
         gender: "pria",
         name: "Beskap Modern",
         note: "Beskap modern berkerah tegak dengan kancing menyamping. Warna: Bebas.",
-        image: "assets/wardrobe-item-1.webp?v=20261208k"
+        image: "assets/wardrobe-item-1.webp?v=20261208k",
+        colors: {
+          default: "assets/wardrobe-item-1.webp?v=20261208k",
+          merah: "assets/wardrobe/wardrobe-item-1-merah.webp?v=20261215a",
+          biru: "assets/wardrobe-item-1.webp?v=20261208k",
+          hijau: "assets/wardrobe/wardrobe-item-1-hijau.webp?v=20261215a",
+          hitam: "assets/wardrobe/wardrobe-item-1-hitam.webp?v=20261215a",
+          putih: "assets/wardrobe/wardrobe-item-1-putih.webp?v=20261215a"
+        }
       },
       {
         id: "p-surjan-biru",
@@ -1489,7 +1506,15 @@
         gender: "pria",
         name: "Surjan Lurik Lengan Pendek",
         note: "Surjan lurik lengan pendek motif garis vertikal khas Yogyakarta. Warna: Bebas.",
-        image: "assets/wardrobe-item-2.webp?v=20261208k"
+        image: "assets/wardrobe-item-2.webp?v=20261208k",
+        colors: {
+          default: "assets/wardrobe-item-2.webp?v=20261208k",
+          merah: "assets/wardrobe/wardrobe-item-2-merah.webp?v=20261215a",
+          biru: "assets/wardrobe-item-2.webp?v=20261208k",
+          hijau: "assets/wardrobe/wardrobe-item-2-hijau.webp?v=20261215a",
+          hitam: "assets/wardrobe/wardrobe-item-2-hitam.webp?v=20261215a",
+          putih: "assets/wardrobe/wardrobe-item-2-putih.webp?v=20261215a"
+        }
       },
       {
         id: "p-surjan-cokelat",
@@ -1497,7 +1522,15 @@
         gender: "pria",
         name: "Surjan Lurik Lengan Panjang",
         note: "Surjan lurik klasik tenun lengan panjang khas Jawa. Warna: Bebas.",
-        image: "assets/wardrobe-item-4.webp?v=20261208k"
+        image: "assets/wardrobe-item-4.webp?v=20261208k",
+        colors: {
+          default: "assets/wardrobe-item-4.webp?v=20261208k",
+          merah: "assets/wardrobe/wardrobe-item-4-merah.webp?v=20261215a",
+          biru: "assets/wardrobe/wardrobe-item-4-biru.webp?v=20261215a",
+          hijau: "assets/wardrobe/wardrobe-item-4-hijau.webp?v=20261215a",
+          hitam: "assets/wardrobe/wardrobe-item-4-hitam.webp?v=20261215a",
+          putih: "assets/wardrobe/wardrobe-item-4-putih.webp?v=20261215a"
+        }
       },
       {
         id: "w-kutubaru-pink",
@@ -1505,7 +1538,15 @@
         gender: "wanita",
         name: "Kebaya Kutu Baru Floral",
         note: "Kebaya kutu baru motif bunga dengan lengan pendek anggun. Warna: Bebas.",
-        image: "assets/wardrobe-item-5.webp?v=20261208k"
+        image: "assets/wardrobe-item-5.webp?v=20261208k",
+        colors: {
+          default: "assets/wardrobe-item-5.webp?v=20261208k",
+          merah: "assets/wardrobe/wardrobe-item-5-merah.webp?v=20261215a",
+          biru: "assets/wardrobe/wardrobe-item-5-biru.webp?v=20261215a",
+          hijau: "assets/wardrobe/wardrobe-item-5-hijau.webp?v=20261215a",
+          hitam: "assets/wardrobe/wardrobe-item-5-hitam.webp?v=20261215a",
+          putih: "assets/wardrobe/wardrobe-item-5-putih.webp?v=20261215a"
+        }
       },
       {
         id: "w-kebaya-encim",
@@ -1513,7 +1554,15 @@
         gender: "wanita",
         name: "Kebaya Encim Bordir",
         note: "Kebaya encim dengan detail bordir bunga & renda klasik. Warna: Bebas.",
-        image: "assets/wardrobe-item-6.webp?v=20261208k"
+        image: "assets/wardrobe-item-6.webp?v=20261208k",
+        colors: {
+          default: "assets/wardrobe-item-6.webp?v=20261208k",
+          merah: "assets/wardrobe/wardrobe-item-6-merah.webp?v=20261215a",
+          biru: "assets/wardrobe/wardrobe-item-6-biru.webp?v=20261215a",
+          hijau: "assets/wardrobe/wardrobe-item-6-hijau.webp?v=20261215a",
+          hitam: "assets/wardrobe/wardrobe-item-6-hitam.webp?v=20261215a",
+          putih: "assets/wardrobe-item-6.webp?v=20261208k"
+        }
       },
       {
         id: "w-janggan-biru",
@@ -1521,7 +1570,15 @@
         gender: "wanita",
         name: "Kebaya Janggan Brokat",
         note: "Kebaya janggan brokat berkerah tinggi potongan menyamping. Warna: Bebas.",
-        image: "assets/wardrobe-item-7.webp?v=20261208k"
+        image: "assets/wardrobe-item-7.webp?v=20261208k",
+        colors: {
+          default: "assets/wardrobe-item-7.webp?v=20261208k",
+          merah: "assets/wardrobe/wardrobe-item-7-merah.webp?v=20261215a",
+          biru: "assets/wardrobe-item-7.webp?v=20261208k",
+          hijau: "assets/wardrobe/wardrobe-item-7-hijau.webp?v=20261215a",
+          hitam: "assets/wardrobe/wardrobe-item-7-hitam.webp?v=20261215a",
+          putih: "assets/wardrobe/wardrobe-item-7-putih.webp?v=20261215a"
+        }
       },
       // Bottom Rail — 2 Hanging Bottoms
       {
@@ -1584,19 +1641,64 @@
     }
 
     const selected = { atasan: null, bawahan: null };
+    const itemColors = {};
     let activeGender = "all";
+
+    function getItemColorKey(item) {
+      return (item && itemColors[item.id]) || "default";
+    }
+
+    function getItemImage(item) {
+      if (!item) return "";
+      if (item.colors) {
+        const key = getItemColorKey(item);
+        return item.colors[key] || item.image;
+      }
+      return item.image;
+    }
+
+    function getColorLabel(key) {
+      const found = WARDROBE_COLORS.find((c) => c.key === key);
+      return found ? found.label : "Asli";
+    }
+
+    function syncGlobalColorButtons() {
+      const colorable = WARDROBE_ITEMS.filter((i) => i.colors);
+      const firstKey = colorable.length ? getItemColorKey(colorable[0]) : "default";
+      const allSame = colorable.every((i) => getItemColorKey(i) === firstKey);
+      modal.querySelectorAll("[data-global-color]").forEach((btn) => {
+        const key = btn.getAttribute("data-global-color");
+        btn.classList.toggle("is-active", allSame && key === firstKey);
+      });
+    }
+
+    function applyGarmentColor(itemId, colorKey) {
+      const item = WARDROBE_ITEMS.find((i) => i.id === itemId);
+      if (!item || !item.colors || !item.colors[colorKey]) return;
+      itemColors[itemId] = colorKey;
+      const newSrc = getItemImage(item);
+      const rackImg = modal.querySelector('.wardrobe-garment[data-garment-id="' + itemId + '"] .wardrobe-garment-img');
+      if (rackImg && rackImg.getAttribute("src") !== newSrc) {
+        rackImg.src = newSrc;
+      }
+      if (selected[item.type] && selected[item.type].id === itemId) {
+        updateDropZoneUI(item.type);
+      }
+      syncGlobalColorButtons();
+    }
 
     function renderRails() {
       const renderItem = (item, idx) => {
         const dur = (4.8 + (idx % 3) * 0.7).toFixed(1) + "s";
         const delay = (-0.9 * idx).toFixed(1) + "s";
         const genderLabel = item.gender === "wanita" ? "Wanita" : item.gender === "pria" ? "Pria" : "Pria & Wanita";
+        const imgSrc = getItemImage(item);
         return (
           '<div class="wardrobe-garment" role="listitem" tabindex="0" data-garment-id="' + item.id + '" ' +
           'data-garment-type="' + item.type + '" data-garment-gender="' + item.gender + '" ' +
           'style="--sway-dur:' + dur + ';--sway-delay:' + delay + ';" aria-label="' + escapeHtml(item.name) + ' (' + genderLabel + ')">' +
           '<span class="wardrobe-hook" aria-hidden="true"></span>' +
-          '<div class="wardrobe-garment-art"><img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" class="wardrobe-garment-img" loading="lazy" /></div>' +
+          '<div class="wardrobe-garment-art"><img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" class="wardrobe-garment-img" loading="lazy" /></div>' +
           '<div class="wardrobe-garment-tag">' +
           '<span class="wardrobe-garment-name">' + escapeHtml(item.name) + "</span>" +
           '<span class="wardrobe-garment-meta is-' + item.gender + '">' + genderLabel + "</span>" +
@@ -1624,7 +1726,7 @@
         filled.hidden = false;
         const genderLabel = item.gender === "wanita" ? "Wanita" : "Pria";
         filled.innerHTML =
-          '<div class="wardrobe-filled-art"><img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" class="wardrobe-filled-img" /></div>' +
+          '<div class="wardrobe-filled-art"><img src="' + escapeHtml(getItemImage(item)) + '" alt="' + escapeHtml(item.name) + '" class="wardrobe-filled-img" /></div>' +
           '<div class="wardrobe-filled-info">' +
           '<span class="wardrobe-filled-kicker">' + (type === "atasan" ? "Atasan Terpilih" : "Bawahan Terpilih") + " · " + genderLabel + "</span>" +
           '<strong class="wardrobe-filled-title">' + escapeHtml(item.name) + "</strong>" +
@@ -1848,6 +1950,9 @@
     const wpDesc = document.getElementById("wp-desc");
     const wpCat = document.getElementById("wp-cat");
     const wpGender = document.getElementById("wp-gender");
+    const wpColorsBox = document.getElementById("wp-colors");
+    const wpColorName = document.getElementById("wp-color-name");
+    const wpSwatches = document.getElementById("wp-swatches");
     const wpClose = document.getElementById("wp-close");
     const wpPrev = document.getElementById("wp-prev");
     const wpNext = document.getElementById("wp-next");
@@ -1857,6 +1962,32 @@
       return WARDROBE_ITEMS.filter((it) => activeGender === "all" || it.gender === "unisex" || it.gender === activeGender);
     }
 
+    function renderPreviewSwatches(cur) {
+      if (!wpColorsBox || !wpSwatches) return;
+      if (!cur || !cur.colors) {
+        wpColorsBox.hidden = true;
+        wpSwatches.innerHTML = "";
+        return;
+      }
+      const activeKey = getItemColorKey(cur);
+      wpColorsBox.hidden = false;
+      if (wpColorName) wpColorName.textContent = getColorLabel(activeKey);
+      wpSwatches.innerHTML = WARDROBE_COLORS.map((c) => {
+        const isAct = c.key === activeKey ? " is-active" : "";
+        const isReset = c.key === "default" ? " is-reset" : "";
+        const isLight = c.isLight ? " is-light" : "";
+        const styleAttr = c.hex ? ' style="--swatch:' + c.hex + '"' : "";
+        const inner = c.key === "default" ? '<span class="swatch-reset-icon" aria-hidden="true">↺</span>' : "";
+        return (
+          '<button type="button" class="wardrobe-swatch' + isReset + isLight + isAct + '" ' +
+          'data-preview-color="' + c.key + '" data-item-id="' + cur.id + '"' + styleAttr +
+          ' title="' + escapeHtml(c.label) + '" aria-label="Pilih warna ' + escapeHtml(c.label) + '">' +
+          inner +
+          "</button>"
+        );
+      }).join("");
+    }
+
     function showGarmentPreview(targetItem) {
       if (!previewOverlay || !targetItem) return;
       const list = getVisibleWardrobeItems();
@@ -1864,7 +1995,7 @@
       const cur = list[activePreviewIdx] || targetItem;
       const genderLabel = cur.gender === "wanita" ? "Wanita" : cur.gender === "pria" ? "Pria" : "Pria & Wanita";
       if (wpImg) {
-        wpImg.src = cur.image;
+        wpImg.src = getItemImage(cur);
         wpImg.alt = cur.name;
       }
       if (wpTitle) wpTitle.textContent = cur.name;
@@ -1874,8 +2005,44 @@
         wpGender.textContent = genderLabel;
         wpGender.className = "wardrobe-garment-meta is-" + cur.gender;
       }
+      renderPreviewSwatches(cur);
       previewOverlay.hidden = false;
     }
+
+    // Per-item color swatch clicks inside preview modal
+    if (wpSwatches) {
+      wpSwatches.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-preview-color]");
+        if (!btn) return;
+        const colorKey = btn.getAttribute("data-preview-color");
+        const itemId = btn.getAttribute("data-item-id");
+        if (!colorKey || !itemId) return;
+        applyGarmentColor(itemId, colorKey);
+        const cur = WARDROBE_ITEMS.find((i) => i.id === itemId);
+        if (cur) {
+          if (wpImg) wpImg.src = getItemImage(cur);
+          renderPreviewSwatches(cur);
+        }
+      });
+    }
+
+    // Global color switcher in wardrobe header
+    modal.querySelectorAll("[data-global-color]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const colorKey = btn.getAttribute("data-global-color") || "default";
+        WARDROBE_ITEMS.forEach((item) => {
+          if (item.colors) applyGarmentColor(item.id, colorKey);
+        });
+        if (previewOverlay && !previewOverlay.hidden) {
+          const list = getVisibleWardrobeItems();
+          const cur = list[activePreviewIdx];
+          if (cur && cur.colors) {
+            if (wpImg) wpImg.src = getItemImage(cur);
+            renderPreviewSwatches(cur);
+          }
+        }
+      });
+    });
 
     function stepGarmentPreview(delta) {
       const list = getVisibleWardrobeItems();

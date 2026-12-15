@@ -1643,6 +1643,16 @@
           <h3 id="wardrobe-modal-title">Day 2 · Interactive Wardrobe</h3>
         </div>
         <div class="wardrobe-header-controls">
+          <div class="wardrobe-color-bar" id="wardrobe-global-colors" role="group" aria-label="Ganti warna semua atasan">
+            <button type="button" class="wardrobe-swatch is-reset is-active" data-global-color="default" title="Warna Asli" aria-label="Reset ke warna asli">
+              <span class="swatch-reset-icon" aria-hidden="true">↺</span>
+            </button>
+            <button type="button" class="wardrobe-swatch" data-global-color="merah" style="--swatch:#7A1622" title="Merah Maroon" aria-label="Semua atasan Merah Maroon"></button>
+            <button type="button" class="wardrobe-swatch" data-global-color="biru" style="--swatch:#1B3158" title="Biru Navy" aria-label="Semua atasan Biru Navy"></button>
+            <button type="button" class="wardrobe-swatch" data-global-color="hijau" style="--swatch:#144A34" title="Hijau Botol" aria-label="Semua atasan Hijau Botol"></button>
+            <button type="button" class="wardrobe-swatch" data-global-color="hitam" style="--swatch:#1E1E22" title="Hitam" aria-label="Semua atasan Hitam"></button>
+            <button type="button" class="wardrobe-swatch is-light" data-global-color="putih" style="--swatch:#F6F3EC" title="Putih" aria-label="Semua atasan Putih"></button>
+          </div>
           <div class="wardrobe-gender-tabs" id="wardrobe-gender-tabs" role="tablist" aria-label="Filter Gender Busana">
             <button type="button" class="wardrobe-gender-tab is-active" data-wardrobe-gender="all">Semua</button>
             <button type="button" class="wardrobe-gender-tab" data-wardrobe-gender="wanita">Wanita</button>
@@ -1700,6 +1710,13 @@
             </div>
             <h4 class="wardrobe-preview-title" id="wp-title">Beskap Modern</h4>
             <p class="wardrobe-preview-desc" id="wp-desc"></p>
+            <div class="wardrobe-preview-colors" id="wp-colors" hidden>
+              <div class="wp-colors-head">
+                <span class="wp-colors-label">Ganti Warna:</span>
+                <strong class="wp-colors-current" id="wp-color-name">Asli</strong>
+              </div>
+              <div class="wp-swatches" id="wp-swatches" role="group" aria-label="Pilih warna busana"></div>
+            </div>
           </div>
         </div>
       </div>
