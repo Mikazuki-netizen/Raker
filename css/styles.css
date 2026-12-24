@@ -1661,8 +1661,8 @@ main,
 
 .pass-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
   text-align: center;
 }
 
@@ -4579,41 +4579,48 @@ main,
     align-items: center;
     justify-content: space-between;
     min-height: 52px;
-    padding: 6px 12px;
-    gap: 8px;
+    padding: 6px 10px;
+    gap: 6px;
   }
 
   .site-header.is-scrolled .brand {
     justify-content: flex-start;
     width: auto;
     padding-right: 0;
+    flex-shrink: 0;
   }
 
   .site-header.is-scrolled .brand-logo-img {
-    height: 24px;
+    height: 22px;
+    width: auto;
+    max-width: 72px;
+    object-fit: contain;
   }
 
   .site-header.is-scrolled .header-actions {
     position: static;
+    gap: 4px;
+    flex-shrink: 0;
   }
 
   .site-header.is-scrolled .header-actions .btn-icon {
-    width: 38px;
-    height: 38px;
-    min-height: 38px;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
   }
 
   .site-header.is-scrolled .nav-links {
     width: auto;
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 4px;
     padding-bottom: 0;
+    flex-shrink: 0;
   }
 
   .site-header.is-scrolled .nav-link {
-    width: 38px;
-    height: 38px;
-    min-height: 38px;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
     padding: 0;
     border-radius: 50%;
     display: inline-flex;

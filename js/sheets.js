@@ -30,6 +30,7 @@ window.RakerSheets = (function () {
       pesertaSheetName: saved.pesertaSheetName || base.pesertaSheetName || "peserta",
       ucapanSheetName: saved.ucapanSheetName || base.ucapanSheetName || "ucapan",
       momentsSheetName: saved.momentsSheetName || base.momentsSheetName || "moments",
+      tiketSheetName: saved.tiketSheetName || base.tiketSheetName || "tiket",
       rundownCsvUrl: saved.rundownCsvUrl || base.rundownCsvUrl || "",
       pesertaCsvUrl: saved.pesertaCsvUrl || base.pesertaCsvUrl || "",
       appsScriptUrl: saved.appsScriptUrl || base.appsScriptUrl || ""
@@ -200,12 +201,31 @@ window.RakerSheets = (function () {
           if (!data || !data.table) {
             return reject(new Error("Format tabel Google Sheets tidak valid."));
           }
-          const cols = data.table.cols.map((c) =>
-            window.RakerCsv.normalizeKey((c && (c.label || c.id)) || "")
-          );
+          const rawRows = data.table.rows || [];
+          const hasLabels = data.table.cols.some((c) => c && c.label && String(c.label).trim() !== "");
+          let cols = [];
+          let startIdx = 0;
+
+          if (hasLabels) {
+            cols = data.table.cols.map((c) =>
+              window.RakerCsv.normalizeKey((c && (c.label || c.id)) || "")
+            );
+          } else if (rawRows.length > 0 && rawRows[0] && Array.isArray(rawRows[0].c)) {
+            cols = rawRows[0].c.map((cell, idx) => {
+              const txt = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
+              return window.RakerCsv.normalizeKey(txt || (data.table.cols[idx] && data.table.cols[idx].id) || "");
+            });
+            startIdx = 1;
+          } else {
+            cols = data.table.cols.map((c) =>
+              window.RakerCsv.normalizeKey((c && c.id) || "")
+            );
+          }
+
           const rows = [];
-          (data.table.rows || []).forEach((r) => {
-            if (!r || !Array.isArray(r.c)) return;
+          for (let ri = startIdx; ri < rawRows.length; ri += 1) {
+            const r = rawRows[ri];
+            if (!r || !Array.isArray(r.c)) continue;
             const obj = {};
             let hasValue = false;
             r.c.forEach((cell, idx) => {
@@ -219,7 +239,7 @@ window.RakerSheets = (function () {
               obj[key] = val;
             });
             if (hasValue) rows.push(obj);
-          });
+          }
           resolve(rows);
         } catch (err) {
           reject(err);
@@ -238,6 +258,7 @@ window.RakerSheets = (function () {
         callbackName +
         "&sheet=" +
         encodeURIComponent(tabName) +
+        "&headers=1" +
         "&_ts=" +
         Date.now();
 
@@ -546,6 +567,76 @@ window.RakerSheets = (function () {
     return res.json();
   }
 
+  function normalizeTiketRow(raw, idx) {
+    const judul = pick(raw, ["judul", "title", "nama", "lokasi", "kegiatan"], "").trim();
+    const label = pick(raw, ["label", "subjudul", "subtitle", "tanggal", "keterangan", "waktu"], "").trim();
+    if (!judul && !label) return null;
+    const rawHari = pick(raw, ["hari", "day", "target_hari", "target"], "Day 1").trim();
+    let hari = rawHari;
+    if (/^[123]$/.test(rawHari)) hari = "Day " + rawHari;
+    const rawWarna = pick(raw, ["warna", "tipe", "type", "color", "dot"], "").toLowerCase().trim();
+    const allowedColors = ["origin", "venue", "raker", "speaker", "wisata", "return"];
+    const fallbackCycle = ["origin", "venue", "raker", "speaker", "wisata", "return"];
+    let dotClass = fallbackCycle[idx % fallbackCycle.length];
+    if (allowedColors.includes(rawWarna)) {
+      dotClass = rawWarna;
+    } else if (rawWarna.includes("kumpul") || rawWarna.includes("berangkat")) {
+      dotClass = "origin";
+    } else if (rawWarna.includes("venue") || rawWarna.includes("hotel")) {
+      dotClass = "venue";
+    } else if (rawWarna.includes("raker")) {
+      dotClass = "raker";
+    } else if (rawWarna.includes("pembicara") || rawWarna.includes("speaker")) {
+      dotClass = "speaker";
+    } else if (rawWarna.includes("wisata")) {
+      dotClass = "wisata";
+    } else if (rawWarna.includes("pulang") || rawWarna.includes("return")) {
+      dotClass = "return";
+    }
+    return {
+      id: pick(raw, ["id", "no", "urutan"], String(idx + 1)),
+      label: label,
+      judul: judul || label,
+      hari: hari,
+      dotClass: dotClass
+    };
+  }
+
+  async function loadTiketRoute() {
+    const settings = getSettings();
+    if (settings.appsScriptUrl) {
+      try {
+        const res = await fetch(settings.appsScriptUrl, { method: "GET", cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.tiket) && json.tiket.length) {
+            return {
+              mode: "live",
+              items: json.tiket.map(normalizeTiketRow).filter(Boolean)
+            };
+          }
+        }
+      } catch (err) {
+        console.warn("[Sheets] Apps Script tiket fallback ke CSV:", err);
+      }
+    }
+    const sheetId = window.RakerCsv.extractSpreadsheetId(settings.spreadsheetUrl);
+    if (sheetId) {
+      try {
+        const rows = await loadSheetTab(sheetId, settings.tiketSheetName || "tiket", "");
+        if (Array.isArray(rows) && rows.length) {
+          const items = rows.map(normalizeTiketRow).filter(Boolean);
+          if (items.length) {
+            return { mode: "live", items: items };
+          }
+        }
+      } catch (err) {
+        console.warn("[Sheets] Tab '" + settings.tiketSheetName + "' belum tersedia atau kosong:", err);
+      }
+    }
+    return { mode: "default", items: null };
+  }
+
   return {
     getSettings,
     saveSettings,
@@ -557,6 +648,7 @@ window.RakerSheets = (function () {
     deleteUcapan,
     loadMoments,
     addMoment,
-    deleteMoment
+    deleteMoment,
+    loadTiketRoute
   };
 })();

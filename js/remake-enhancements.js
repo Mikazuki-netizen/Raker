@@ -8,23 +8,56 @@
 
   const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const TARGET_EVENT_MS = new Date("2027-01-11T06:00:00+07:00").getTime();
-  const PASSPORT_KEY = "raker2027_passport_stamps_v1";
-  const ALL_STAMPS = ["curtain", "memories", "convoy", "map", "wardrobe", "maestro"];
 
   function init() {
     setupScrollProgress();
     setupCountdown();
     setup3DTicketTilt();
     setupClickableNavigationShortcuts();
+    setupTicketRouteSync();
     setupArcadeControls();
     setupMapAutoTour();
     setupBackToTop();
-    setupExplorerPassport();
     setupArcadeMiniGame();
     setupGamelanStudio();
     setupPostcardWall();
     setupCaptureMoments();
     setupCopyStopInfo();
+  }
+
+  /* Sync Digital Event Pass Route Stops from Google Sheets tab "tiket" */
+  async function setupTicketRouteSync() {
+    const container = document.querySelector(".pass-route-preview");
+    if (!container || !window.RakerSheets || typeof window.RakerSheets.loadTiketRoute !== "function") return;
+    const esc = (s) =>
+      String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    try {
+      const res = await window.RakerSheets.loadTiketRoute();
+      if (!res || res.mode !== "live" || !Array.isArray(res.items) || !res.items.length) return;
+      container.innerHTML = res.items
+        .map((item, idx) => {
+          const line = idx > 0 ? '<div class="pass-route-line" aria-hidden="true"></div>' : "";
+          const day = item.hari || "Day 1";
+          const labelHtml = item.label ? "<small>" + esc(item.label) + "</small>" : "";
+          return (
+            line +
+            '<div class="pass-route-stop is-clickable" data-ticket-day="' + esc(day) + '" role="button" tabindex="0" title="Lihat rute ' + esc(day) + '">' +
+            '<span class="stop-dot is-' + esc(item.dotClass || "origin") + '"></span>' +
+            "<div>" +
+            labelHtml +
+            "<strong>" + esc(item.judul) + "</strong>" +
+            "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    } catch (err) {
+      console.warn("[Ticket] Gagal sinkronisasi tab tiket:", err);
+    }
   }
 
   /* 1. Sticky Header Scroll Progress Hairline */
@@ -120,16 +153,32 @@
   }
 
   function setupClickableNavigationShortcuts() {
-    document.querySelectorAll("[data-ticket-day]").forEach((stop) => {
-      const handler = () => jumpToRouteDay(stop.getAttribute("data-ticket-day"));
-      stop.addEventListener("click", handler);
-      stop.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handler();
-        }
+    const routePreview = document.querySelector(".pass-route-preview");
+    if (routePreview) {
+      routePreview.addEventListener("click", (e) => {
+        const stop = e.target && e.target.closest("[data-ticket-day]");
+        if (!stop) return;
+        jumpToRouteDay(stop.getAttribute("data-ticket-day"));
       });
-    });
+      routePreview.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const stop = e.target && e.target.closest("[data-ticket-day]");
+        if (!stop) return;
+        e.preventDefault();
+        jumpToRouteDay(stop.getAttribute("data-ticket-day"));
+      });
+    } else {
+      document.querySelectorAll("[data-ticket-day]").forEach((stop) => {
+        const handler = () => jumpToRouteDay(stop.getAttribute("data-ticket-day"));
+        stop.addEventListener("click", handler);
+        stop.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handler();
+          }
+        });
+      });
+    }
 
     document.querySelectorAll("[data-cal-day]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -190,21 +239,18 @@
     if (robotBtn && truckRig) {
       robotBtn.addEventListener("click", () => {
         truckRig.click();
-        unlockStamp("convoy");
       });
     }
 
     if (busBtn && busRig) {
       busBtn.addEventListener("click", () => {
         busRig.click();
-        unlockStamp("convoy");
       });
     }
 
     if (hornBtn) {
       hornBtn.addEventListener("click", () => {
         playTeloletHorn();
-        unlockStamp("convoy");
       });
     }
 
@@ -252,7 +298,6 @@
       if (window.RakerFieldMap && typeof window.RakerFieldMap.stepBy === "function") {
         window.RakerFieldMap.stepBy(1);
       }
-      unlockStamp("map");
 
       timer = setInterval(() => {
         if (window.RakerFieldMap && typeof window.RakerFieldMap.stepBy === "function") {
@@ -281,123 +326,7 @@
     });
   }
 
-  /* 9. Raker Explorer Passport (Collectible Stamps + Confetti) */
-  let unlockedSet = new Set();
-
-  function loadStamps() {
-    try {
-      const raw = localStorage.getItem(PASSPORT_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          parsed.forEach((id) => {
-            if (ALL_STAMPS.includes(id)) unlockedSet.add(id);
-          });
-        }
-      }
-    } catch (_) {
-      // Ignore storage errors
-    }
-  }
-
-  function saveStamps() {
-    try {
-      localStorage.setItem(PASSPORT_KEY, JSON.stringify(Array.from(unlockedSet)));
-    } catch (_) {
-      // Ignore storage errors
-    }
-  }
-
-  function renderPassportUI() {
-    const countEl = document.getElementById("passport-count");
-    const btn = document.getElementById("btn-passport");
-    const fill = document.getElementById("passport-progress-fill");
-    const vipBanner = document.getElementById("passport-vip-banner");
-    const count = unlockedSet.size;
-
-    if (countEl) countEl.textContent = count + "/" + ALL_STAMPS.length;
-    if (btn) btn.classList.toggle("is-complete", count === ALL_STAMPS.length);
-    if (fill) fill.style.width = Math.round((count / ALL_STAMPS.length) * 100) + "%";
-    if (vipBanner) vipBanner.hidden = count < ALL_STAMPS.length;
-
-    ALL_STAMPS.forEach((id) => {
-      const card = document.querySelector('.passport-stamp-card[data-stamp="' + id + '"]');
-      if (card) card.classList.toggle("is-unlocked", unlockedSet.has(id));
-    });
-  }
-
-  function launchConfetti() {
-    if (REDUCED_MOTION) return;
-    const colors = ["#C82027", "#B58A53", "#FBF5E8", "#89502E", "#4B2818"];
-    for (let i = 0; i < 36; i++) {
-      const el = document.createElement("span");
-      el.className = "raker-confetti";
-      el.style.left = Math.random() * 100 + "vw";
-      el.style.backgroundColor = colors[i % colors.length];
-      el.style.animationDelay = (Math.random() * 0.45).toFixed(2) + "s";
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
-    }
-  }
-
-  function unlockStamp(id) {
-    if (!ALL_STAMPS.includes(id) || unlockedSet.has(id)) return;
-    unlockedSet.add(id);
-    saveStamps();
-    renderPassportUI();
-
-    const btn = document.getElementById("btn-passport");
-    if (btn) {
-      btn.classList.remove("is-pop");
-      void btn.offsetWidth;
-      btn.classList.add("is-pop");
-    }
-
-    if (unlockedSet.size === ALL_STAMPS.length) {
-      launchConfetti();
-    }
-  }
-
-  function setupExplorerPassport() {
-    loadStamps();
-    renderPassportUI();
-
-    const passportBtn = document.getElementById("btn-passport");
-    const passportModal = document.getElementById("passport-modal");
-    if (passportBtn && passportModal) {
-      passportBtn.addEventListener("click", () => {
-        passportModal.hidden = false;
-        passportModal.classList.remove("is-closing");
-        requestAnimationFrame(() => passportModal.classList.add("is-open"));
-      });
-    }
-
-    // Track natural user interactions for stamps
-    const curtain = document.getElementById("opening-curtain");
-    if (curtain) {
-      curtain.addEventListener("click", () => unlockStamp("curtain"), { once: true });
-    }
-
-    const memories = document.getElementById("memories-clothesline");
-    if (memories) {
-      memories.addEventListener("pointerdown", () => unlockStamp("memories"), { once: true });
-    }
-
-    const truckRig = document.getElementById("px-truck-rig");
-    const busRig = document.getElementById("px-bus-rig");
-    if (truckRig) truckRig.addEventListener("click", () => unlockStamp("convoy"), { once: true });
-    if (busRig) busRig.addEventListener("click", () => unlockStamp("convoy"), { once: true });
-
-    const fieldMap = document.getElementById("peta-rute");
-    if (fieldMap) {
-      fieldMap.addEventListener("click", () => unlockStamp("map"), { once: true });
-    }
-
-    const wardrobeCards = document.querySelectorAll('[data-open-wardrobe="true"], #dc-modal-open-wardrobe');
-    wardrobeCards.forEach((el) => {
-      el.addEventListener("click", () => unlockStamp("wardrobe"), { once: true });
-    });
-  }
+  /* 9. Raker Explorer Passport removed per user request */
 
   /* 10. Ambient Canvas removed per user request */
 
@@ -586,7 +515,6 @@
       if (on) {
         resizeCanvas();
         resetGame();
-        unlockStamp("maestro");
         rafId = requestAnimationFrame(loop);
       } else if (rafId) {
         cancelAnimationFrame(rafId);
@@ -651,7 +579,6 @@
         btn.classList.add("is-struck");
         setTimeout(() => btn.classList.remove("is-struck"), 160);
       }
-      unlockStamp("maestro");
     }
 
     toggleBtn.addEventListener("click", () => {

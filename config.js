@@ -22,6 +22,7 @@ window.RAKER_CONFIG = {
   pesertaSheetName: "peserta",
   ucapanSheetName: "ucapan",
   momentsSheetName: "moments",
+  tiketSheetName: "tiket",
 
   // Opsional: Jika menggunakan "Publish to web" (CSV) per tab, isi URL di bawah ini
   rundownCsvUrl: "",
