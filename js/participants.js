@@ -261,7 +261,10 @@ window.RakerParticipants = (function () {
         String(p.gender || "").toLowerCase().includes("perempuan") ||
         String(p.gender || "").toLowerCase().includes("wanita");
       const genderClass = isFemale ? "is-female" : "is-male";
-      const genderLabel = p.gender || "-";
+      const genderLabel = p.gender || (isFemale ? "Female" : "Male");
+      const genderSymbol = isFemale ? "♀" : "♂";
+      const genderHtml =
+        '<span class="gender-pill ' + genderClass + '" title="' + escapeHtml(genderLabel) + '" aria-label="' + escapeHtml(genderLabel) + '">' + genderSymbol + "</span>";
       const nipLabel = p.nip || p.no_kamar || "-";
       const kantorLabel = p.kantor || p.kelompok_transport || "-";
 
@@ -272,7 +275,7 @@ window.RakerParticipants = (function () {
         '<td><div class="office-cell-wrap"><span class="office-text">' + escapeHtml(kantorLabel) + '</span><svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></div></td>' +
         '<td><span class="dept-text">' + escapeHtml(p.divisi) + "</span></td>" +
         '<td><span class="job-position-text">' + escapeHtml(p.jabatan) + "</span></td>" +
-        '<td class="td-center"><span class="gender-pill ' + genderClass + '">' + escapeHtml(genderLabel) + "</span></td>" +
+        '<td class="td-center">' + genderHtml + "</td>" +
         '<td class="td-center"><span class="status-pill ' + statusClass + '">' + escapeHtml(roleText) + crownHtml + "</span></td>";
 
       const detailTr = document.createElement("tr");
@@ -284,7 +287,7 @@ window.RakerParticipants = (function () {
         '<div class="mobile-acc-grid">' +
         '<div class="mobile-acc-item"><span class="mobile-acc-label">NIP</span><strong class="mobile-acc-val">' + escapeHtml(nipLabel) + "</strong></div>" +
         '<div class="mobile-acc-item"><span class="mobile-acc-label">Departemen</span><strong class="mobile-acc-val">' + escapeHtml(p.divisi || "-") + "</strong></div>" +
-        '<div class="mobile-acc-item"><span class="mobile-acc-label">Gender</span><span class="gender-pill ' + genderClass + '">' + escapeHtml(genderLabel) + "</span></div>" +
+        '<div class="mobile-acc-item"><span class="mobile-acc-label">Gender</span>' + genderHtml + "</div>" +
         '<div class="mobile-acc-item"><span class="mobile-acc-label">Peran</span><span class="status-pill ' + statusClass + '">' + escapeHtml(roleText) + crownHtml + "</span></div>" +
         "</div>" +
         '<button type="button" class="btn-open-idcard">Buka ID Card Peserta →</button>' +

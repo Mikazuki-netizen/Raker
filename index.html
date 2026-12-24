@@ -13,8 +13,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Besley:wght@700;800&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dela+Gothic+One&family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Slab:wght@500;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261211a" />
-  <link rel="stylesheet" href="css/remake-enhancements.css?v=20261209a" />
+  <link rel="stylesheet" href="css/styles.css?v=20261224d" />
+  <link rel="stylesheet" href="css/remake-enhancements.css?v=20261224f" />
+  <link rel="stylesheet" href="css/lcd-presentation.css?v=20261223j" />
 </head>
 
 <body>
@@ -164,6 +165,16 @@
             <circle cx="12" cy="12" r="3" />
             <path
               d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <button type="button" class="lcd-toggle-btn" id="btn-lcd-fullscreen"
+          aria-label="Mode Fullscreen LCD 19:6" title="Mode Fullscreen LCD 19:6">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
           </svg>
         </button>
       </div>
@@ -2063,15 +2074,117 @@
   <!-- Toast Notification -->
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+  <!-- Fullscreen LCD 19:6 Presentation Overlay -->
+  <div class="lcd-overlay" id="lcd-overlay" role="dialog" aria-modal="true"
+    aria-label="Tampilan Fullscreen LCD 19:6" aria-hidden="true">
+
+    <div class="lcd-controls">
+      <button type="button" class="lcd-sim-btn" id="btn-lcd-sim"
+        aria-pressed="false" title="Simulasi rasio LED 7,6×2,4 m (19:6)">
+        <span id="lcd-sim-label">SIM</span>
+      </button>
+      <button type="button" class="lcd-exit-btn" id="btn-lcd-exit"
+        aria-label="Keluar dari mode fullscreen" title="Keluar (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="4 14 10 14 10 20" />
+          <polyline points="20 10 14 10 14 4" />
+          <line x1="14" y1="10" x2="21" y2="3" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="lcd-viewport" id="lcd-viewport">
+      <div class="lcd-stage">
+        <div class="lcd-logo-pill">
+          <img src="assets/logo-siba-surya.webp" alt="PT SIBA SURYA" class="lcd-logo-img" />
+        </div>
+
+        <h1 class="lcd-title">
+          <span class="lcd-title-sweep lcd-title-line--lg">RAKER</span>
+          <span class="lcd-title-sweep lcd-title-line--sm">PT SIBA SURYA 2027</span>
+        </h1>
+
+        <p class="lcd-tagline">
+          &ldquo;Akselerasi Transformasi Digital untuk membangun <span class="hl-gold">Inovasi,</span><br />
+          <span class="hl-accent">Produktivitas dan Daya Saing&rdquo;</span>
+        </p>
+
+        <div class="lcd-meta">
+          <div class="lcd-meta-polaroid" aria-hidden="true">
+            <img src="assets/de-djokja-hotel.webp" alt="" class="lcd-meta-polaroid-img" />
+          </div>
+          <span class="lcd-meta-item">DE DJOKJA HOTEL · YOGYAKARTA</span>
+          <span class="lcd-meta-sep" aria-hidden="true"></span>
+          <span class="lcd-meta-item lcd-meta-item--gold">11–13 JANUARI 2027</span>
+        </div>
+      </div>
+
+      <!-- Bottom 8-Bit Convoy Road Strip (same sprites & animation as main page) -->
+      <div class="lcd-road-strip" aria-hidden="true">
+        <div class="px-convoy-anchor">
+          <div class="px-bus-rig">
+            <img src="assets/siba-bus-8bit.webp" alt="" class="px-bus-sprite" />
+            <div class="px-bus-wheel-anchor" style="left:26.76%; top:86.31%;">
+              <img src="assets/siba-bus-wheel.webp" alt="" class="px-bus-wheel-spin" />
+            </div>
+            <div class="px-bus-wheel-anchor" style="left:74.61%; top:86.31%;">
+              <img src="assets/siba-bus-wheel.webp" alt="" class="px-bus-wheel-spin" />
+            </div>
+            <div class="px-dust-emitter is-bus-rear">
+              <span class="px-dust d1"></span>
+              <span class="px-dust d2"></span>
+              <span class="px-dust d3"></span>
+            </div>
+          </div>
+
+          <div class="px-truck-rig">
+            <div class="px-smoke-emitter">
+              <span class="px-smoke s1"></span>
+              <span class="px-smoke s2"></span>
+              <span class="px-smoke s3"></span>
+              <span class="px-smoke s4"></span>
+            </div>
+            <img src="assets/siba-truck-8bit.webp" alt="" class="px-truck-sprite" />
+            <div class="px-wheel" style="left:13.01%; top:87.36%;"><span class="px-wheel-rim"></span></div>
+            <div class="px-wheel" style="left:23.58%; top:87.36%;"><span class="px-wheel-rim"></span></div>
+            <div class="px-wheel" style="left:33.94%; top:87.36%;"><span class="px-wheel-rim"></span></div>
+            <div class="px-wheel" style="left:55.45%; top:87.36%;"><span class="px-wheel-rim"></span></div>
+            <div class="px-wheel" style="left:66.42%; top:87.36%;"><span class="px-wheel-rim"></span></div>
+            <div class="px-wheel" style="left:85.61%; top:87.36%;"><span class="px-wheel-rim"></span></div>
+            <div class="px-dust-emitter is-rear">
+              <span class="px-dust d1"></span>
+              <span class="px-dust d2"></span>
+              <span class="px-dust d3"></span>
+            </div>
+            <div class="px-dust-emitter is-drive">
+              <span class="px-dust d1"></span>
+              <span class="px-dust d2"></span>
+              <span class="px-dust d3"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-road">
+          <div class="px-road-curb"></div>
+          <div class="px-road-dashes"></div>
+        </div>
+      </div>
+      <span class="lcd-sim-badge" aria-hidden="true">SIMULASI LED 7,6 × 2,4 m (19:6)</span>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="config.js?v=20261208p"></script>
   <script src="js/default-data.js?v=20261203a"></script>
   <script src="js/csv.js?v=20261203a"></script>
   <script src="js/sheets.js?v=20261208p"></script>
   <script src="js/field-map.js?v=20261208p"></script>
-  <script src="js/participants.js?v=20261204b"></script>
+  <script src="js/participants.js?v=20261224e"></script>
   <script src="js/app.js?v=20261215b"></script>
   <script src="js/remake-enhancements.js?v=20261215c"></script>
+  <script src="js/lcd-presentation.js?v=20261223j"></script>
 </body>
 
 </html>

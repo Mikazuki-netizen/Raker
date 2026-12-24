@@ -846,8 +846,28 @@ main,
 
 .meta-card-location {
   position: relative;
+  isolation: isolate;
   justify-content: space-between;
   overflow: visible;
+}
+
+.meta-card-location::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: url("../assets/bg-batik-parang.webp");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  mix-blend-mode: multiply;
+  opacity: 0.085;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.meta-card-location > * {
+  position: relative;
+  z-index: 1;
 }
 
 .meta-card-info {
@@ -1420,6 +1440,7 @@ main,
 .ticket-main-sheet {
   position: relative;
   z-index: 2;
+  isolation: isolate;
   background: #f3e5c8;
   color: #382319;
   border-radius: 4px;
@@ -1431,6 +1452,25 @@ main,
   transform: rotate(-5deg);
   transition: transform 300ms var(--ease-out-cubic), box-shadow 300ms var(--ease-out-cubic);
   animation: ticketFloat 6s ease-in-out infinite;
+}
+
+.ticket-main-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: url("../assets/bg-batik-parang.webp");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  mix-blend-mode: multiply;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ticket-main-sheet > * {
+  position: relative;
+  z-index: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2378,11 +2418,32 @@ main,
 
 /* Checkpoint Inspector */
 .checkpoint-inspector {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--bg-page);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 18px 20px;
   transition: opacity var(--dur-ui) var(--ease-out-cubic), transform var(--dur-ui) var(--ease-out-cubic);
+}
+
+.checkpoint-inspector::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/bg-batik-parang.webp");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  mix-blend-mode: multiply;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.checkpoint-inspector > * {
+  position: relative;
+  z-index: 1;
 }
 
 .checkpoint-inspector.is-swapping {
@@ -5857,8 +5918,28 @@ main,
    ========================================================================== */
 .dresscode-card {
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
   border-top: 3px solid var(--border-strong);
   transition: transform 240ms var(--ease-out-cubic), box-shadow 220ms var(--ease-out-cubic), border-color 200ms ease;
+}
+
+.dresscode-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/bg-batik-parang.webp");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  mix-blend-mode: multiply;
+  opacity: 0.095;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dresscode-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .dresscode-card[data-preview-day="1"]:hover {
@@ -6531,6 +6612,25 @@ main,
 .site-footer {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/bg-batik-parang.webp");
+  background-repeat: repeat;
+  background-size: 360px 360px;
+  mix-blend-mode: soft-light;
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.site-footer > * {
+  position: relative;
+  z-index: 1;
 }
 
 .footer-doodle-panorama {

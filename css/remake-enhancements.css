@@ -140,6 +140,9 @@
 
 /* 3. Live Event Countdown Ribbon */
 .raker-countdown {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -151,6 +154,25 @@
   background: linear-gradient(135deg, rgba(251, 245, 232, 0.96) 0%, rgba(233, 215, 183, 0.72) 100%);
   border: 1px solid rgba(75, 40, 24, 0.2);
   box-shadow: 0 4px 14px rgba(48, 32, 23, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.raker-countdown::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: url("../assets/bg-batik-parang.webp");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  mix-blend-mode: multiply;
+  opacity: 0.085;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.raker-countdown > * {
+  position: relative;
+  z-index: 1;
 }
 
 .cd-label {
@@ -1591,22 +1613,44 @@ body {
 }
 
 #peserta .gender-pill {
-  font-weight: 700;
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 #peserta .gender-pill.is-male {
-  background: rgba(57, 123, 145, 0.13);
-  color: #23586b;
-  border: 1px solid rgba(57, 123, 145, 0.26);
+  color: #1d4ed8;
+  background: linear-gradient(145deg, #f0f7ff 0%, #dbeafe 100%);
+  border: 1px solid rgba(29, 78, 216, 0.28);
+  border-top-color: rgba(255, 255, 255, 0.92);
+  border-left-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 2px 0 rgba(30, 64, 175, 0.34),
+    0 3px 6px rgba(30, 58, 138, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(37, 99, 235, 0.16);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92), 0 -0.5px 0 rgba(23, 37, 84, 0.22);
 }
 
 #peserta .gender-pill.is-female {
-  background: rgba(200, 32, 39, 0.1);
-  color: #9e1b22;
-  border: 1px solid rgba(200, 32, 39, 0.24);
+  color: #db2777;
+  background: linear-gradient(145deg, #fff1f6 0%, #fce7f3 100%);
+  border: 1px solid rgba(219, 39, 119, 0.28);
+  border-top-color: rgba(255, 255, 255, 0.92);
+  border-left-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 2px 0 rgba(190, 24, 93, 0.32),
+    0 3px 6px rgba(157, 23, 77, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(219, 39, 119, 0.16);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92), 0 -0.5px 0 rgba(131, 24, 67, 0.22);
 }
 
 #peserta .status-pill {

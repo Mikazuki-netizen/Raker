@@ -1,0 +1,543 @@
+/* ==========================================================================
+   Fullscreen LCD 19:6 Presentation Mode — Vintage Yogyakarta Heritage Theme
+   Self-contained, non-destructive overlay styles
+   ========================================================================== */
+
+:root {
+  --lcd-bg-deep: #170e09;
+  --lcd-bg-mid: #2c190f;
+  --lcd-bg-accent: #3d1d15;
+  --lcd-accent-primary: #f0c97a;   /* Antique Gold */
+  --lcd-accent-secondary: #e35d5b; /* Warm Siba Red */
+  --lcd-cream: #fbf5e8;
+  --lcd-pattern-url: url("../assets/bg-batik-parang.webp");
+}
+
+/* Header trigger button (desktop only, far right) */
+.lcd-toggle-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(75, 40, 24, 0.2);
+  background: rgba(251, 245, 232, 0.7);
+  color: var(--ink-secondary, #4b2818);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.lcd-toggle-btn:hover {
+  background: #2c190f;
+  border-color: #2c190f;
+  color: var(--lcd-accent-primary);
+  transform: scale(1.05);
+}
+
+.lcd-toggle-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 720px) {
+  .lcd-toggle-btn {
+    display: none;
+  }
+}
+
+/* Outer Fullscreen LCD Overlay */
+.lcd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #0d0805;
+  color: var(--lcd-cream);
+  font-family: var(--font-sans, "Source Sans 3", system-ui, sans-serif);
+}
+
+.lcd-overlay.is-open {
+  display: flex;
+}
+
+/* Viewport container — uses container query units (cqw/cqh) so forced 19:6 simulation is 100% faithful */
+.lcd-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 18%, rgba(240, 201, 122, 0.16), transparent 62%),
+    radial-gradient(ellipse 70% 60% at 15% 80%, rgba(200, 32, 39, 0.2), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 85% 82%, rgba(181, 138, 83, 0.18), transparent 60%),
+    linear-gradient(155deg, var(--lcd-bg-deep) 0%, var(--lcd-bg-mid) 52%, var(--lcd-bg-accent) 100%);
+  transition: width 260ms ease, height 260ms ease, border-radius 260ms ease, box-shadow 260ms ease;
+}
+
+/* Forced LED 7.6 x 2.4 m (19:6) simulation mode */
+.lcd-overlay.is-sim-led .lcd-viewport {
+  width: min(96vw, calc(84vh * 19 / 6));
+  height: auto;
+  aspect-ratio: 19 / 6;
+  border-radius: 6px;
+  border: 2px solid rgba(240, 201, 122, 0.65);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(240, 201, 122, 0.18);
+}
+
+.lcd-sim-badge {
+  display: none;
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 12;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(13, 8, 5, 0.78);
+  border: 1px solid rgba(240, 201, 122, 0.5);
+  color: var(--lcd-accent-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.lcd-overlay.is-sim-led .lcd-sim-badge {
+  display: inline-block;
+}
+
+/* Full-size looping Vintage Batik Parang texture (matching main page) */
+.lcd-viewport::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--lcd-pattern-url);
+  background-repeat: repeat;
+  background-size: 480px 480px;
+  opacity: 0.14;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: lcdBatikDrift 45s linear infinite;
+}
+
+/* Top-right controls (Simulation Toggle + Exit) */
+.lcd-controls {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lcd-sim-btn {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 245, 232, 0.28);
+  background: rgba(23, 14, 9, 0.56);
+  color: var(--lcd-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 200ms ease, background 200ms ease, border-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.lcd-sim-btn:hover {
+  opacity: 1;
+  background: rgba(44, 25, 15, 0.92);
+  border-color: var(--lcd-accent-primary);
+  color: var(--lcd-accent-primary);
+  transform: scale(1.06);
+}
+
+.lcd-overlay.is-sim-led .lcd-sim-btn {
+  opacity: 0.85;
+  background: var(--lcd-accent-primary);
+  border-color: var(--lcd-accent-primary);
+  color: #1c1008;
+}
+
+.lcd-overlay.is-sim-led .lcd-sim-btn:hover {
+  opacity: 1;
+}
+
+.lcd-exit-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 245, 232, 0.28);
+  background: rgba(23, 14, 9, 0.56);
+  color: var(--lcd-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 200ms ease, background 200ms ease, border-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.lcd-exit-btn:hover {
+  opacity: 1;
+  background: rgba(44, 25, 15, 0.92);
+  border-color: var(--lcd-accent-primary);
+  color: var(--lcd-accent-primary);
+  transform: scale(1.06);
+}
+
+.lcd-exit-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Foreground content stage (container-query responsive for real 19:6 & simulation) */
+.lcd-stage {
+  position: relative;
+  z-index: 2;
+  width: 94cqw;
+  height: 100cqh;
+  padding: clamp(8px, 2cqh, 28px) 2cqw clamp(68px, 22cqh, 185px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(4px, 1.8cqh, 20px);
+}
+
+/* Transparent logo centered between top edge and title */
+.lcd-logo-pill {
+  position: absolute;
+  top: clamp(8px, 4cqh, 44px);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: lcdZoomPulse 10s ease-in-out infinite;
+}
+
+.lcd-logo-img {
+  display: block;
+  height: clamp(18px, 8.2cqh, 76px);
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(10, 5, 2, 0.65));
+}
+
+/* ~80% width inverted-pyramid title safe for short 19:6 heights */
+.lcd-title {
+  margin: clamp(20px, 9cqh, 80px) 0 0;
+  max-width: 92cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2px, 0.8cqh, 10px);
+  font-family: var(--font-display, "Cinzel", "Cormorant Garamond", Georgia, serif);
+  font-weight: 800;
+  line-height: 0.96;
+  filter: drop-shadow(0 2px 6px rgba(10, 5, 2, 0.72)) drop-shadow(0 8px 22px rgba(10, 5, 2, 0.52));
+  animation: lcdZoomPulse 10s ease-in-out infinite;
+  animation-delay: 0.6s;
+}
+
+.lcd-title-sweep {
+  display: inline-block;
+  white-space: nowrap;
+  background-image: linear-gradient(
+    110deg,
+    #fbf5e8 0%,
+    #fbf5e8 36%,
+    var(--lcd-accent-primary) 44%,
+    #ffffff 50%,
+    var(--lcd-accent-secondary) 56%,
+    #fbf5e8 64%,
+    #fbf5e8 100%
+  );
+  background-size: 260% 100%;
+  background-position: 140% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lcdTextSweep 5s ease-in-out infinite;
+  animation-delay: 0.45s;
+}
+
+.lcd-title-line--lg {
+  font-size: clamp(26px, min(14.5cqw, 22cqh), 280px);
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  text-transform: uppercase;
+}
+
+.lcd-title-line--sm {
+  font-size: clamp(14px, min(6.1cqw, 10.2cqh), 156px);
+  letter-spacing: 0.1em;
+  padding-left: 0.1em;
+  text-transform: uppercase;
+}
+
+/* 2-line tagline */
+.lcd-tagline {
+  margin: 0;
+  max-width: 90cqw;
+  font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: clamp(10px, min(2.25cqw, 5.2cqh), 44px);
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--lcd-cream);
+  text-shadow: 0 2px 6px rgba(10, 5, 2, 0.78), 0 4px 16px rgba(10, 5, 2, 0.5);
+}
+
+/* Explicit highlight colors inside .lcd-tagline */
+.lcd-tagline .hl-gold {
+  color: var(--lcd-accent-primary);
+  font-weight: 700;
+}
+
+.lcd-tagline .hl-accent {
+  color: #f6b39b;
+  font-weight: 600;
+}
+
+/* Location & Date pill */
+.lcd-meta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.8cqw, 26px);
+  padding: clamp(4px, 1.5cqh, 14px) clamp(12px, 2.4cqw, 34px) clamp(4px, 1.5cqh, 14px) clamp(42px, 7.6cqw, 96px);
+  border-radius: 999px;
+  background: rgba(23, 14, 9, 0.68);
+  border: 1px solid rgba(240, 201, 122, 0.34);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 32px rgba(10, 5, 2, 0.45);
+}
+
+/* Larger tilted Polaroid Hotel Photo Icon pinned on top-left corner of pill */
+.lcd-meta-polaroid {
+  position: absolute;
+  left: clamp(-18px, -1.8cqw, -6px);
+  top: clamp(-38px, -4.8cqh, -12px);
+  width: clamp(36px, 11.2cqh, 96px);
+  padding: clamp(2px, 0.6cqh, 5px) clamp(2px, 0.6cqh, 5px) clamp(6px, 1.6cqh, 14px);
+  background: #fdf9f0;
+  border-radius: 3px;
+  border: 1px solid rgba(75, 40, 24, 0.28);
+  box-shadow: 0 12px 24px rgba(10, 5, 2, 0.58), 0 3px 8px rgba(10, 5, 2, 0.32);
+  transform-origin: 50% 80%;
+  transform: rotate(-11deg);
+  animation: lcdPolaroidFloat 5.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.lcd-meta-polaroid-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.lcd-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(8px, 2.8cqh, 22px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--lcd-cream);
+  text-shadow: 0 1px 4px rgba(10, 5, 2, 0.7);
+  white-space: nowrap;
+}
+
+.lcd-meta-item--gold {
+  color: var(--lcd-accent-primary);
+}
+
+.lcd-meta-sep {
+  width: 1px;
+  height: clamp(10px, 2.8cqh, 24px);
+  background: rgba(251, 245, 232, 0.28);
+}
+
+/* Bottom 8-bit convoy road strip inside fullscreen LCD */
+.lcd-road-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(58px, 20cqh, 180px);
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lcd-road-strip .px-convoy-anchor {
+  bottom: clamp(10px, 3.2cqh, 26px);
+  width: min(720px, 86cqw, calc(66cqh * 5.2));
+  gap: clamp(8px, 2cqw, 22px);
+  transform-origin: center bottom;
+}
+
+.lcd-road-strip .px-bus-rig,
+.lcd-road-strip .px-truck-rig {
+  cursor: default;
+}
+
+.lcd-road-strip .px-road {
+  height: clamp(14px, 4.6cqh, 42px);
+  background: rgba(36, 22, 14, 0.92);
+  border-top: 1px solid rgba(240, 201, 122, 0.22);
+  overflow: hidden;
+}
+
+.lcd-road-strip .px-road-dashes {
+  top: 46%;
+  height: clamp(2px, 0.5cqh, 4px);
+}
+
+/* ==========================================================================
+   Ultrawide LED Wall Optimization (19:6 / 7.6 x 2.4 m / aspect >= 2.2 : 1)
+   Uses horizontal span so logo, title, tagline, info row & convoy breathe
+   ========================================================================== */
+@container (min-aspect-ratio: 2.2 / 1) {
+  .lcd-stage {
+    padding: 3.5cqh 4cqw 21cqh;
+    gap: 2.4cqh;
+  }
+
+  .lcd-logo-pill {
+    top: 3.8cqh;
+  }
+
+  .lcd-logo-img {
+    height: clamp(20px, 7.2cqh, 64px);
+  }
+
+  .lcd-title {
+    margin-top: 10.5cqh;
+    gap: 0.9cqh;
+    line-height: 0.92;
+  }
+
+  .lcd-title-line--lg {
+    font-size: clamp(28px, 18cqh, 240px);
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+  }
+
+  .lcd-title-line--sm {
+    font-size: clamp(14px, 9.2cqh, 130px);
+    letter-spacing: 0.14em;
+    padding-left: 0.14em;
+  }
+
+  .lcd-tagline {
+    max-width: 96cqw;
+    font-size: clamp(11px, 4.6cqh, 36px);
+    line-height: 1.2;
+  }
+
+  .lcd-tagline br {
+    display: none;
+  }
+
+  .lcd-meta {
+    margin-top: 1.8cqh;
+    padding: clamp(6px, 1.6cqh, 14px) clamp(18px, 2.4cqw, 34px) clamp(6px, 1.6cqh, 14px) clamp(48px, 5.4cqw, 92px);
+  }
+
+  .lcd-meta-polaroid {
+    left: clamp(-16px, -1.3cqw, -8px);
+    top: clamp(-32px, -4.6cqh, -14px);
+    width: clamp(40px, 11cqh, 94px);
+  }
+
+  .lcd-meta-item {
+    font-size: clamp(9px, 2.9cqh, 22px);
+  }
+
+  .lcd-road-strip .px-convoy-anchor {
+    width: min(680px, 60cqw, calc(58cqh * 5.2));
+  }
+}
+
+@keyframes lcdPolaroidFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-11deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-7deg);
+  }
+}
+
+/* Keyframes */
+@keyframes lcdBatikDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 480px 480px;
+  }
+}
+
+@keyframes lcdZoomPulse {
+  0%, 82%, 100% {
+    transform: scale(1);
+  }
+  90% {
+    transform: scale(1.045);
+  }
+  96% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lcdTextSweep {
+  0%, 38% {
+    background-position: 140% 0;
+  }
+  84%, 100% {
+    background-position: -60% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcd-meta-polaroid,
+  .lcd-logo-pill,
+  .lcd-title,
+  .lcd-title-sweep,
+  .lcd-viewport::before {
+    animation: none !important;
+  }
+}
