@@ -7,20 +7,24 @@
 window.RakerFieldMap = (function () {
   const PHASE_COLORS = {
     berangkat: "#B65A28",
+    registrasi: "#2E6F8E",
     hotel: "#397B91",
     raker: "#287D65",
     ishoma: "#C49349",
+    wisata: "#D97706",
     budaya: "#C49349",
     pulang: "#52647D"
   };
 
   const PHASE_LABELS = {
-    berangkat: "Keberangkatan",
-    hotel: "De Djokja Hotel",
+    berangkat: "Berangkat",
+    registrasi: "Registrasi",
+    hotel: "Hotel",
     raker: "Sesi Raker",
     ishoma: "Ishoma",
+    wisata: "Wisata",
     budaya: "Wisata / Budaya",
-    pulang: "Kepulangan"
+    pulang: "Pulang"
   };
 
   // Physical venues on the 1:1 Roadmap Raker 2027 (1024 x 575)
@@ -939,7 +943,10 @@ window.RakerFieldMap = (function () {
     }
 
     els.inspDay.textContent = item.hari + (item.tanggal ? " · " + item.tanggal : "");
-    els.inspPhase.textContent = PHASE_LABELS[item.fase] || item.fase;
+    const rawPhase = String(item.fase || "").trim();
+    els.inspPhase.textContent =
+      PHASE_LABELS[rawPhase] ||
+      (rawPhase ? rawPhase.charAt(0).toUpperCase() + rawPhase.slice(1) : "-");
     els.inspTime.textContent = item.waktu;
     els.inspStatus.textContent = item.status || "Terjadwal";
     els.inspTitle.textContent = item.judul;

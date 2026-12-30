@@ -126,12 +126,17 @@ window.RakerSheets = (function () {
   }
 
   function normalizePhase(raw) {
-    if (raw.includes("berangkat") || raw.includes("kumpul") || raw.includes("perjalanan")) return "berangkat";
-    if (raw.includes("pulang") || raw.includes("kembali")) return "pulang";
-    if (raw.includes("hotel") || raw.includes("check") || raw.includes("kamar")) return "hotel";
-    if (raw.includes("budaya") || raw.includes("gala") || raw.includes("hiburan")) return "budaya";
-    if (raw.includes("ishoma") || raw.includes("makan") || raw.includes("break")) return "ishoma";
-    return "raker";
+    const clean = String(raw || "").trim().toLowerCase();
+    if (!clean) return "raker";
+    if (clean.includes("registrasi") || clean.includes("daftar")) return "registrasi";
+    if (clean.includes("wisata") || clean.includes("tour") || clean.includes("oleh")) return "wisata";
+    if (clean.includes("berangkat") || clean.includes("kumpul") || clean.includes("perjalanan")) return "berangkat";
+    if (clean.includes("pulang") || clean.includes("kembali")) return "pulang";
+    if (clean.includes("hotel") || clean.includes("check") || clean.includes("kamar")) return "hotel";
+    if (clean.includes("budaya") || clean.includes("gala") || clean.includes("hiburan")) return "budaya";
+    if (clean.includes("ishoma") || clean.includes("makan") || clean.includes("break") || clean.includes("lunch") || clean.includes("dinner") || clean.includes("breakfast")) return "ishoma";
+    if (clean.includes("raker")) return "raker";
+    return clean;
   }
 
   function normalizePesertaRow(raw, idx) {
