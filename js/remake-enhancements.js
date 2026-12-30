@@ -15,6 +15,7 @@
     setup3DTicketTilt();
     setupClickableNavigationShortcuts();
     setupTicketRouteSync();
+    setupHeroSync();
     setupDresscodeSync();
     setupArcadeControls();
     setupMapAutoTour();
@@ -57,6 +58,44 @@
         .join("");
     } catch (err) {
       console.warn("[Ticket] Gagal sinkronisasi tab tiket:", err);
+    }
+  }
+
+  /* Sync Hero Invitation copy (badge, judul, tema, deskripsi) from Google Sheets tab "hero" */
+  async function setupHeroSync() {
+    if (!window.RakerSheets || typeof window.RakerSheets.loadHeroContent !== "function") return;
+    try {
+      const res = await window.RakerSheets.loadHeroContent();
+      if (!res || res.mode !== "live" || !res.data) return;
+      const d = res.data;
+
+      const badgeEl = document.getElementById("event-badge");
+      const titleEl = document.querySelector(".hero-title");
+      const subtitleEl = document.querySelector(".hero-subtitle-serif");
+      const leadEl = document.querySelector(".hero-lead");
+
+      if (badgeEl && d.badge) badgeEl.textContent = d.badge;
+
+      if (titleEl && d.judul) {
+        const subClone = subtitleEl ? subtitleEl.cloneNode(true) : null;
+        titleEl.textContent = d.judul + " ";
+        if (subClone) {
+          if (d.tema) subClone.textContent = d.tema;
+          titleEl.appendChild(subClone);
+        }
+      } else if (subtitleEl && d.tema) {
+        subtitleEl.textContent = d.tema;
+      }
+
+      if (leadEl && d.deskripsi) leadEl.textContent = d.deskripsi;
+
+      if (window.RAKER_CONFIG && window.RAKER_CONFIG.event) {
+        if (d.badge) window.RAKER_CONFIG.event.badge = d.badge;
+        if (d.judul) window.RAKER_CONFIG.event.title = d.judul;
+        if (d.tema) window.RAKER_CONFIG.event.theme = d.tema;
+      }
+    } catch (err) {
+      console.warn("[Hero] Gagal sinkronisasi tab hero:", err);
     }
   }
 

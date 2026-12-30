@@ -20,6 +20,7 @@ function doGet() {
   const momentsTab = props.getProperty("MOMENTS_TAB") || "moments";
   const persiapanAtvTab = props.getProperty("PERSIAPAN_ATV_TAB") || "persiapan_atv";
   const dresscodeTab = props.getProperty("DRESSCODE_TAB") || "dresscode";
+  const heroTab = props.getProperty("HERO_TAB") || "hero";
 
   const ss = SpreadsheetApp.openByUrl(sheetUrl);
   return ContentService.createTextOutput(
@@ -31,7 +32,8 @@ function doGet() {
       ucapan: sheetToObjects(ss.getSheetByName(ucapanTab)),
       moments: sheetToObjects(ss.getSheetByName(momentsTab)),
       persiapan_atv: sheetToObjects(ss.getSheetByName(persiapanAtvTab)),
-      dresscode: sheetToObjects(ss.getSheetByName(dresscodeTab))
+      dresscode: sheetToObjects(ss.getSheetByName(dresscodeTab)),
+      hero: sheetToObjects(ss.getSheetByName(heroTab))
     })
   ).setMimeType(ContentService.MimeType.JSON);
 }
@@ -205,6 +207,7 @@ function doPost(e) {
   if (body.momentsSheetName) props.setProperty("MOMENTS_TAB", String(body.momentsSheetName).trim());
   if (body.persiapanAtvSheetName) props.setProperty("PERSIAPAN_ATV_TAB", String(body.persiapanAtvSheetName).trim());
   if (body.dresscodeSheetName) props.setProperty("DRESSCODE_TAB", String(body.dresscodeSheetName).trim());
+  if (body.heroSheetName) props.setProperty("HERO_TAB", String(body.heroSheetName).trim());
 
   return jsonOut({ ok: true });
 }

@@ -33,6 +33,7 @@ window.RakerSheets = (function () {
       tiketSheetName: saved.tiketSheetName || base.tiketSheetName || "tiket",
       persiapanAtvSheetName: saved.persiapanAtvSheetName || base.persiapanAtvSheetName || "persiapan_atv",
       dresscodeSheetName: saved.dresscodeSheetName || base.dresscodeSheetName || "dresscode",
+      heroSheetName: saved.heroSheetName || base.heroSheetName || "hero",
       rundownCsvUrl: saved.rundownCsvUrl || base.rundownCsvUrl || "",
       pesertaCsvUrl: saved.pesertaCsvUrl || base.pesertaCsvUrl || "",
       appsScriptUrl: saved.appsScriptUrl || base.appsScriptUrl || ""
@@ -798,6 +799,80 @@ window.RakerSheets = (function () {
     return { mode: "default", items: null };
   }
 
+  function parseHeroRows(rows) {
+    if (!Array.isArray(rows) || !rows.length) return null;
+    const first = rows[0] || {};
+    const out = {};
+
+    // Guard against gviz returning the first tab ("tiket") when "hero" tab doesn't exist yet
+    const isTiketTab =
+      Object.prototype.hasOwnProperty.call(first, "label") &&
+      Object.prototype.hasOwnProperty.call(first, "warna");
+    if (isTiketTab) return null;
+
+    // Mode 1: Horizontal single-row table (badge | judul | tema | deskripsi)
+    if (
+      Object.prototype.hasOwnProperty.call(first, "badge") ||
+      Object.prototype.hasOwnProperty.call(first, "judul") ||
+      Object.prototype.hasOwnProperty.call(first, "tema") ||
+      Object.prototype.hasOwnProperty.call(first, "deskripsi")
+    ) {
+      out.badge = pick(first, ["badge", "eyebrow", "label_atas"], "").trim();
+      out.judul = pick(first, ["judul", "title", "heading"], "").trim();
+      out.tema = pick(first, ["tema", "subjudul", "subtitle", "tagline"], "").trim();
+      out.deskripsi = pick(first, ["deskripsi", "description", "lead", "isi"], "").trim();
+    } else {
+      // Mode 2: Vertical key-value table (bagian | teks)
+      // Fallback to first 2 column values when gviz leaves cols[].label empty
+      rows.forEach((row) => {
+        const vals = row && typeof row === "object" ? Object.values(row) : [];
+        const key = (pick(row, ["bagian", "key", "field", "nama", "item"], "") || String(vals[0] || ""))
+          .trim()
+          .toLowerCase();
+        const val = (pick(row, ["teks", "isi", "value", "konten", "text"], "") || String(vals[1] || "")).trim();
+        if (!key || !val || key === "bagian") return;
+        if (key.includes("badge") || key.includes("eyebrow") || key.includes("header")) out.badge = val;
+        else if (key.includes("judul") || key.includes("title")) out.judul = val;
+        else if (key.includes("tema") || key.includes("subjudul") || key.includes("subtitle") || key.includes("tagline")) out.tema = val;
+        else if (key.includes("deskrip") || key.includes("lead") || key.includes("paragraf") || key.includes("isi")) out.deskripsi = val;
+      });
+    }
+
+    if (!out.badge && !out.judul && !out.tema && !out.deskripsi) return null;
+    return out;
+  }
+
+  async function loadHeroContent() {
+    const settings = getSettings();
+    if (settings.appsScriptUrl) {
+      try {
+        const res = await fetch(settings.appsScriptUrl, { method: "GET", cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.hero) && json.hero.length) {
+            const parsed = parseHeroRows(json.hero);
+            if (parsed) return { mode: "live", data: parsed };
+          }
+        }
+      } catch (err) {
+        console.warn("[Sheets] Apps Script hero fallback ke CSV:", err);
+      }
+    }
+    const sheetId = window.RakerCsv.extractSpreadsheetId(settings.spreadsheetUrl);
+    if (sheetId) {
+      try {
+        const rows = await loadSheetTab(sheetId, settings.heroSheetName || "hero", "");
+        if (Array.isArray(rows) && rows.length) {
+          const parsed = parseHeroRows(rows);
+          if (parsed) return { mode: "live", data: parsed };
+        }
+      } catch (err) {
+        console.warn("[Sheets] Tab '" + settings.heroSheetName + "' belum tersedia atau kosong:", err);
+      }
+    }
+    return { mode: "default", data: null };
+  }
+
   return {
     getSettings,
     saveSettings,
@@ -813,6 +888,7 @@ window.RakerSheets = (function () {
     setMomentStar,
     loadTiketRoute,
     loadPersiapanAtv,
-    loadDresscode
+    loadDresscode,
+    loadHeroContent
   };
 })();
