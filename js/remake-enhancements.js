@@ -18,8 +18,7 @@
     setupArcadeControls();
     setupMapAutoTour();
     setupBackToTop();
-    setupArcadeMiniGame();
-    setupGamelanStudio();
+    setupAtvFloatingBadge();
     setupPostcardWall();
     setupCaptureMoments();
     setupCopyStopInfo();
@@ -142,10 +141,55 @@
   }
 
   /* 4. Clickable Ticket Route Stops & Interactive Calendar Dates */
-  function jumpToRouteDay(dayLabel) {
-    if (window.RakerFieldMap && typeof window.RakerFieldMap.selectDay === "function") {
-      window.RakerFieldMap.selectDay(dayLabel);
+  function jumpToRouteDay(dayLabel, stopEl) {
+    const stopText = stopEl ? (stopEl.textContent || "").toLowerCase() : "";
+    const fm = window.RakerFieldMap;
+
+    if (fm && typeof fm.focusEvent === "function") {
+      if (stopText.includes("atv") || stopText.includes("oxygen") || stopText.includes("kaliurang")) {
+        fm.focusEvent({
+          day: "Day 3",
+          locId: "TOURISM_01",
+          keywords: ["wisata atv kaliurang", "wisata atv", "atv oxygen", "atv"]
+        });
+      } else if (stopText.includes("kepulangan") || stopText.includes("kembali") || stopText.includes("check-out")) {
+        fm.focusEvent({
+          day: "Day 3",
+          locId: "SEM",
+          keywords: ["pulang", "jogjakarta - semarang", "jogja - semarang", "perjalanan bus jogja"],
+          pickLast: true
+        });
+      } else if (stopText.includes("pembicara") || stopText.includes("awakening") || stopText.includes("speaker")) {
+        fm.focusEvent({
+          day: "Day 3",
+          locId: "HOTEL",
+          keywords: ["pembicara", "digital awakening", "speaker"]
+        });
+      } else if (stopText.includes("titik kumpul") || stopText.includes("kantor") || stopText.includes("siba surya")) {
+        fm.focusEvent({
+          day: "Day 1",
+          locId: "SEM",
+          keywords: ["perjalanan bus semarang", "berangkat", "semarang"]
+        });
+      } else if (stopText.includes("djokja") || stopText.includes("venue utama") || stopText.includes("hotel")) {
+        fm.focusEvent({
+          day: "ALL",
+          locId: "HOTEL",
+          keywords: ["registrasi", "opening raker", "hotel"]
+        });
+      } else if (stopText.includes("raker")) {
+        fm.focusEvent({
+          day: dayLabel || "Day 1",
+          locId: "HOTEL",
+          keywords: ["opening raker", "pemaparan", "raker"]
+        });
+      } else if (typeof fm.selectDay === "function") {
+        fm.selectDay(dayLabel);
+      }
+    } else if (fm && typeof fm.selectDay === "function") {
+      fm.selectDay(dayLabel);
     }
+
     const mapSection = document.getElementById("peta-rute");
     if (mapSection) {
       mapSection.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth" });
@@ -158,18 +202,18 @@
       routePreview.addEventListener("click", (e) => {
         const stop = e.target && e.target.closest("[data-ticket-day]");
         if (!stop) return;
-        jumpToRouteDay(stop.getAttribute("data-ticket-day"));
+        jumpToRouteDay(stop.getAttribute("data-ticket-day"), stop);
       });
       routePreview.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
         const stop = e.target && e.target.closest("[data-ticket-day]");
         if (!stop) return;
         e.preventDefault();
-        jumpToRouteDay(stop.getAttribute("data-ticket-day"));
+        jumpToRouteDay(stop.getAttribute("data-ticket-day"), stop);
       });
     } else {
       document.querySelectorAll("[data-ticket-day]").forEach((stop) => {
-        const handler = () => jumpToRouteDay(stop.getAttribute("data-ticket-day"));
+        const handler = () => jumpToRouteDay(stop.getAttribute("data-ticket-day"), stop);
         stop.addEventListener("click", handler);
         stop.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -330,281 +374,107 @@
 
   /* 10. Ambient Canvas removed per user request */
 
-  /* 11. Playable 8-Bit SIBA Arcade Mini-Game */
-  function setupArcadeMiniGame() {
-    const toggleBtn = document.getElementById("btn-arcade-game");
-    const toggleLabel = document.getElementById("btn-arcade-game-label");
-    const stage = document.getElementById("pixel-journey-stage");
-    const hud = document.getElementById("arcade-game-hud");
-    const canvas = document.getElementById("arcade-game-canvas");
-    const scoreEl = document.getElementById("arcade-score");
-    const bestEl = document.getElementById("arcade-best");
-    const jumpBtn = document.getElementById("btn-arcade-jump");
-    if (!toggleBtn || !stage || !hud || !canvas) return;
+  /* 12. Interactive ATV Triggers (Pass Reel Hub + Convoy ATV) + Race Animation + Persiapan ATV Box */
+  function setupAtvFloatingBadge() {
+    const floatBtn = document.getElementById("btn-atv-float");
+    const convoyAtvBtn = document.getElementById("px-atv-rig");
+    const overlay = document.getElementById("atv-race-overlay");
+    const backdrop = document.getElementById("atv-race-backdrop");
+    const closeBtn = document.getElementById("btn-atv-close");
+    const doneBtn = document.getElementById("btn-atv-done");
+    const prepList = overlay ? overlay.querySelector(".atv-prep-list") : null;
+    if ((!floatBtn && !convoyAtvBtn) || !overlay) return;
 
-    const ctx = canvas.getContext("2d");
-    const BEST_KEY = "raker2027_arcade_best_v1";
-    let bestScore = Number(localStorage.getItem(BEST_KEY) || "0") || 0;
-    if (bestEl) bestEl.textContent = String(bestScore);
+    function escAtv(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-    let active = false;
-    let rafId = null;
-    let score = 0;
-    let speed = 5.2;
-    let player = { x: 80, y: 0, vy: 0, w: 92, h: 42, grounded: true };
-    let entities = [];
-    let tickCount = 0;
-
-    const truckImg = new Image();
-    truckImg.src = "assets/siba-truck-8bit.webp";
-
-    function playTone(freq, dur, type) {
+    async function syncPersiapanAtv() {
+      if (!prepList || !window.RakerSheets || typeof window.RakerSheets.loadPersiapanAtv !== "function") return;
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type || "square";
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur + 0.02);
-      } catch (_) { }
-    }
-
-    function resizeCanvas() {
-      canvas.width = stage.clientWidth || 800;
-      canvas.height = stage.clientHeight || 260;
-    }
-
-    function jump() {
-      if (!active || !player.grounded) return;
-      player.vy = -12.5;
-      player.grounded = false;
-      playTone(580, 0.12, "square");
-    }
-
-    function resetGame() {
-      score = 0;
-      speed = 5.2;
-      entities = [];
-      tickCount = 0;
-      player.y = 0;
-      player.vy = 0;
-      player.grounded = true;
-      if (scoreEl) scoreEl.textContent = "0";
-    }
-
-    function loop() {
-      if (!active || !ctx) return;
-      const w = canvas.width;
-      const h = canvas.height;
-      const groundY = h - 46;
-      ctx.clearRect(0, 0, w, h);
-
-      tickCount++;
-      speed = 5.2 + Math.min(4.5, score / 140);
-
-      // Physics
-      player.vy += 0.68;
-      player.y += player.vy;
-      if (player.y >= 0) {
-        player.y = 0;
-        player.vy = 0;
-        player.grounded = true;
-      }
-
-      // Spawn obstacles & coins
-      if (tickCount % 62 === 0) {
-        const isCoin = Math.random() > 0.45;
-        entities.push({
-          type: isCoin ? "coin" : "cone",
-          x: w + 30,
-          y: isCoin ? groundY - (Math.random() > 0.5 ? 64 : 26) : groundY - 26,
-          w: isCoin ? 20 : 24,
-          h: isCoin ? 20 : 26
-        });
-      }
-
-      const px = Math.min(84, w * 0.12);
-      if (truckImg.complete && truckImg.naturalWidth > 0) {
-        const targetW = w < 520 ? 78 : 98;
-        const targetH = Math.round(targetW * (truckImg.naturalHeight / truckImg.naturalWidth));
-        player.w = targetW;
-        player.h = targetH;
-      }
-      const py = groundY - player.h + player.y;
-
-      // Draw existing 8-bit SIBA Truck sprite scaled down
-      if (truckImg.complete && truckImg.naturalWidth > 0) {
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(truckImg, px, py, player.w, player.h);
-      } else {
-        ctx.fillStyle = "#C82027";
-        ctx.fillRect(px, py + 6, 36, 18);
-      }
-
-      // Update & draw entities
-      for (let i = entities.length - 1; i >= 0; i--) {
-        const en = entities[i];
-        en.x -= speed;
-
-        if (en.type === "coin") {
-          ctx.fillStyle = "#E6B86A";
-          ctx.fillRect(en.x, en.y, en.w, en.h);
-          ctx.fillStyle = "#B58A53";
-          ctx.fillRect(en.x + 4, en.y + 4, en.w - 8, en.h - 8);
-        } else {
-          ctx.fillStyle = "#C82027";
-          ctx.fillRect(en.x + 4, en.y, en.w - 8, en.h);
-          ctx.fillStyle = "#FBF5E8";
-          ctx.fillRect(en.x + 6, en.y + 8, en.w - 12, 5);
-          ctx.fillStyle = "#302017";
-          ctx.fillRect(en.x, en.y + en.h - 4, en.w, 4);
+        const res = await window.RakerSheets.loadPersiapanAtv();
+        if (res && res.mode === "live" && Array.isArray(res.items) && res.items.length) {
+          prepList.innerHTML = res.items
+            .map((item, idx) =>
+              '<li><span class="atv-prep-num">' + escAtv(item.no || idx + 1) + '</span><span>' + escAtv(item.text) + "</span></li>"
+            )
+            .join("");
         }
-
-        // Collision
-        if (px < en.x + en.w && px + player.w > en.x && py < en.y + en.h && py + player.h > en.y) {
-          if (en.type === "coin") {
-            score += 15;
-            playTone(880, 0.09, "triangle");
-            entities.splice(i, 1);
-            if (score > bestScore) {
-              bestScore = score;
-              localStorage.setItem(BEST_KEY, String(bestScore));
-              if (bestEl) bestEl.textContent = String(bestScore);
-            }
-            if (scoreEl) scoreEl.textContent = String(score);
-            continue;
-          } else {
-            playTone(180, 0.25, "sawtooth");
-            resetGame();
-            break;
-          }
-        }
-
-        if (en.x < -40) entities.splice(i, 1);
-      }
-
-      if (tickCount % 12 === 0) {
-        score += 1;
-        if (scoreEl) scoreEl.textContent = String(score);
-        if (score > bestScore) {
-          bestScore = score;
-          localStorage.setItem(BEST_KEY, String(bestScore));
-          if (bestEl) bestEl.textContent = String(bestScore);
-        }
-      }
-
-      rafId = requestAnimationFrame(loop);
-    }
-
-    function setGameMode(on) {
-      active = on;
-      toggleBtn.classList.toggle("is-active", on);
-      if (toggleLabel) toggleLabel.textContent = on ? "Keluar Game" : "Mainkan Mini-Game";
-      stage.classList.toggle("is-gaming", on);
-      hud.hidden = !on;
-      canvas.hidden = !on;
-
-      if (on) {
-        resizeCanvas();
-        resetGame();
-        rafId = requestAnimationFrame(loop);
-      } else if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+      } catch (err) {
+        console.warn("[PersiapanATV] Gagal sinkronisasi sheet:", err);
       }
     }
 
-    toggleBtn.addEventListener("click", () => setGameMode(!active));
-    if (jumpBtn) jumpBtn.addEventListener("click", jump);
-    canvas.addEventListener("pointerdown", jump);
+    syncPersiapanAtv();
+
+    let snapTimer = null;
+    let isAnimating = false;
+
+    function clearTimers() {
+      if (snapTimer) {
+        clearTimeout(snapTimer);
+        snapTimer = null;
+      }
+    }
+
+    function openAtvRace() {
+      clearTimers();
+      syncPersiapanAtv();
+      overlay.hidden = false;
+      overlay.classList.remove("is-running", "is-snapped", "is-settled", "is-closing");
+
+      // Force reflow so re-clicking replays the full race cleanly
+      void overlay.offsetWidth;
+
+      if (REDUCED_MOTION) {
+        overlay.classList.add("is-snapped", "is-settled");
+        isAnimating = false;
+        return;
+      }
+
+      isAnimating = true;
+      requestAnimationFrame(() => {
+        overlay.classList.add("is-running");
+      });
+
+      // Rope snaps when the box reaches center (~1.65s)
+      snapTimer = setTimeout(() => {
+        overlay.classList.add("is-snapped");
+        // Card settles cleanly & interactive buttons unlock
+        setTimeout(() => {
+          overlay.classList.add("is-settled");
+          isAnimating = false;
+        }, 420);
+      }, 1650);
+    }
+
+    function closeAtvRace() {
+      clearTimers();
+      isAnimating = false;
+      overlay.classList.add("is-closing");
+      overlay.classList.remove("is-running", "is-snapped", "is-settled");
+      setTimeout(() => {
+        overlay.hidden = true;
+        overlay.classList.remove("is-closing");
+      }, 200);
+    }
+
+    if (floatBtn) floatBtn.addEventListener("click", openAtvRace);
+    if (convoyAtvBtn) convoyAtvBtn.addEventListener("click", openAtvRace);
+    if (closeBtn) closeBtn.addEventListener("click", closeAtvRace);
+    if (doneBtn) doneBtn.addEventListener("click", closeAtvRace);
+    if (backdrop) {
+      backdrop.addEventListener("click", () => {
+        if (!isAnimating) closeAtvRace();
+      });
+    }
     window.addEventListener("keydown", (e) => {
-      if (active && (e.code === "Space" || e.code === "ArrowUp")) {
-        e.preventDefault();
-        jump();
-      }
+      if (e.key === "Escape" && !overlay.hidden) closeAtvRace();
     });
-    window.addEventListener("resize", () => {
-      if (active) resizeCanvas();
-    });
-  }
-
-  /* 12. Interactive Javanese Gamelan Slendro Synthesizer */
-  function setupGamelanStudio() {
-    const toggleBtn = document.getElementById("btn-gamelan-toggle");
-    const panel = document.getElementById("gamelan-panel");
-    const melodyBtn = document.getElementById("btn-gamelan-melody");
-    const keys = document.querySelectorAll(".gamelan-key");
-    if (!toggleBtn || !panel || !keys.length) return;
-
-    function strikeBronze(freq, btn) {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        const now = audioCtx.currentTime;
-        const osc1 = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(freq, now);
-
-        osc2.type = "triangle";
-        osc2.frequency.setValueAtTime(freq * 2.756, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.1);
-
-        osc1.connect(gain);
-        osc2.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + 1.15);
-        osc2.stop(now + 1.15);
-      } catch (_) { }
-
-      if (btn) {
-        btn.classList.add("is-struck");
-        setTimeout(() => btn.classList.remove("is-struck"), 160);
-      }
-    }
-
-    toggleBtn.addEventListener("click", () => {
-      const open = panel.hidden;
-      panel.hidden = !open;
-      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-
-    keys.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const freq = Number(btn.getAttribute("data-note")) || 261.63;
-        strikeBronze(freq, btn);
-      });
-    });
-
-    if (melodyBtn) {
-      melodyBtn.addEventListener("click", () => {
-        const sequence = [0, 1, 2, 4, 5, 4, 2, 3, 1, 0];
-        sequence.forEach((idx, step) => {
-          setTimeout(() => {
-            const btn = keys[idx];
-            if (btn) strikeBronze(Number(btn.getAttribute("data-note")), btn);
-          }, step * 260);
-        });
-      });
-    }
   }
 
   /* 13. Postcard Wall / Dinding Harapan Raker 2027 (Online Google Sheets Live Sync) */
@@ -807,6 +677,8 @@
     const stage = document.getElementById("moments-stage");
     const track = document.getElementById("moments-track");
     const countPill = document.getElementById("moments-count-pill");
+    const pinPill = document.getElementById("moments-pin-pill");
+    const pinPillText = document.getElementById("moments-pin-pill-text");
     const openCamBtn = document.getElementById("btn-open-camera");
     const prevScrollBtn = document.getElementById("moments-scroll-prev");
     const nextScrollBtn = document.getElementById("moments-scroll-next");
@@ -827,6 +699,7 @@
     const previewModal = document.getElementById("moment-preview-modal");
     const mpImg = document.getElementById("mp-img");
     const mpAuthor = document.getElementById("mp-author");
+    const mpStarBadge = document.getElementById("mp-star-badge");
     const mpCaption = document.getElementById("mp-caption");
     const mpCounter = document.getElementById("mp-counter");
     const mpPrev = document.getElementById("mp-prev");
@@ -835,6 +708,13 @@
     if (!stage || !track) return;
 
     const BATCH_SIZE = 18;
+    const MAX_PINNED_STARS = 5;
+    const PINNED_STORAGE_KEY = "raker_moments_pinned_v1";
+    const STAR_ICON_SVG =
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M12 2.2l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.09l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.2z" />' +
+      "</svg>";
+
     let moments = [];
     let visibleLimit = BATCH_SIZE;
     let currentPreviewIdx = 0;
@@ -844,6 +724,116 @@
     let isAdminUnlocked = false;
     let adminPassword = "";
     let isUploading = false;
+    let pinnedIds = loadLocalPinnedIds();
+    let toastTimer = null;
+
+    function loadLocalPinnedIds() {
+      try {
+        const raw = localStorage.getItem(PINNED_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter((id) => typeof id === "string" && id.trim()).slice(0, MAX_PINNED_STARS);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalPinnedIds(ids) {
+      pinnedIds = ids.slice(0, MAX_PINNED_STARS);
+      try {
+        localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(pinnedIds));
+      } catch (_) {}
+    }
+
+    function isMomentStarred(m) {
+      return Boolean(m && pinnedIds.includes(String(m.id)));
+    }
+
+    function getOrderedMoments() {
+      const pinnedMap = new Map();
+      const unpinned = [];
+      moments.forEach((m) => {
+        const id = String(m.id);
+        if (pinnedIds.includes(id)) {
+          pinnedMap.set(id, m);
+        } else {
+          unpinned.push(m);
+        }
+      });
+      const pinned = [];
+      pinnedIds.forEach((id) => {
+        if (pinnedMap.has(id)) pinned.push(pinnedMap.get(id));
+      });
+      return pinned.concat(unpinned);
+    }
+
+    function getActivePinnedCount() {
+      const validIds = new Set(moments.map((m) => String(m.id)));
+      return pinnedIds.filter((id) => validIds.has(id)).length;
+    }
+
+    function showMomentsToast(message, isWarn) {
+      let el = document.getElementById("moments-toast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "moments-toast";
+        el.className = "moments-toast";
+        el.setAttribute("role", "status");
+        el.setAttribute("aria-live", "polite");
+        document.body.appendChild(el);
+      }
+      el.textContent = message;
+      el.classList.toggle("is-warn", Boolean(isWarn));
+      el.classList.add("is-visible");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("is-visible");
+      }, 2800);
+    }
+
+    async function toggleMomentStar(id) {
+      if (!isAdminUnlocked) return;
+      const targetId = String(id || "");
+      if (!targetId) return;
+
+      const idx = pinnedIds.indexOf(targetId);
+      let nextStarred = false;
+      if (idx >= 0) {
+        const nextIds = pinnedIds.filter((x) => x !== targetId);
+        saveLocalPinnedIds(nextIds);
+        nextStarred = false;
+        showMomentsToast("Bintang dilepas dari foto.", false);
+      } else {
+        const activeCount = getActivePinnedCount();
+        if (activeCount >= MAX_PINNED_STARS) {
+          showMomentsToast("Maksimal 5 foto berbintang. Lepas bintang foto lain dulu.", true);
+          return;
+        }
+        const validIds = new Set(moments.map((m) => String(m.id)));
+        const cleaned = pinnedIds.filter((x) => validIds.has(x));
+        cleaned.push(targetId);
+        saveLocalPinnedIds(cleaned);
+        nextStarred = true;
+        showMomentsToast("Foto berhasil diberi bintang & dipin (" + cleaned.length + "/" + MAX_PINNED_STARS + ").", false);
+      }
+
+      renderMoments();
+
+      if (nextStarred && track) {
+        track.scrollTo({ left: 0, behavior: "smooth" });
+      }
+
+      if (window.RakerSheets && typeof window.RakerSheets.setMomentStar === "function") {
+        try {
+          const res = await window.RakerSheets.setMomentStar(targetId, nextStarred, adminPassword);
+          if (res && res.ok === false && res.error) {
+            console.warn("[Moments] Sync bintang ke server:", res.error);
+          }
+        } catch (err) {
+          console.warn("[Moments] Sync bintang gagal (tersimpan lokal):", err);
+        }
+      }
+    }
 
     function esc(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -863,9 +853,17 @@
     }
 
     function renderMoments() {
-      if (countPill) countPill.textContent = moments.length + " momen";
+      const ordered = getOrderedMoments();
+      const activePinCount = getActivePinnedCount();
 
-      if (!moments.length) {
+      if (countPill) countPill.textContent = moments.length + " momen";
+      if (pinPill && pinPillText) {
+        const shouldShowPill = isAdminUnlocked || activePinCount > 0;
+        pinPill.hidden = !shouldShowPill;
+        pinPillText.textContent = activePinCount + "/" + MAX_PINNED_STARS;
+      }
+
+      if (!ordered.length) {
         track.innerHTML =
           '<div class="moment-polaroid" style="--sway-dur:5s;cursor:default;">' +
           '<div class="moment-thumb-wrap" style="display:grid;place-items:center;color:#6e4e3a;font-size:0.76rem;padding:10px;text-align:center;">Belum ada foto</div>' +
@@ -874,16 +872,27 @@
         return;
       }
 
-      const slice = moments.slice(0, visibleLimit);
+      const slice = ordered.slice(0, visibleLimit);
       let html = slice
         .map((m, i) => {
+          const starred = isMomentStarred(m);
           const dur = (3.8 + (i % 5) * 0.45).toFixed(2) + "s";
           const delay = ((i % 4) * -0.9).toFixed(2) + "s";
+          const starDelay = ((i % 5) * -0.35).toFixed(2) + "s";
+          const starBadgeHtml = !isAdminUnlocked && starred
+            ? '<span class="moment-star-badge" aria-label="Foto Terpin Bintang" title="Foto Pilihan Terpin">' + STAR_ICON_SVG + "</span>"
+            : "";
+          const starBtnHtml = isAdminUnlocked
+            ? '<button type="button" class="moment-star-btn' + (starred ? " is-starred" : "") + '" data-star-moment="' + esc(m.id) + '" aria-pressed="' + (starred ? "true" : "false") + '" title="' + (starred ? "Lepas Bintang Pin" : "Beri Bintang & Pin (maks 5)") + '" aria-label="' + (starred ? "Lepas Bintang Pin" : "Beri Bintang dan Pin") + '">' + STAR_ICON_SVG + "</button>"
+            : "";
+          const deleteBtnHtml = isAdminUnlocked
+            ? '<button type="button" class="pc-delete-btn" data-del-moment="' + esc(m.id) + '" title="Hapus Foto">✕</button>'
+            : "";
           return (
-            '<article class="moment-polaroid" role="listitem" tabindex="0" data-moment-idx="' + i + '" style="--sway-dur:' + dur + ";--sway-delay:" + delay + ';">' +
-            (isAdminUnlocked
-              ? '<button type="button" class="pc-delete-btn" data-del-moment="' + esc(m.id) + '" data-del-idx="' + i + '">✕</button>'
-              : "") +
+            '<article class="moment-polaroid' + (starred ? " is-starred" : "") + '" role="listitem" tabindex="0" data-moment-idx="' + i + '" style="--sway-dur:' + dur + ";--sway-delay:" + delay + ";--star-delay:" + starDelay + ';">' +
+            starBadgeHtml +
+            starBtnHtml +
+            deleteBtnHtml +
             '<div class="moment-thumb-wrap"><img src="' + esc(m.thumbUrl || m.fullUrl) + '" alt="' + esc(m.caption) + '" loading="lazy" decoding="async" /></div>' +
             '<div class="moment-polaroid-meta"><strong>' + esc(m.nama) + "</strong><span>" + esc(m.caption) + "</span></div>" +
             "</article>"
@@ -891,8 +900,8 @@
         })
         .join("");
 
-      if (moments.length > visibleLimit) {
-        const remaining = moments.length - visibleLimit;
+      if (ordered.length > visibleLimit) {
+        const remaining = ordered.length - visibleLimit;
         html +=
           '<button type="button" class="moment-load-more-card" id="btn-load-more-moments">' +
           "Muat " + Math.min(BATCH_SIZE, remaining) + " Foto Lagi<br><small>(" + remaining + " tersisa)</small>" +
@@ -903,7 +912,7 @@
 
       track.querySelectorAll("[data-moment-idx]").forEach((card) => {
         card.addEventListener("click", (e) => {
-          if (e.target && e.target.closest("[data-del-moment]")) return;
+          if (e.target && (e.target.closest("[data-del-moment]") || e.target.closest("[data-star-moment]"))) return;
           openPreview(Number(card.getAttribute("data-moment-idx")));
         });
         card.addEventListener("keydown", (e) => {
@@ -923,14 +932,26 @@
       }
 
       if (isAdminUnlocked) {
+        track.querySelectorAll("[data-star-moment]").forEach((starBtn) => {
+          starBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = starBtn.getAttribute("data-star-moment");
+            toggleMomentStar(id);
+          });
+        });
+
         track.querySelectorAll("[data-del-moment]").forEach((delBtn) => {
           delBtn.addEventListener("click", async (e) => {
             e.stopPropagation();
             const id = delBtn.getAttribute("data-del-moment");
-            const idx = Number(delBtn.getAttribute("data-del-idx"));
-            if (!Number.isNaN(idx)) moments.splice(idx, 1);
+            if (!id) return;
+            const targetIdx = moments.findIndex((item) => String(item.id) === String(id));
+            if (targetIdx >= 0) moments.splice(targetIdx, 1);
+            if (pinnedIds.includes(String(id))) {
+              saveLocalPinnedIds(pinnedIds.filter((x) => x !== String(id)));
+            }
             renderMoments();
-            if (id && window.RakerSheets && typeof window.RakerSheets.deleteMoment === "function") {
+            if (window.RakerSheets && typeof window.RakerSheets.deleteMoment === "function") {
               try {
                 await window.RakerSheets.deleteMoment(id, adminPassword);
                 await syncMoments();
@@ -944,13 +965,15 @@
     }
 
     function openPreview(idx) {
-      if (!moments.length || !previewModal) return;
-      currentPreviewIdx = (idx + moments.length) % moments.length;
-      const m = moments[currentPreviewIdx];
+      const ordered = getOrderedMoments();
+      if (!ordered.length || !previewModal) return;
+      currentPreviewIdx = (idx + ordered.length) % ordered.length;
+      const m = ordered[currentPreviewIdx];
       if (mpImg) mpImg.src = m.fullUrl || m.thumbUrl;
       if (mpAuthor) mpAuthor.textContent = m.nama || "Peserta Raker";
+      if (mpStarBadge) mpStarBadge.hidden = !isMomentStarred(m);
       if (mpCaption) mpCaption.textContent = m.caption || "Momen Raker 2027";
-      if (mpCounter) mpCounter.textContent = currentPreviewIdx + 1 + " / " + moments.length;
+      if (mpCounter) mpCounter.textContent = currentPreviewIdx + 1 + " / " + ordered.length;
       openModalEl(previewModal);
     }
 
@@ -1216,6 +1239,14 @@
         const res = await window.RakerSheets.loadMoments();
         if (!isUploading && res && res.mode === "live" && Array.isArray(res.items)) {
           moments = res.items;
+          const remoteUsesStars = moments.some((item) => item && item.hasStarField);
+          if (remoteUsesStars) {
+            const remotePinned = moments
+              .filter((item) => item && item.starred)
+              .map((item) => String(item.id))
+              .slice(0, MAX_PINNED_STARS);
+            saveLocalPinnedIds(remotePinned);
+          }
           renderMoments();
         }
       } catch (err) {

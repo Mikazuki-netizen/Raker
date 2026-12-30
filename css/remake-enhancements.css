@@ -933,128 +933,891 @@
 }
 
 /* ==========================================================================
-   13. FLOATING JAVANESE GAMELAN MINI-STUDIO
+   13. FLOATING STICKY KESERUAN ATV BADGE + RACE & PERSIAPAN BOX
    ========================================================================== */
-.gamelan-dock {
+.atv-float-dock {
   position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 90;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  gap: 10px;
+  left: 16px;
+  bottom: 16px;
+  z-index: 95;
+  pointer-events: none;
 }
 
-.gamelan-toggle-pill {
+.atv-float-btn {
+  pointer-events: auto;
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1.5px solid #b58a53;
-  background: linear-gradient(180deg, #4b2818 0%, #302017 100%);
-  color: #f3e5c8;
-  font-size: 0.84rem;
-  font-weight: 700;
+  justify-content: center;
+  width: 124px;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(48, 32, 23, 0.28);
-  transition: transform 160ms var(--ease-out-cubic), box-shadow 160ms ease;
+  border-radius: 22px;
+  overflow: hidden;
+  animation: atvFloatBob 3.1s ease-in-out infinite;
+  filter: drop-shadow(0 10px 18px rgba(48, 32, 23, 0.34)) drop-shadow(0 0 12px rgba(251, 191, 36, 0.42));
+  transition: transform 180ms var(--ease-out-cubic), filter 180ms ease;
 }
 
-.gamelan-toggle-pill:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(48, 32, 23, 0.34);
+/* Interactive Rotating Film Reel + 3 Orbiting 2D ATV Riders */
+.ticket-reel.ticket-reel-atv-hub {
+  position: absolute;
+  right: -22px;
+  bottom: -10px;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 8;
+  animation: none !important;
+  overflow: visible;
+  filter: drop-shadow(0 8px 16px rgba(48, 32, 23, 0.32)) drop-shadow(0 0 12px rgba(251, 191, 36, 0.38));
+  transition: transform 180ms var(--ease-out-cubic), filter 180ms ease;
 }
 
-.gamelan-panel {
-  width: min(320px, calc(100vw - 40px));
-  padding: 14px;
-  border-radius: 14px;
-  background: #fbf5e8;
-  border: 1.5px solid #b58a53;
-  box-shadow: 0 18px 40px rgba(48, 32, 23, 0.26);
+.ticket-reel.ticket-reel-atv-hub:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 12px 22px rgba(48, 32, 23, 0.4)) drop-shadow(0 0 20px rgba(251, 191, 36, 0.72));
 }
 
-.gamelan-panel[hidden] {
+.ticket-reel.ticket-reel-atv-hub:active {
+  transform: scale(0.96);
+}
+
+.ticket-reel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: reelSpin 14s linear infinite;
+}
+
+.ticket-reel-cta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf5 0%, #fde68a 100%);
+  border: 1.5px solid #542b18;
+  color: #542b18;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 0 8px rgba(251, 191, 36, 0.55);
+  pointer-events: auto;
+  animation: atvCtaPulse 2s ease-in-out infinite;
+}
+
+@keyframes atvCtaPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.09); }
+}
+
+.atv-orbit-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  animation: reelSpin 14s linear infinite;
+}
+
+.atv-orbit-rider {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 68px;
+  height: 78px;
+  margin-left: -34px;
+  margin-top: -39px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Position each ATV sitting upright along the outer rim facing clockwise */
+.atv-orbit-rider.r-red {
+  transform: rotate(0deg) translateY(-68px);
+}
+
+.atv-orbit-rider.r-blue {
+  transform: rotate(120deg) translateY(-68px);
+}
+
+.atv-orbit-rider.r-green {
+  transform: rotate(240deg) translateY(-68px);
+}
+
+.atv-orbit-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.36));
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: atvOrbitBounce 240ms ease-in-out infinite alternate;
+}
+
+.atv-orbit-rider.r-blue .atv-orbit-img {
+  animation-delay: -80ms;
+}
+
+.atv-orbit-rider.r-green .atv-orbit-img {
+  animation-delay: -160ms;
+}
+
+@keyframes atvOrbitBounce {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-1.5px); }
+}
+
+.pass-footer {
+  padding-right: 84px;
+}
+
+/* Convoy ATV Rider Behind the Parade Bus (Balanced widths so total < 100%) */
+.pixel-journey-stage {
+  height: 280px;
+}
+
+.px-robot-sprite {
+  width: auto !important;
+  height: 224px !important;
+  max-width: 96%;
+  object-fit: contain;
+}
+
+.px-convoy-anchor {
+  width: min(980px, 96vw) !important;
+  gap: 16px !important;
+  box-sizing: border-box;
+}
+
+.px-atv-rig {
+  position: relative;
+  width: 11%;
+  min-width: 0;
+  max-width: 108px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 6;
+  pointer-events: auto;
+  cursor: pointer;
+  margin-bottom: -4px;
+  animation: pxBusBounce 0.34s steps(2, end) infinite;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.px-convoy-anchor .px-bus-rig {
+  width: 41%;
+}
+
+.px-convoy-anchor .px-truck-rig {
+  width: 43%;
+}
+
+.px-atv-rig:hover .px-atv-sprite {
+  filter: drop-shadow(0 5px 0 rgba(48, 32, 23, 0.28)) brightness(1.06);
+}
+
+.px-atv-sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 0 rgba(48, 32, 23, 0.24));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.px-atv-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf5 0%, #fef3c7 100%);
+  border: 1.8px solid #8f1720;
+  color: #7f1d1d;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.1;
+  box-shadow: 0 4px 12px rgba(48, 32, 23, 0.22), 0 0 8px rgba(251, 191, 36, 0.42);
+  animation: pxAtvBubbleBob 2.1s ease-in-out infinite;
+  pointer-events: auto;
+}
+
+.px-atv-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: #fef3c7;
+  border-right: 1.8px solid #8f1720;
+  border-bottom: 1.8px solid #8f1720;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes pxAtvBubbleBob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+.px-dust-emitter.is-atv-rear {
+  left: -6px;
+  bottom: 10px;
+}
+
+@media (max-width: 768px) {
+  .pixel-journey-stage {
+    height: 240px;
+  }
+
+  .px-robot-sprite {
+    height: 192px !important;
+    max-width: 100%;
+  }
+
+  .px-convoy-anchor {
+    width: calc(100% - 12px) !important;
+    bottom: 24px;
+    gap: 6px !important;
+    padding: 0 4px;
+  }
+
+  .px-atv-rig {
+    width: 13%;
+    min-width: 0;
+    margin-bottom: -2px;
+  }
+
+  .px-convoy-anchor .px-bus-rig {
+    width: 40%;
+  }
+
+  .px-convoy-anchor .px-truck-rig {
+    width: 42%;
+  }
+
+  .px-atv-bubble {
+    font-size: 0.62rem;
+    padding: 3px 8px;
+    bottom: calc(100% + 7px);
+  }
+}
+
+@media (max-width: 480px) {
+  .pixel-journey-stage {
+    height: 204px;
+  }
+
+  .px-robot-sprite {
+    height: 162px !important;
+    max-width: 100%;
+  }
+
+  .px-convoy-anchor {
+    width: calc(100% - 8px) !important;
+    bottom: 22px;
+    gap: 4px !important;
+    padding: 0 2px;
+  }
+
+  .px-atv-rig {
+    width: 14%;
+    min-width: 0;
+    margin-bottom: -1px;
+  }
+
+  .px-convoy-anchor .px-bus-rig {
+    width: 39.5%;
+  }
+
+  .px-convoy-anchor .px-truck-rig {
+    width: 41.5%;
+  }
+
+  .px-atv-bubble {
+    font-size: 0.56rem;
+    padding: 2px 6px;
+    bottom: calc(100% + 6px);
+  }
+
+  .atv-pulled-box-wrap {
+    width: min(360px, calc(100vw - 28px));
+  }
+
+  .atv-prep-title {
+    font-size: 1.6rem;
+  }
+
+  .atv-prep-list li {
+    font-size: 0.86rem;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ticket-reel.ticket-reel-atv-hub {
+    width: 76px;
+    height: 76px;
+    right: 40px;
+    bottom: 38px;
+  }
+
+  .ticket-reel-cta {
+    font-size: 0.54rem;
+    padding: 2px 6px;
+  }
+
+  .atv-orbit-rider {
+    width: 46px;
+    height: 53px;
+    margin-left: -23px;
+    margin-top: -26.5px;
+  }
+
+  .atv-orbit-rider.r-red {
+    transform: rotate(0deg) translateY(-52px);
+  }
+
+  .atv-orbit-rider.r-blue {
+    transform: rotate(120deg) translateY(-52px);
+  }
+
+  .atv-orbit-rider.r-green {
+    transform: rotate(240deg) translateY(-52px);
+  }
+
+  .pass-footer {
+    padding-right: 112px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ticket-reel.ticket-reel-atv-hub {
+    width: 72px;
+    height: 72px;
+    right: 38px;
+    bottom: 36px;
+  }
+
+  .atv-orbit-rider {
+    width: 42px;
+    height: 48px;
+    margin-left: -21px;
+    margin-top: -24px;
+  }
+
+  .atv-orbit-rider.r-red {
+    transform: rotate(0deg) translateY(-48px);
+  }
+
+  .atv-orbit-rider.r-blue {
+    transform: rotate(120deg) translateY(-48px);
+  }
+
+  .atv-orbit-rider.r-green {
+    transform: rotate(240deg) translateY(-48px);
+  }
+
+  .pass-footer {
+    padding-right: 98px;
+  }
+}
+
+.atv-float-btn:hover {
+  animation-play-state: paused;
+  transform: translateY(-6px) scale(1.08) rotate(-2deg);
+  filter: drop-shadow(0 16px 26px rgba(48, 32, 23, 0.4)) drop-shadow(0 0 22px rgba(251, 191, 36, 0.7));
+}
+
+.atv-float-btn:active {
+  transform: scale(0.95);
+}
+
+.atv-float-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  position: relative;
+  z-index: 1;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Light Sweep Sheen Effect */
+.atv-float-sheen {
+  position: absolute;
+  inset: -12%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(255, 255, 255, 0.25) 42%,
+    rgba(255, 253, 235, 0.88) 50%,
+    rgba(255, 240, 170, 0.42) 58%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  transform: translateX(-135%) skewX(-18deg);
+  mix-blend-mode: screen;
+  animation: atvLightSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes atvFloatBob {
+  0%, 100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.8deg);
+  }
+}
+
+@keyframes atvLightSweep {
+  0%, 54% {
+    transform: translateX(-135%) skewX(-18deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  88% {
+    transform: translateX(135%) skewX(-18deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(135%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+/* Fullscreen Race Overlay */
+.atv-race-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.atv-race-overlay[hidden] {
   display: none !important;
 }
 
-.gamelan-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+.atv-race-overlay.is-closing {
+  opacity: 0;
 }
 
-.gamelan-panel-head small {
-  display: block;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #89502e;
-  font-weight: 700;
+.atv-race-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 15, 11, 0.62);
+  backdrop-filter: blur(4px);
 }
 
-.gamelan-panel-head strong {
-  font-family: var(--font-display);
-  font-size: 0.96rem;
-  color: #302017;
+.atv-race-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
 }
 
-.gamelan-melody-btn {
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid #8f1720;
-  background: #c82027;
-  color: #fbf5e8;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
+.atv-race-track-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 128px);
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(251, 191, 36, 0.55) 0 28px,
+    transparent 28px 52px
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
 }
 
-.gamelan-keys {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-
-.gamelan-key {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  height: 66px;
-  border-radius: 8px;
-  border: 1px solid #89502e;
-  background: linear-gradient(180deg, #e5be79 0%, #b58a53 65%, #8d6433 100%);
-  color: #302017;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 3px 0 #5b3b1a;
-  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
-}
-
-.gamelan-key span {
-  font-family: var(--font-slab);
-  font-size: 0.98rem;
-}
-
-.gamelan-key small {
-  font-size: 0.64rem;
-  font-weight: 700;
+.atv-race-overlay.is-running .atv-race-track-line {
   opacity: 0.85;
 }
 
-.gamelan-key:active,
-.gamelan-key.is-struck {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 #5b3b1a;
-  filter: brightness(1.1);
+.atv-race-overlay.is-snapped .atv-race-track-line {
+  opacity: 0;
+}
+
+/* Pulled Box (Persiapan ATV Card) */
+.atv-pulled-box-wrap {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(360px, calc(100vw - 36px));
+  transform: translate(calc(-50% - 115vw), -50%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.atv-race-overlay.is-running .atv-pulled-box-wrap {
+  transform: translate(-50%, -50%);
+  transition: transform 1650ms cubic-bezier(0.22, 0.86, 0.34, 1);
+}
+
+.atv-race-overlay.is-snapped .atv-pulled-box-wrap {
+  transform: translate(-50%, -50%);
+  animation: atvBoxSkidSettle 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.atv-race-overlay.is-settled .atv-pulled-box-wrap {
+  pointer-events: auto;
+  animation: none;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes atvBoxSkidSettle {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  28% {
+    transform: translate(calc(-50% + 16px), calc(-50% - 8px)) rotate(3deg);
+  }
+  58% {
+    transform: translate(calc(-50% - 6px), calc(-50% + 2px)) rotate(-1.6deg);
+  }
+  82% {
+    transform: translate(calc(-50% + 2px), -50%) rotate(0.6deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+/* Braided Tow Rope between Box and ATV Pack */
+.atv-tow-rope {
+  position: fixed;
+  left: 50%;
+  top: calc(50% + 44px);
+  width: 118px;
+  height: 7px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #d6a15c 0 6px,
+    #8c5a2b 6px 12px
+  );
+  border: 1.5px solid #4b2818;
+  transform-origin: left center;
+  transform: translate(calc(min(180px, 50vw - 18px) - 115vw), -50%);
+  opacity: 0;
+  z-index: 3;
+}
+
+.atv-race-overlay.is-running .atv-tow-rope {
+  opacity: 1;
+  transform: translate(min(176px, 50vw - 22px), -50%);
+  transition: transform 1650ms cubic-bezier(0.22, 0.86, 0.34, 1);
+}
+
+.atv-race-overlay.is-snapped .atv-tow-rope {
+  opacity: 0;
+  transform: translate(calc(min(176px, 50vw - 22px) + 220px), calc(-50% - 28px)) rotate(-32deg) scaleX(0.3);
+  transition: transform 300ms ease-out, opacity 220ms ease-out;
+}
+
+.atv-rope-stub {
+  position: absolute;
+  right: -18px;
+  top: calc(50% + 44px);
+  width: 22px;
+  height: 6px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(-45deg, #d6a15c 0 5px, #8c5a2b 5px 10px);
+  border: 1.5px solid #4b2818;
+  opacity: 0;
+  transform-origin: left center;
+}
+
+.atv-race-overlay.is-snapped .atv-rope-stub {
+  opacity: 1;
+  animation: atvStubWhip 520ms ease-out forwards;
+}
+
+@keyframes atvStubWhip {
+  0% { transform: rotate(-18deg); }
+  35% { transform: rotate(36deg); }
+  65% { transform: rotate(10deg); }
+  100% { transform: rotate(24deg); opacity: 0.75; }
+}
+
+/* Comic SNAP! Burst */
+.atv-snap-burst {
+  position: absolute;
+  right: -46px;
+  top: calc(50% + 12px);
+  z-index: 8;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+  border: 2px solid #991b1b;
+  color: #7f1d1d;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.9);
+  opacity: 0;
+  transform: scale(0.3) rotate(-12deg);
+  pointer-events: none;
+}
+
+.atv-race-overlay.is-snapped .atv-snap-burst {
+  animation: atvSnapPop 680ms cubic-bezier(0.2, 0.9, 0.3, 1.3) forwards;
+}
+
+@keyframes atvSnapPop {
+  0% { opacity: 0; transform: scale(0.35) rotate(-16deg); }
+  25% { opacity: 1; transform: scale(1.25) rotate(8deg); }
+  65% { opacity: 1; transform: scale(1) rotate(-4deg); }
+  100% { opacity: 0; transform: scale(0.85) translateY(-20px) rotate(6deg); }
+}
+
+/* Pack of 3 Racing ATV Riders */
+.atv-pack {
+  position: fixed;
+  left: 50%;
+  top: calc(50% + 26px);
+  width: 560px;
+  height: 210px;
+  transform: translate(calc(min(176px, 50vw - 22px) + 92px - 115vw), -50%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.atv-race-overlay.is-running .atv-pack {
+  transform: translate(calc(min(176px, 50vw - 22px) + 92px), -50%);
+  transition: transform 1650ms cubic-bezier(0.22, 0.86, 0.34, 1);
+}
+
+.atv-race-overlay.is-snapped .atv-pack {
+  transform: translate(calc(55vw + 580px), -50%);
+  transition: transform 1050ms cubic-bezier(0.45, 0, 0.85, 0.55);
+}
+
+.atv-unit {
+  position: absolute;
+  width: 156px;
+  height: 180px;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.32));
+}
+
+.atv-unit-green {
+  left: 0;
+  top: 4px;
+  z-index: 1;
+  animation: atvBounce 230ms ease-in-out infinite alternate, atvJockeyRear 680ms ease-in-out infinite alternate;
+}
+
+.atv-unit-blue {
+  left: 194px;
+  top: -12px;
+  z-index: 2;
+  animation: atvBounce 205ms ease-in-out -80ms infinite alternate, atvJockeyMid 560ms ease-in-out infinite alternate;
+}
+
+.atv-unit-red {
+  left: 388px;
+  top: 12px;
+  z-index: 3;
+  animation: atvBounce 190ms ease-in-out -140ms infinite alternate, atvJockeyLead 610ms ease-in-out infinite alternate;
+}
+
+.atv-rider-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes atvWheelSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes atvBounce {
+  0% { transform: translateY(0) rotate(-1.2deg); }
+  100% { transform: translateY(-4px) rotate(1.2deg); }
+}
+
+@keyframes atvJockeyRear {
+  0% { margin-left: 0; }
+  100% { margin-left: 12px; }
+}
+
+@keyframes atvJockeyMid {
+  0% { margin-left: 8px; }
+  100% { margin-left: -8px; }
+}
+
+@keyframes atvJockeyLead {
+  0% { margin-left: 0; }
+  100% { margin-left: 16px; }
+}
+
+/* Dust Puffs */
+.atv-dust-trail {
+  position: absolute;
+  left: -34px;
+  bottom: 18px;
+  width: 80px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.atv-dust-trail .dust {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 226, 189, 0.92) 0%, rgba(214, 185, 138, 0.45) 70%, transparent 100%);
+  animation: atvDustPuff 520ms ease-out infinite;
+}
+
+.atv-dust-trail .d1 { width: 22px; height: 22px; left: 26px; bottom: 4px; animation-delay: 0ms; }
+.atv-dust-trail .d2 { width: 28px; height: 28px; left: 8px; bottom: 10px; animation-delay: 140ms; }
+.atv-dust-trail .d3 { width: 18px; height: 18px; left: 42px; bottom: 14px; animation-delay: 260ms; }
+.atv-dust-trail .d4 { width: 24px; height: 24px; left: -6px; bottom: 6px; animation-delay: 360ms; }
+
+@keyframes atvDustPuff {
+  0% { opacity: 0.9; transform: translate(0, 0) scale(0.55); }
+  100% { opacity: 0; transform: translate(-36px, -14px) scale(1.35); }
+}
+
+/* Persiapan ATV Card Box */
+.atv-prep-card {
+  position: relative;
+  padding: 20px 20px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f7ecd4 100%);
+  border: 2.5px solid #8f1720;
+  box-shadow:
+    0 22px 48px rgba(24, 15, 11, 0.42),
+    0 0 0 4px rgba(251, 191, 36, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: #302017;
+}
+
+.atv-prep-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(75, 40, 24, 0.22);
+  background: #fbf5e8;
+  color: #4b2818;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.atv-prep-close:hover {
+  background: #c82027;
+  color: #fbf5e8;
+  transform: scale(1.08);
+}
+
+.atv-prep-title {
+  margin: 0 0 16px;
+  padding-right: 34px;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.12;
+  color: #17365d;
+}
+
+.atv-prep-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.atv-prep-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(137, 80, 46, 0.22);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #302017;
+  box-shadow: 0 2px 6px rgba(48, 32, 23, 0.06);
+}
+
+.atv-prep-num {
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #c82027;
+  color: #fffdf5;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.atv-prep-done-btn {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 999px;
+  border: 1.5px solid #8f1720;
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  color: #fffdf5;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(200, 32, 39, 0.28);
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.atv-prep-done-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-float-btn,
+  .atv-float-sheen,
+  .atv-unit,
+  .atv-wheel,
+  .atv-dust-trail .dust {
+    animation: none !important;
+  }
 }
 
 /* VIP Passport Banner */
@@ -1095,9 +1858,14 @@
 }
 
 @media (max-width: 600px) {
-  .gamelan-dock {
-    left: 12px;
-    bottom: 12px;
+  .atv-float-dock {
+    left: 10px;
+    bottom: 10px;
+  }
+
+  .atv-float-btn {
+    width: 120px;
+    height: 117px;
   }
 }
 
@@ -1287,25 +2055,12 @@ body {
     font-size: 1.05rem;
   }
 
-  .gamelan-dock {
-    left: 10px;
-    bottom: 10px;
+  .atv-pack {
+    transform-origin: left center;
   }
 
-  .gamelan-toggle-pill {
-    min-height: 40px;
-    padding: 0 13px;
-    font-size: 0.78rem;
-  }
-
-  .gamelan-panel {
-    width: calc(100vw - 20px);
-    max-width: 340px;
-    padding: 12px;
-  }
-
-  .gamelan-key {
-    height: 58px;
+  .atv-prep-card {
+    padding: 18px 16px 16px;
   }
 }
 
@@ -1775,6 +2530,61 @@ body {
   font-weight: 700;
 }
 
+.moments-pin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff8dc 0%, #fde68a 100%);
+  border: 1px solid rgba(217, 119, 6, 0.5);
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+}
+
+.moments-pin-pill[hidden] {
+  display: none !important;
+}
+
+.moments-pin-pill-star {
+  color: #f59e0b;
+  font-size: 0.92rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.85));
+}
+
+.moments-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 1200;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #302017;
+  color: #fbf5e8;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms var(--ease-out-cubic);
+}
+
+.moments-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.moments-toast.is-warn {
+  background: #7c1d1d;
+  border-color: #fbbf24;
+  color: #fff8dc;
+}
+
 .moments-clothesline-shell {
   position: relative;
   max-width: 1240px;
@@ -1849,7 +2659,7 @@ body {
 
 .moments-rope {
   position: absolute;
-  top: 14px;
+  top: 22px;
   left: 0;
   right: 0;
   height: 3px;
@@ -1867,7 +2677,7 @@ body {
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scroll-behavior: smooth;
-  padding: 14px 36px 22px;
+  padding: 22px 36px 24px;
   scrollbar-width: thin;
   scrollbar-color: rgba(137, 80, 46, 0.4) transparent;
 }
@@ -1940,6 +2750,194 @@ body {
   background: linear-gradient(180deg, #c49349 0%, #89502e 100%);
   border: 1px solid #4b2818;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Starred / Pinned Polaroid Card */
+.moment-polaroid.is-starred {
+  background: linear-gradient(180deg, #fffdf5 0%, #fff4cc 100%);
+  border-color: rgba(245, 158, 11, 0.78);
+  box-shadow:
+    0 10px 22px rgba(48, 32, 23, 0.16),
+    0 0 18px rgba(251, 191, 36, 0.45),
+    0 0 32px rgba(245, 158, 11, 0.22);
+}
+
+.moment-polaroid.is-starred::before {
+  background: linear-gradient(180deg, #fde68a 0%, #d97706 100%);
+  border-color: #92400e;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+}
+
+.moment-polaroid.is-starred:hover {
+  box-shadow:
+    0 14px 28px rgba(48, 32, 23, 0.22),
+    0 0 24px rgba(251, 191, 36, 0.65),
+    0 0 42px rgba(245, 158, 11, 0.34);
+}
+
+/* Glowing, Jumping Star Badge (Visible to Everyone on Pinned Photos) */
+.moment-star-badge {
+  position: absolute;
+  top: -11px;
+  left: -9px;
+  z-index: 6;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fff9db 0%, #fbbf24 55%, #d97706 100%);
+  border: 1.5px solid #fffbeb;
+  box-shadow:
+    0 0 10px rgba(251, 191, 36, 0.95),
+    0 0 22px rgba(245, 158, 11, 0.7),
+    0 4px 10px rgba(146, 64, 14, 0.35);
+  pointer-events: none;
+  animation:
+    momentStarJump 1.85s cubic-bezier(0.28, 0.84, 0.42, 1) var(--star-delay, 0s) infinite,
+    momentStarGlow 1.85s ease-in-out var(--star-delay, 0s) infinite;
+  will-change: transform, filter, box-shadow;
+}
+
+.moment-star-badge svg {
+  width: 17px;
+  height: 17px;
+  fill: #fffdf0;
+  stroke: #b45309;
+  stroke-width: 1.1;
+  filter: drop-shadow(0 0 4px rgba(255, 251, 235, 0.95));
+}
+
+.moments-stage.is-paused .moment-star-badge,
+.moments-stage.is-paused .moment-star-btn.is-starred {
+  animation-play-state: paused;
+}
+
+/* Admin Star Toggle Button (Top-Left, Only When Lock is Open) */
+.moment-star-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 7;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(146, 64, 14, 0.45);
+  background: rgba(255, 251, 235, 0.94);
+  color: #b45309;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(48, 32, 23, 0.18);
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.moment-star-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: fill 140ms ease, stroke 140ms ease;
+}
+
+.moment-star-btn:hover {
+  transform: scale(1.12);
+  border-color: #d97706;
+  background: #fef3c7;
+}
+
+.moment-star-btn.is-starred {
+  background: radial-gradient(circle at 35% 30%, #fff9db 0%, #fbbf24 60%, #d97706 100%);
+  border-color: #fffbeb;
+  color: #92400e;
+  box-shadow:
+    0 0 12px rgba(251, 191, 36, 0.95),
+    0 0 24px rgba(245, 158, 11, 0.65);
+  animation:
+    momentStarJump 1.85s cubic-bezier(0.28, 0.84, 0.42, 1) var(--star-delay, 0s) infinite,
+    momentStarGlow 1.85s ease-in-out var(--star-delay, 0s) infinite;
+}
+
+.moment-star-btn.is-starred svg {
+  fill: #fffdf0;
+  stroke: #b45309;
+  stroke-width: 1.2;
+}
+
+@keyframes momentStarJump {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+  12% {
+    transform: translateY(2px) scale(1.12, 0.88) rotate(-3deg);
+  }
+  30% {
+    transform: translateY(-10px) scale(0.95, 1.1) rotate(8deg);
+  }
+  44% {
+    transform: translateY(0) scale(1.08, 0.92) rotate(-4deg);
+  }
+  58% {
+    transform: translateY(-5px) scale(0.98, 1.05) rotate(5deg);
+  }
+  72% {
+    transform: translateY(0) scale(1.03, 0.97) rotate(0deg);
+  }
+}
+
+@keyframes momentStarGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 8px rgba(251, 191, 36, 0.82),
+      0 0 18px rgba(245, 158, 11, 0.55),
+      0 3px 8px rgba(146, 64, 14, 0.3);
+  }
+  30% {
+    box-shadow:
+      0 0 16px rgba(254, 240, 138, 1),
+      0 0 32px rgba(251, 191, 36, 0.9),
+      0 0 44px rgba(245, 158, 11, 0.55);
+  }
+  58% {
+    box-shadow:
+      0 0 12px rgba(253, 224, 71, 0.95),
+      0 0 24px rgba(245, 158, 11, 0.72),
+      0 4px 10px rgba(146, 64, 14, 0.32);
+  }
+}
+
+.mp-author-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mp-star-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff8dc 0%, #fde68a 100%);
+  border: 1px solid rgba(217, 119, 6, 0.55);
+  color: #92400e;
+  font-size: 0.7rem;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+}
+
+.mp-star-badge[hidden] {
+  display: none !important;
+}
+
+.mp-star-svg {
+  fill: #f59e0b;
+  stroke: #b45309;
+  stroke-width: 1;
+  animation: momentStarJump 1.85s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
 }
 
 @keyframes momentSway {
@@ -2114,7 +3112,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .moment-polaroid {
+  .moment-polaroid,
+  .moment-star-badge,
+  .moment-star-btn.is-starred,
+  .mp-star-svg {
     animation: none !important;
   }
 }

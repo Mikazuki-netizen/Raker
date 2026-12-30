@@ -18,6 +18,7 @@ function doGet() {
   const pesertaTab = props.getProperty("PESERTA_TAB") || "peserta";
   const ucapanTab = props.getProperty("UCAPAN_TAB") || "ucapan";
   const momentsTab = props.getProperty("MOMENTS_TAB") || "moments";
+  const persiapanAtvTab = props.getProperty("PERSIAPAN_ATV_TAB") || "persiapan_atv";
 
   const ss = SpreadsheetApp.openByUrl(sheetUrl);
   return ContentService.createTextOutput(
@@ -27,7 +28,8 @@ function doGet() {
       rundown: sheetToObjects(ss.getSheetByName(rundownTab)),
       peserta: sheetToObjects(ss.getSheetByName(pesertaTab)),
       ucapan: sheetToObjects(ss.getSheetByName(ucapanTab)),
-      moments: sheetToObjects(ss.getSheetByName(momentsTab))
+      moments: sheetToObjects(ss.getSheetByName(momentsTab)),
+      persiapan_atv: sheetToObjects(ss.getSheetByName(persiapanAtvTab))
     })
   ).setMimeType(ContentService.MimeType.JSON);
 }
@@ -112,16 +114,57 @@ function doPost(e) {
       let sheet = ss.getSheetByName(momentsTab);
       if (!sheet) {
         sheet = ss.insertSheet(momentsTab);
-        sheet.appendRow(["id", "waktu", "nama", "caption", "file_id", "thumb_url", "full_url"]);
+        sheet.appendRow(["id", "waktu", "nama", "caption", "file_id", "thumb_url", "full_url", "starred"]);
       }
-      sheet.appendRow([id, waktu, nama, caption, fileId, thumbUrl, fullUrl]);
-      return jsonOut({ ok: true, id: id, fileId: fileId, thumbUrl: thumbUrl, fullUrl: fullUrl });
+      sheet.appendRow([id, waktu, nama, caption, fileId, thumbUrl, fullUrl, "false"]);
+      return jsonOut({ ok: true, id: id, fileId: fileId, thumbUrl: thumbUrl, fullUrl: fullUrl, starred: false });
     } catch (err) {
       return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
     }
   }
 
-  // 4. Hapus Foto Momen (Khusus Admin)
+  // 4. Pin / Unpin Bintang Foto Momen (Khusus Admin, maks 5 bintang)
+  if (body.action === "star_moment") {
+    if (String(body.password || "") !== ADMIN_PASSWORD) {
+      return jsonOut({ ok: false, error: "Password admin salah" });
+    }
+    const targetId = String(body.id || "").trim();
+    const shouldStar = Boolean(body.starred);
+    if (!targetId) return jsonOut({ ok: false, error: "ID tidak valid" });
+
+    const ss = SpreadsheetApp.openByUrl(sheetUrl);
+    const sheet = ss.getSheetByName(momentsTab);
+    if (!sheet) return jsonOut({ ok: false, error: "Tab moments tidak ditemukan" });
+
+    const values = sheet.getDataRange().getValues();
+    if (values.length < 2) return jsonOut({ ok: false, error: "Belum ada data momen" });
+    let headers = values[0].map((h) => String(h).trim().toLowerCase());
+    let starCol = headers.indexOf("starred");
+    if (starCol === -1) {
+      starCol = headers.length;
+      sheet.getRange(1, starCol + 1).setValue("starred");
+    }
+
+    let currentPinnedCount = 0;
+    let targetRow = -1;
+    for (let r = 1; r < values.length; r++) {
+      const rowId = String(values[r][0] || "").trim();
+      const rowStar = /^(true|1|yes|ya)$/i.test(String(values[r][starCol] || "").trim());
+      if (rowId === targetId) {
+        targetRow = r + 1;
+      } else if (rowStar) {
+        currentPinnedCount++;
+      }
+    }
+    if (targetRow === -1) return jsonOut({ ok: false, error: "Momen tidak ditemukan" });
+    if (shouldStar && currentPinnedCount >= 5) {
+      return jsonOut({ ok: false, error: "Maksimal 5 foto berbintang yang dapat di-pin" });
+    }
+    sheet.getRange(targetRow, starCol + 1).setValue(shouldStar ? "true" : "false");
+    return jsonOut({ ok: true, id: targetId, starred: shouldStar });
+  }
+
+  // 5. Hapus Foto Momen (Khusus Admin)
   if (body.action === "delete_moment") {
     if (String(body.password || "") !== ADMIN_PASSWORD) {
       return jsonOut({ ok: false, error: "Password admin salah" });
@@ -158,6 +201,7 @@ function doPost(e) {
   if (body.pesertaSheetName) props.setProperty("PESERTA_TAB", String(body.pesertaSheetName).trim());
   if (body.ucapanSheetName) props.setProperty("UCAPAN_TAB", String(body.ucapanSheetName).trim());
   if (body.momentsSheetName) props.setProperty("MOMENTS_TAB", String(body.momentsSheetName).trim());
+  if (body.persiapanAtvSheetName) props.setProperty("PERSIAPAN_ATV_TAB", String(body.persiapanAtvSheetName).trim());
 
   return jsonOut({ ok: true });
 }

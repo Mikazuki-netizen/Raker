@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Besley:wght@700;800&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dela+Gothic+One&family=Lobster&family=Lora:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Slab:wght@500;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css?v=20261224k" />
-  <link rel="stylesheet" href="css/remake-enhancements.css?v=20261224f" />
+  <link rel="stylesheet" href="css/remake-enhancements.css?v=20261230a" />
   <link rel="stylesheet" href="css/lcd-presentation.css?v=20261223j" />
 </head>
 
@@ -432,9 +432,10 @@
                 </svg>
               </div>
 
-              <!-- Large Rotating Film Reel (Lower-Right) -->
-              <div class="ticket-reel" aria-hidden="true">
-                <svg viewBox="0 0 100 100" fill="none">
+              <!-- Interactive Rotating Film Reel + 3 Orbiting 2D ATV Riders (Lower-Right) -->
+              <button type="button" class="ticket-reel ticket-reel-atv-hub" id="btn-atv-float"
+                aria-label="Lihat Persiapan Wisata ATV Kaliurang" title="Klik ATV atau kaset untuk info Persiapan ATV!">
+                <svg class="ticket-reel-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
                   <circle cx="50" cy="50" r="44" fill="#382319" stroke="#C18A3D" stroke-width="3" />
                   <circle cx="50" cy="50" r="34" stroke="#8C3024" stroke-width="2" stroke-dasharray="6 4" />
                   <circle cx="50" cy="24" r="9" fill="#F3E5C8" />
@@ -444,53 +445,24 @@
                   <circle cx="25" cy="42" r="9" fill="#F3E5C8" />
                   <circle cx="50" cy="50" r="8" fill="#C18A3D" />
                 </svg>
-              </div>
+                <span class="ticket-reel-cta" aria-hidden="true">Klik saya</span>
+                <span class="atv-orbit-ring" aria-hidden="true">
+                  <span class="atv-orbit-rider r-red">
+                    <img src="assets/atv-rider-red.webp?v=20261229" alt="" class="atv-orbit-img" decoding="async" />
+                  </span>
+                  <span class="atv-orbit-rider r-blue">
+                    <img src="assets/atv-rider-blue.webp?v=20261229" alt="" class="atv-orbit-img" decoding="async" />
+                  </span>
+                  <span class="atv-orbit-rider r-green">
+                    <img src="assets/atv-rider-green.webp?v=20261229" alt="" class="atv-orbit-img" decoding="async" />
+                  </span>
+                </span>
+              </button>
 
               <!-- Main Tilted Cinema Ticket -->
               <div class="ticket-main-sheet">
                 <div class="ticket-inner-border">
                   <div class="ticket-film-strip" aria-hidden="true"></div>
-
-                  <!-- 8-Bit Tugu Jogja Pixel Graphic -->
-                  <div class="ticket-watermark" aria-hidden="true">
-                    <svg class="tugu-8bit-svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
-                      <!-- Pixel Sparkles -->
-                      <rect class="tugu-sparkle s1" x="6" y="7" width="1" height="1" fill="#C82027" />
-                      <rect class="tugu-sparkle s2" x="25" y="9" width="1" height="1" fill="#B58A53" />
-                      <rect class="tugu-sparkle s3" x="23" y="4" width="1" height="1" fill="#C82027" />
-
-                      <!-- Tugu Jogja 8-Bit Spire & Gold Tip -->
-                      <rect x="15" y="2" width="2" height="2" fill="#B58A53" />
-                      <rect x="14" y="4" width="4" height="1" fill="#C82027" />
-                      <rect x="15" y="5" width="2" height="5" fill="#FBF5E8" stroke="#542B18" stroke-width="0.3" />
-                      <rect x="14" y="9" width="4" height="1" fill="#B58A53" />
-
-                      <!-- Upper Tapered Body -->
-                      <rect x="13" y="10" width="6" height="2" fill="#542B18" />
-                      <rect x="14" y="10" width="4" height="2" fill="#FBF5E8" />
-                      <rect x="12" y="12" width="8" height="7" fill="#542B18" />
-                      <rect x="13" y="12" width="6" height="7" fill="#FBF5E8" />
-                      <!-- Gold & Red Heritage Band -->
-                      <rect x="13" y="13" width="6" height="1" fill="#B58A53" />
-                      <rect x="14" y="15" width="4" height="2" fill="#C82027" />
-                      <rect x="13" y="18" width="6" height="1" fill="#B58A53" />
-
-                      <!-- Mid Cornice -->
-                      <rect x="11" y="19" width="10" height="2" fill="#542B18" />
-                      <rect x="12" y="19" width="8" height="1" fill="#E9D7B7" />
-
-                      <!-- Lower Pedestal -->
-                      <rect x="12" y="21" width="8" height="5" fill="#542B18" />
-                      <rect x="13" y="21" width="6" height="5" fill="#FBF5E8" />
-                      <rect x="15" y="22" width="2" height="3" fill="#B58A53" />
-
-                      <!-- Stepped Base -->
-                      <rect x="10" y="26" width="12" height="2" fill="#542B18" />
-                      <rect x="11" y="26" width="10" height="1" fill="#DFD0B0" />
-                      <rect x="8" y="28" width="16" height="2" fill="#542B18" />
-                      <rect x="9" y="28" width="14" height="1" fill="#C5915A" />
-                    </svg>
-                  </div>
 
                   <div class="pass-header">
                     <div>
@@ -582,7 +554,6 @@
                   <div class="pass-footer">
                     <span class="pass-sync-note" id="hero-sync-note">Data tersinkronisasi dari database
                       lokal/sheet</span>
-                    <span class="ticket-stamp" aria-hidden="true">TUGU JOGJA</span>
                   </div>
                 </div>
               </div>
@@ -710,9 +681,6 @@
             <button type="button" class="arcade-btn" id="btn-arcade-horn">
               <span>Klakson Telolet</span>
             </button>
-            <button type="button" class="arcade-btn is-game" id="btn-arcade-game">
-              <span id="btn-arcade-game-label">Mainkan Mini-Game</span>
-            </button>
           </div>
           <div class="arcade-sky-tabs" id="arcade-sky-tabs" role="tablist" aria-label="Pilih Suasana Langit">
             <button type="button" class="arcade-sky-tab is-active" data-sky="day" role="tab"
@@ -728,16 +696,6 @@
       <!-- Full-width 8-Bit Parallax Driving Stage (Truck stays centered) -->
       <div class="pixel-journey-stage" id="pixel-journey-stage" data-sky="day" aria-hidden="true">
         <div class="px-stars" aria-hidden="true"></div>
-        <!-- Playable SIBA Arcade Mini-Game Overlay -->
-        <div class="arcade-game-hud" id="arcade-game-hud" hidden>
-          <div class="arcade-hud-stats">
-            <span class="arcade-score-pill">SKOR: <strong id="arcade-score">0</strong></span>
-            <span class="arcade-score-pill is-best">REKOR: <strong id="arcade-best">0</strong></span>
-          </div>
-          <div class="arcade-hud-hint">Tekan <kbd>Spasi</kbd> / Klik Layar untuk Lompat!</div>
-          <button type="button" class="arcade-jump-btn" id="btn-arcade-jump">LOMPAT ▲</button>
-        </div>
-        <canvas id="arcade-game-canvas" class="arcade-game-canvas" hidden></canvas>
         <!-- Layer 1: Distant 8-bit Clouds (Slowest) -->
         <div class="px-layer px-clouds">
           <div class="px-track px-clouds-track">
@@ -871,8 +829,21 @@
           </div>
         </div>
 
-        <!-- Layer 4: Centered 8-Bit Convoy (Bus Pariwisata Rombongan Mengawal Truk SIBA SURYA) -->
+        <!-- Layer 4: Centered 8-Bit Convoy (ATV + Bus Pariwisata Rombongan + Truk SIBA SURYA) -->
         <div class="px-convoy-anchor">
+          <!-- 0. Pengendara ATV di Belakang Bus (Klik untuk Animasi Narik Persiapan ATV!) -->
+          <button type="button" class="px-atv-rig" id="px-atv-rig"
+            title="Klik ATV untuk animasi Persiapan ATV!"
+            aria-label="Klik ATV untuk melihat Persiapan ATV">
+            <span class="px-atv-bubble" aria-hidden="true">Klik saya</span>
+            <img src="assets/atv-rider-red.webp?v=20261229" alt="Peserta Wisata ATV Kaliurang"
+              class="px-atv-sprite" />
+            <div class="px-dust-emitter is-atv-rear" aria-hidden="true">
+              <span class="px-dust d1"></span>
+              <span class="px-dust d2"></span>
+            </div>
+          </button>
+
           <!-- 1. Bus Pariwisata Rombongan Peserta (Tepat di belakang Truk) -->
           <div class="px-bus-rig" id="px-bus-rig" role="button" tabindex="0" title="Klik bus untuk menyalip truk!"
             aria-label="Klik bus untuk animasi menyalip truk">
@@ -1015,7 +986,7 @@
                 <svg id="fieldmap-svg" class="fieldmap-svg" viewBox="0 0 1024 575" preserveAspectRatio="xMidYMid meet"
                   role="img" aria-label="Peta Rencana Kegiatan Raker 2027 PT Siba Surya - DI. Yogyakarta">
                   <!-- 1:1 Visual Roadmap Illustration -->
-                  <image href="assets/roadmap-raker-2027.webp?v=20261204p" x="0" y="0" width="1024" height="575"
+                  <image href="assets/roadmap-raker-2027.webp?v=20261230siba" x="0" y="0" width="1024" height="575"
                     preserveAspectRatio="xMidYMid meet" />
 
                   <!-- Active Waypoint Halo (Lights up on active rundown location) -->
@@ -1234,11 +1205,15 @@
             <span class="section-kicker">Galeri Langsung · Foto Peserta</span>
             <h2 class="section-title">Capture Every Moment Raker 2027</h2>
             <p class="section-subtitle">
-              Abadikan keseruan Raker 2027 langsung dari kamera Anda. Klik ikon kamera di kiri untuk menjepret, atau
-              klik foto gantung untuk melihat preview.
+              Abadikan keseruan Raker 2027 langsung dari kamera Anda. Klik ikon kamera di kiri untuk menjepret.<br />
+              Event foto ini berhadiah, kita akan memilih 5 orang yang akan menjadi pemenang nantinya!
             </p>
           </div>
           <div class="moments-header-actions">
+            <span class="moments-pin-pill" id="moments-pin-pill" hidden>
+              <span class="moments-pin-pill-star" aria-hidden="true">★</span>
+              <span id="moments-pin-pill-text">0/5</span>
+            </span>
             <span class="moments-count-pill" id="moments-count-pill">0 momen</span>
             <button type="button" class="btn-admin-ucapan" id="btn-admin-moments" title="Mode Admin Momen"
               aria-label="Mode Admin Momen">
@@ -1826,33 +1801,81 @@
     </div>
   </div>
 
-  <!-- Floating Interactive Javanese Gamelan Mini-Studio -->
-  <div class="gamelan-dock" id="gamelan-dock">
-    <button type="button" class="gamelan-toggle-pill" id="btn-gamelan-toggle" aria-expanded="false"
-      aria-controls="gamelan-panel">
-      <span>Gamelan Jogja</span>
-    </button>
-    <div class="gamelan-panel" id="gamelan-panel" hidden>
-      <div class="gamelan-panel-head">
-        <div>
-          <small>Laras Slendro · Synthesizer</small>
-          <strong>Mini Saron Yogyakarta</strong>
+  <!-- Interactive ATV Race & Persiapan ATV Box Overlay -->
+  <div class="atv-race-overlay" id="atv-race-overlay" role="dialog" aria-modal="true"
+    aria-labelledby="atv-box-title" hidden>
+    <div class="atv-race-backdrop" id="atv-race-backdrop"></div>
+
+    <!-- Animated Race Lane -->
+    <div class="atv-race-stage" id="atv-race-stage" aria-hidden="true">
+      <div class="atv-race-track-line"></div>
+
+      <!-- The Box Being Pulled (stops & detaches in center) -->
+      <div class="atv-pulled-box-wrap" id="atv-pulled-box-wrap">
+        <div class="atv-snap-burst" id="atv-snap-burst">
+          <span>SNAP!</span>
         </div>
-        <button type="button" class="gamelan-melody-btn" id="btn-gamelan-melody">▶ Melodi</button>
+        <div class="atv-rope-stub" id="atv-rope-stub"></div>
+        <div class="atv-prep-card" id="atv-prep-card">
+          <button type="button" class="atv-prep-close" id="btn-atv-close" aria-label="Tutup Persiapan ATV">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+          <h3 class="atv-prep-title" id="atv-box-title">Persiapan ATV</h3>
+          <ol class="atv-prep-list">
+            <li>
+              <span class="atv-prep-num">1</span>
+              <span>Jas hujan instant</span>
+            </li>
+            <li>
+              <span class="atv-prep-num">2</span>
+              <span>Baju ganti (Ganti Putih Cream)</span>
+            </li>
+            <li>
+              <span class="atv-prep-num">3</span>
+              <span>Peralatan Mandi</span>
+            </li>
+            <li>
+              <span class="atv-prep-num">4</span>
+              <span>Sneakers cadangan.</span>
+            </li>
+          </ol>
+          <button type="button" class="atv-prep-done-btn" id="btn-atv-done">Siap Seru-seruan! 🏁</button>
+        </div>
       </div>
-      <div class="gamelan-keys" id="gamelan-keys">
-        <button type="button" class="gamelan-key" data-note="261.63"
-          data-key="1"><span>1</span><small>Ji</small></button>
-        <button type="button" class="gamelan-key" data-note="293.66"
-          data-key="2"><span>2</span><small>Ro</small></button>
-        <button type="button" class="gamelan-key" data-note="329.63"
-          data-key="3"><span>3</span><small>Lu</small></button>
-        <button type="button" class="gamelan-key" data-note="392.00"
-          data-key="5"><span>5</span><small>Ma</small></button>
-        <button type="button" class="gamelan-key" data-note="440.00"
-          data-key="6"><span>6</span><small>Nem</small></button>
-        <button type="button" class="gamelan-key is-high" data-note="523.25"
-          data-key="i"><span>1̇</span><small>Ji'</small></button>
+
+      <!-- The Rope Connecting the Box to the 3 Racing ATVs -->
+      <div class="atv-tow-rope" id="atv-tow-rope"></div>
+
+      <!-- Pack of 3 Racing ATV Riders (facing right) -->
+      <div class="atv-pack" id="atv-pack">
+        <div class="atv-dust-trail" aria-hidden="true">
+          <span class="dust d1"></span>
+          <span class="dust d2"></span>
+          <span class="dust d3"></span>
+          <span class="dust d4"></span>
+        </div>
+
+        <!-- Rider 1 (Rear): Girl with Ponytail & Sunglasses on Head — GREEN ATV -->
+        <div class="atv-unit atv-unit-green">
+          <img src="assets/atv-rider-green.webp?v=20261229" alt="Peserta ATV Hijau" class="atv-rider-img"
+            width="156" height="179" decoding="async" />
+        </div>
+
+        <!-- Rider 2 (Middle): Boy with Glasses & Raised Fist — BLUE ATV -->
+        <div class="atv-unit atv-unit-blue">
+          <img src="assets/atv-rider-blue.webp?v=20261229" alt="Peserta ATV Biru" class="atv-rider-img"
+            width="156" height="179" decoding="async" />
+        </div>
+
+        <!-- Rider 3 (Lead): Boy with Backwards Maroon Cap & Sunglasses — RED ATV -->
+        <div class="atv-unit atv-unit-red">
+          <img src="assets/atv-rider-red.webp?v=20261229" alt="Peserta ATV Merah" class="atv-rider-img"
+            width="156" height="182" decoding="async" />
+        </div>
       </div>
     </div>
   </div>
@@ -1941,7 +1964,15 @@
         </div>
         <div class="memory-lightbox-meta">
           <div>
-            <span class="ml-meta-year" id="mp-author">Peserta Raker</span>
+            <div class="mp-author-row">
+              <span class="ml-meta-year" id="mp-author">Peserta Raker</span>
+              <span class="mp-star-badge" id="mp-star-badge" hidden>
+                <svg class="mp-star-svg" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.2l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.09l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.2z" />
+                </svg>
+                <span>Terpin</span>
+              </span>
+            </div>
             <p class="ml-meta-caption" id="mp-caption"></p>
           </div>
           <div class="ml-nav-controls">
@@ -2099,14 +2130,14 @@
   </div>
 
   <!-- Scripts -->
-  <script src="config.js?v=20261224h"></script>
+  <script src="config.js?v=20261230a"></script>
   <script src="js/default-data.js?v=20261203a"></script>
   <script src="js/csv.js?v=20261203a"></script>
-  <script src="js/sheets.js?v=20261224j"></script>
-  <script src="js/field-map.js?v=20261208p"></script>
+  <script src="js/sheets.js?v=20261230a"></script>
+  <script src="js/field-map.js?v=20261230a"></script>
   <script src="js/participants.js?v=20261224e"></script>
   <script src="js/app.js?v=20261215b"></script>
-  <script src="js/remake-enhancements.js?v=20261224h"></script>
+  <script src="js/remake-enhancements.js?v=20261230a"></script>
   <script src="js/lcd-presentation.js?v=20261223j"></script>
 </body>
 

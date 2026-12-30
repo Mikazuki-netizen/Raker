@@ -31,6 +31,7 @@ window.RakerSheets = (function () {
       ucapanSheetName: saved.ucapanSheetName || base.ucapanSheetName || "ucapan",
       momentsSheetName: saved.momentsSheetName || base.momentsSheetName || "moments",
       tiketSheetName: saved.tiketSheetName || base.tiketSheetName || "tiket",
+      persiapanAtvSheetName: saved.persiapanAtvSheetName || base.persiapanAtvSheetName || "persiapan_atv",
       rundownCsvUrl: saved.rundownCsvUrl || base.rundownCsvUrl || "",
       pesertaCsvUrl: saved.pesertaCsvUrl || base.pesertaCsvUrl || "",
       appsScriptUrl: saved.appsScriptUrl || base.appsScriptUrl || ""
@@ -483,6 +484,14 @@ window.RakerSheets = (function () {
     const thumb = pick(raw, ["thumb_url", "thumbnail", "full_url", "url", "image"], "");
     const full = pick(raw, ["full_url", "url", "thumb_url", "image"], thumb);
     if (!thumb && !full) return null;
+    const rawStar = pick(raw, ["starred", "pinned", "bintang", "pin"], "");
+    const hasStarField =
+      raw &&
+      (Object.prototype.hasOwnProperty.call(raw, "starred") ||
+        Object.prototype.hasOwnProperty.call(raw, "pinned") ||
+        Object.prototype.hasOwnProperty.call(raw, "bintang") ||
+        Object.prototype.hasOwnProperty.call(raw, "pin"));
+    const starred = /^(true|1|yes|ya|★|pinned|starred)$/i.test(String(rawStar).trim());
     return {
       id: pick(raw, ["id"], "mom-" + (idx + 1)),
       waktu: pick(raw, ["waktu", "timestamp", "tanggal"], ""),
@@ -490,7 +499,9 @@ window.RakerSheets = (function () {
       caption: pick(raw, ["caption", "judul", "keterangan"], "Momen Raker 2027"),
       fileId: pick(raw, ["file_id"], ""),
       thumbUrl: thumb,
-      fullUrl: full
+      fullUrl: full,
+      starred: starred,
+      hasStarField: Boolean(hasStarField)
     };
   }
 
@@ -567,6 +578,24 @@ window.RakerSheets = (function () {
     return res.json();
   }
 
+  async function setMomentStar(id, starred, password) {
+    const settings = getSettings();
+    if (!settings.appsScriptUrl) {
+      return { ok: false, reason: "no_apps_script" };
+    }
+    const res = await fetch(settings.appsScriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "star_moment",
+        id: id,
+        starred: Boolean(starred),
+        password: password
+      })
+    });
+    return res.json();
+  }
+
   function normalizeTiketRow(raw, idx) {
     const judul = pick(raw, ["judul", "title", "nama", "lokasi", "kegiatan"], "").trim();
     const label = pick(raw, ["label", "subjudul", "subtitle", "tanggal", "keterangan", "waktu"], "").trim();
@@ -637,6 +666,64 @@ window.RakerSheets = (function () {
     return { mode: "default", items: null };
   }
 
+  function normalizePersiapanAtvRow(raw, idx) {
+    let noRaw = pick(raw, ["no", "urutan", "id"], "").trim();
+    let text = pick(raw, ["item", "nama", "judul", "persiapan", "keterangan", "teks", "perlengkapan"], "").trim();
+
+    // Handle single-column paste format like "no,item" -> "1,Jas hujan instant"
+    if (!text && raw && typeof raw === "object") {
+      const firstVal = String(Object.values(raw).find((v) => String(v || "").trim()) || "").trim();
+      const commaMatch = firstVal.match(/^(\d+)\s*[,;|\t]\s*(.+)$/);
+      if (commaMatch) {
+        noRaw = commaMatch[1].trim();
+        text = commaMatch[2].trim();
+      } else if (firstVal && !/^no\s*[,;|]?\s*item$/i.test(firstVal)) {
+        text = firstVal;
+      }
+    }
+
+    if (!text) return null;
+    return {
+      no: noRaw || String(idx + 1),
+      text: text
+    };
+  }
+
+  async function loadPersiapanAtv() {
+    const settings = getSettings();
+    if (settings.appsScriptUrl) {
+      try {
+        const res = await fetch(settings.appsScriptUrl, { method: "GET", cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.persiapan_atv) && json.persiapan_atv.length) {
+            const items = json.persiapan_atv.map(normalizePersiapanAtvRow).filter(Boolean);
+            if (items.length) {
+              return { mode: "live", items: items };
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("[Sheets] Apps Script persiapan_atv fallback ke CSV:", err);
+      }
+    }
+    const sheetId = window.RakerCsv.extractSpreadsheetId(settings.spreadsheetUrl);
+    if (sheetId) {
+      try {
+        const rows = await loadSheetTab(sheetId, settings.persiapanAtvSheetName || "persiapan_atv", "");
+        if (Array.isArray(rows) && rows.length) {
+          const items = rows.map(normalizePersiapanAtvRow).filter(Boolean);
+          if (items.length) {
+            return { mode: "live", items: items };
+          }
+        }
+      } catch (err) {
+        console.warn("[Sheets] Tab '" + settings.persiapanAtvSheetName + "' belum tersedia atau kosong:", err);
+      }
+    }
+    return { mode: "default", items: null };
+  }
+
   return {
     getSettings,
     saveSettings,
@@ -649,6 +736,8 @@ window.RakerSheets = (function () {
     loadMoments,
     addMoment,
     deleteMoment,
-    loadTiketRoute
+    setMomentStar,
+    loadTiketRoute,
+    loadPersiapanAtv
   };
 })();

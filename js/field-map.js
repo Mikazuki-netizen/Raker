@@ -27,38 +27,65 @@ window.RakerFieldMap = (function () {
   const VENUES = {
     SEM: {
       id: "SEM",
-      name: "Terminal Jombor",
-      typeLabel: "Keberangkatan (Semarang - Jogja)",
-      x: 498,
-      y: 128,
+      name: "PT. SIBA SURYA",
+      typeLabel: "Perjalanan Bus SMG - Jogja (Day1)",
+      x: 375,
+      y: 108,
       color: "#C8102E",
       confirmed: true
     },
     HOTEL: {
       id: "HOTEL",
       name: "De Djokja Hotel, Jogja",
-      typeLabel: "Lokasi Utama Raker 2027",
-      x: 497,
-      y: 332,
+      typeLabel: "Lokasi Utama Raker 2027 · Day 1–3",
+      x: 505,
+      y: 446,
       color: "#17365D",
       confirmed: true
     },
     RESTO: {
       id: "RESTO",
-      name: "Amco Bakehouse Jogja",
-      typeLabel: "Makan Malam di Resto · Day 2",
-      x: 708,
-      y: 304,
+      name: "Makan Malam di Resto",
+      typeLabel: "Amco Bakehouse Jogja · Day 2",
+      x: 722,
+      y: 416,
       color: "#C8102E",
+      confirmed: true
+    },
+    MBAH_CARIK: {
+      id: "MBAH_CARIK",
+      name: "Jadah Tempe Mbah Carik",
+      typeLabel: "Oleh-oleh Kaliurang · Day 3",
+      x: 780,
+      y: 120,
+      color: "#17365D",
       confirmed: true
     },
     TOURISM_01: {
       id: "TOURISM_01",
-      name: "Malioboro",
-      typeLabel: "Wisata & Oleh-oleh · Day 3",
-      x: 320,
-      y: 368,
+      name: "ATV Oxygen Kaliurang",
+      typeLabel: "Wisata ATV Kaliurang · Day 3",
+      x: 194,
+      y: 332,
+      color: "#C8102E",
+      confirmed: true
+    },
+    RAMINTEN: {
+      id: "RAMINTEN",
+      name: "The Waroeng of Raminten",
+      typeLabel: "Makan Malam Kaliurang · Day 3",
+      x: 822,
+      y: 280,
       color: "#17365D",
+      confirmed: true
+    },
+    BAKPIA: {
+      id: "BAKPIA",
+      name: "Bakpia JogKem",
+      typeLabel: "Belanja Oleh-oleh & Pulang · Day 3",
+      x: 294,
+      y: 468,
+      color: "#C8102E",
       confirmed: true
     },
     TOURISM_02: {
@@ -305,7 +332,12 @@ window.RakerFieldMap = (function () {
     if (item.location_id && VENUES[item.location_id]) return item.location_id;
     const loc = (item.lokasi || "").toLowerCase();
     const title = (item.judul || "").toLowerCase();
-    if (item.fase === "berangkat" || item.fase === "pulang" || loc.includes("semarang")) return "SEM";
+    const text = title + " " + loc;
+    if (text.includes("mbah carik") || text.includes("jadah tempe")) return "MBAH_CARIK";
+    if (text.includes("raminten")) return "RAMINTEN";
+    if (text.includes("bakpia") || text.includes("jogkem")) return "BAKPIA";
+    if (text.includes("atv") || text.includes("oxygen")) return "TOURISM_01";
+    if (item.fase === "berangkat" || item.fase === "pulang" || loc.includes("semarang") || title.includes("perjalanan bus")) return "SEM";
     if (title.includes("makan malam di resto") || loc.includes("amco") || loc.includes("allabun") || loc.includes("external") || loc.trim() === "resto") return "RESTO";
     if (loc.includes("tambahan") || title.includes("additional") || title.includes("opsional")) return "TOURISM_02";
     if (loc.includes("wisata") || loc.includes("tourism") || title.includes("wisata") || title.includes("oleh-oleh")) return "TOURISM_01";
@@ -962,10 +994,124 @@ window.RakerFieldMap = (function () {
       .replace(/"/g, "&quot;");
   }
 
+  function focusEvent(opts) {
+    const options = opts || {};
+    const requestedDay = options.day || "ALL";
+    const locId = options.locId || null;
+    const matchers = Array.isArray(options.keywords) ? options.keywords : [];
+    const pickLast = Boolean(options.pickLast);
+
+    // Clear search so target item is never hidden
+    if (searchQuery) {
+      searchQuery = "";
+      if (els.searchInput) els.searchInput.value = "";
+    }
+
+    // Apply day tab without hijacking camera
+    activeDay = requestedDay;
+    if (els.tabsContainer) {
+      els.tabsContainer.querySelectorAll("[data-day]").forEach((btn) => {
+        const isMatch = btn.getAttribute("data-day") === activeDay;
+        btn.classList.toggle("is-active", isMatch);
+        btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+      });
+    }
+    updateTabIndicator();
+    applyFilter();
+
+    function findBestItem(list) {
+      if (!list.length) return null;
+      const ordered = pickLast ? [...list].reverse() : list;
+
+      if (matchers.length) {
+        // Priority 1: Match directly in item title (judul)
+        for (const kw of matchers) {
+          const needle = kw.toLowerCase();
+          const titleHit = ordered.find((item) => (item.judul || "").toLowerCase().includes(needle));
+          if (titleHit) return titleHit;
+        }
+        // Priority 2: Match across combined fields
+        for (const kw of matchers) {
+          const needle = kw.toLowerCase();
+          const hit = ordered.find((item) => {
+            const hay = ((item.judul || "") + " " + (item.lokasi || "") + " " + (item.fase || "") + " " + (item.keterangan || "")).toLowerCase();
+            return hay.includes(needle);
+          });
+          if (hit) return hit;
+        }
+      }
+
+      if (locId) {
+        const byLoc = ordered.find((item) => resolveLocationId(item) === locId);
+        if (byLoc) return byLoc;
+      }
+
+      return pickLast ? list[list.length - 1] : list[0];
+    }
+
+    let targetItem = findBestItem(visibleItems);
+    // If current day filter missed the venue/event, fall back to ALL days
+    if (!targetItem && activeDay !== "ALL") {
+      activeDay = "ALL";
+      if (els.tabsContainer) {
+        els.tabsContainer.querySelectorAll("[data-day]").forEach((btn) => {
+          const isMatch = btn.getAttribute("data-day") === "ALL";
+          btn.classList.toggle("is-active", isMatch);
+          btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+      }
+      updateTabIndicator();
+      applyFilter();
+      targetItem = findBestItem(visibleItems);
+    }
+
+    const finalLocId = (targetItem && resolveLocationId(targetItem)) || (locId && VENUES[locId] ? locId : null);
+    if (finalLocId) selectedLocationId = finalLocId;
+
+    if (targetItem) {
+      selectStop(targetItem.id, false);
+      // Ensure inner rundown scroll runs after outer page smooth scroll starts
+      const scrollId = targetItem.id;
+      setTimeout(() => {
+        if (!els.rundownList) return;
+        const targetRow = els.rundownList.querySelector('[data-rundown-id="' + CSS.escape(scrollId) + '"]');
+        if (targetRow) {
+          const listRect = els.rundownList.getBoundingClientRect();
+          const rowRect = targetRow.getBoundingClientRect();
+          const offsetTop = rowRect.top - listRect.top + els.rundownList.scrollTop;
+          const targetTop = Math.max(0, offsetTop - els.rundownList.clientHeight / 2 + targetRow.offsetHeight / 2);
+          els.rundownList.scrollTo({ top: targetTop, behavior: "smooth" });
+        }
+      }, 180);
+    } else {
+      renderAll();
+    }
+
+    // Keep full overview map visible with glowing pin halo (no popup drawer covering the map)
+    closeLocationPanel(false);
+    animateCameraTo(OVERVIEW_VIEWBOX, 550);
+  }
+
+  function focusVenue(locId, day) {
+    focusEvent({ locId, day: day || "ALL" });
+  }
+
+  function focusLastStop(day) {
+    focusEvent({
+      day: day || "Day 3",
+      locId: "SEM",
+      keywords: ["pulang", "jogjakarta - semarang", "jogja - semarang", "perjalanan bus jogja"],
+      pickLast: true
+    });
+  }
+
   return {
     init,
     setData,
     selectDay,
-    stepBy
+    stepBy,
+    focusEvent,
+    focusVenue,
+    focusLastStop
   };
 })();
