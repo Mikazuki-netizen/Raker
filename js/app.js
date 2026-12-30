@@ -711,9 +711,11 @@
         title.textContent = isLeader ? "Seragam Leader Pria dan Wanita" : "Seragam Karyawan Pria dan Wanita";
       }
       if (desc) {
-        desc.textContent = isLeader
-          ? "Baju seragam leader + Celana hitam bahan kain polos eksekutif."
-          : "Baju seragam karyawan + Celana hitam bahan kain polos eksekutif.";
+        desc.textContent =
+          (item && item.notes) ||
+          (isLeader
+            ? "Baju seragam leader + Celana hitam bahan kain polos eksekutif."
+            : "Baju seragam karyawan + Celana hitam bahan kain polos eksekutif.");
       }
       if (img) {
         img.src = isLeader ? "assets/dresscode-day2-leader.webp" : "assets/dresscode-day2-karyawan.webp";
