@@ -32,6 +32,7 @@ window.RakerSheets = (function () {
       momentsSheetName: saved.momentsSheetName || base.momentsSheetName || "moments",
       tiketSheetName: saved.tiketSheetName || base.tiketSheetName || "tiket",
       persiapanAtvSheetName: saved.persiapanAtvSheetName || base.persiapanAtvSheetName || "persiapan_atv",
+      dresscodeSheetName: saved.dresscodeSheetName || base.dresscodeSheetName || "dresscode",
       rundownCsvUrl: saved.rundownCsvUrl || base.rundownCsvUrl || "",
       pesertaCsvUrl: saved.pesertaCsvUrl || base.pesertaCsvUrl || "",
       appsScriptUrl: saved.appsScriptUrl || base.appsScriptUrl || ""
@@ -729,6 +730,74 @@ window.RakerSheets = (function () {
     return { mode: "default", items: null };
   }
 
+  function normalizeDresscodeRow(raw, idx) {
+    const dayRaw = pick(raw, ["day", "hari_ke", "no", "urutan"], String(idx + 1)).trim();
+    const dayMatch = dayRaw.match(/[123]/);
+    const day = dayMatch ? Number(dayMatch[0]) : idx + 1;
+    const hari = pick(raw, ["hari", "label_hari"], "Day " + day).trim();
+    const tanggal = formatSheetDate(pick(raw, ["tanggal", "date", "tgl"], "").trim());
+    const badge = pick(raw, ["badge", "label_foto", "label_gambar", "tag"], "").trim();
+    const judul = pick(raw, ["judul", "attire", "busana", "dresscode", "dress_code", "pakaian"], "").trim();
+    const keterangan = pick(raw, ["keterangan", "notes", "deskripsi", "detail", "catatan"], "").trim();
+    const tombol = pick(raw, ["tombol", "button", "cta", "rute"], "").trim();
+    if (!judul && !keterangan && !tanggal && !badge) return null;
+    return {
+      day,
+      hari,
+      tanggal,
+      badge,
+      judul,
+      keterangan,
+      tombol
+    };
+  }
+
+  async function loadDresscode() {
+    const settings = getSettings();
+    if (settings.appsScriptUrl) {
+      try {
+        const res = await fetch(settings.appsScriptUrl, { method: "GET", cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.dresscode) && json.dresscode.length) {
+            const items = json.dresscode.map(normalizeDresscodeRow).filter(Boolean);
+            if (items.length) {
+              return { mode: "live", items: items };
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("[Sheets] Apps Script dresscode fallback ke CSV:", err);
+      }
+    }
+    const sheetId = window.RakerCsv.extractSpreadsheetId(settings.spreadsheetUrl);
+    if (sheetId) {
+      try {
+        const rows = await loadSheetTab(sheetId, settings.dresscodeSheetName || "dresscode", "");
+        if (Array.isArray(rows) && rows.length) {
+          // Guard: gviz returns the FIRST tab ("tiket") if "dresscode" tab doesn't exist yet
+          const firstRow = rows[0] || {};
+          const hasDresscodeCols =
+            Object.prototype.hasOwnProperty.call(firstRow, "day") ||
+            Object.prototype.hasOwnProperty.call(firstRow, "tanggal") ||
+            Object.prototype.hasOwnProperty.call(firstRow, "keterangan") ||
+            Object.prototype.hasOwnProperty.call(firstRow, "badge") ||
+            Object.prototype.hasOwnProperty.call(firstRow, "attire") ||
+            Object.prototype.hasOwnProperty.call(firstRow, "dress_code");
+          if (hasDresscodeCols) {
+            const items = rows.map(normalizeDresscodeRow).filter(Boolean);
+            if (items.length) {
+              return { mode: "live", items: items };
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("[Sheets] Tab '" + settings.dresscodeSheetName + "' belum tersedia atau kosong:", err);
+      }
+    }
+    return { mode: "default", items: null };
+  }
+
   return {
     getSettings,
     saveSettings,
@@ -743,6 +812,7 @@ window.RakerSheets = (function () {
     deleteMoment,
     setMomentStar,
     loadTiketRoute,
-    loadPersiapanAtv
+    loadPersiapanAtv,
+    loadDresscode
   };
 })();

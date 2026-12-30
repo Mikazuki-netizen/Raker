@@ -15,6 +15,7 @@
     setup3DTicketTilt();
     setupClickableNavigationShortcuts();
     setupTicketRouteSync();
+    setupDresscodeSync();
     setupArcadeControls();
     setupMapAutoTour();
     setupBackToTop();
@@ -56,6 +57,53 @@
         .join("");
     } catch (err) {
       console.warn("[Ticket] Gagal sinkronisasi tab tiket:", err);
+    }
+  }
+
+  /* Sync Dress Code Harian cards & config metadata from Google Sheets tab "dresscode" */
+  async function setupDresscodeSync() {
+    const grid = document.getElementById("dresscode-grid");
+    if (!grid || !window.RakerSheets || typeof window.RakerSheets.loadDresscode !== "function") return;
+    try {
+      const res = await window.RakerSheets.loadDresscode();
+      if (!res || res.mode !== "live" || !Array.isArray(res.items) || !res.items.length) return;
+
+      const cards = Array.from(grid.querySelectorAll(".dresscode-card"));
+      const cfgList =
+        window.RAKER_CONFIG && window.RAKER_CONFIG.event && Array.isArray(window.RAKER_CONFIG.event.dressCodes)
+          ? window.RAKER_CONFIG.event.dressCodes
+          : null;
+
+      res.items.forEach((item) => {
+        const idx = Number(item.day) - 1;
+        const card = cards[idx];
+        if (card) {
+          const pillEl = card.querySelector(".dc-day-pill");
+          const dateEl = card.querySelector(".dc-date");
+          const badgeEl = card.querySelector(".dc-thumb-badge");
+          const titleEl = card.querySelector(".dc-attire");
+          const descEl = card.querySelector(".dc-desc");
+          const btnEl = card.querySelector(".dc-jump-btn");
+
+          if (pillEl && item.hari) pillEl.textContent = item.hari;
+          if (dateEl && item.tanggal) dateEl.textContent = item.tanggal;
+          if (badgeEl && item.badge) badgeEl.textContent = item.badge;
+          if (titleEl && item.judul) titleEl.textContent = item.judul;
+          if (descEl && item.keterangan) descEl.textContent = item.keterangan;
+          if (btnEl && item.tombol) btnEl.textContent = item.tombol;
+        }
+
+        if (cfgList) {
+          const cfgItem = cfgList.find((d) => Number(d.day) === Number(item.day));
+          if (cfgItem) {
+            if (item.tanggal) cfgItem.date = item.tanggal;
+            if (item.judul) cfgItem.attire = item.judul;
+            if (item.keterangan) cfgItem.notes = item.keterangan;
+          }
+        }
+      });
+    } catch (err) {
+      console.warn("[Dresscode] Gagal sinkronisasi tab dresscode:", err);
     }
   }
 

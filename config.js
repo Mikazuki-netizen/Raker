@@ -24,6 +24,7 @@ window.RAKER_CONFIG = {
   momentsSheetName: "moments",
   tiketSheetName: "tiket",
   persiapanAtvSheetName: "persiapan_atv",
+  dresscodeSheetName: "dresscode",
 
   // Opsional: Jika menggunakan "Publish to web" (CSV) per tab, isi URL di bawah ini
   rundownCsvUrl: "",
