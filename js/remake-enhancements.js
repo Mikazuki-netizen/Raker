@@ -531,10 +531,15 @@
 
             if (targetId && window.RakerSheets && typeof window.RakerSheets.deleteUcapan === "function") {
               try {
-                await window.RakerSheets.deleteUcapan(targetId, adminPassword);
+                const res = await window.RakerSheets.deleteUcapan(targetId, adminPassword);
+                if (!res || !res.ok) {
+                  window.alert("Gagal menghapus kartu pos di server: " + ((res && res.error) || "Respons tidak valid"));
+                }
                 await syncFromSheet();
               } catch (err) {
                 console.warn("[Ucapan] Gagal hapus di spreadsheet:", err);
+                window.alert("Gagal terhubung ke Apps Script saat menghapus kartu pos.");
+                await syncFromSheet();
               }
             }
           });
@@ -953,10 +958,17 @@
             renderMoments();
             if (window.RakerSheets && typeof window.RakerSheets.deleteMoment === "function") {
               try {
-                await window.RakerSheets.deleteMoment(id, adminPassword);
+                const res = await window.RakerSheets.deleteMoment(id, adminPassword);
+                if (!res || !res.ok) {
+                  showMomentsToast("Gagal hapus di server: " + ((res && res.error) || "Respons tidak valid"), true);
+                } else {
+                  showMomentsToast("Foto berhasil dihapus.", false);
+                }
                 await syncMoments();
               } catch (err) {
                 console.warn("[Moments] Gagal hapus:", err);
+                showMomentsToast("Gagal terhubung ke Apps Script saat menghapus foto.", true);
+                await syncMoments();
               }
             }
           });
