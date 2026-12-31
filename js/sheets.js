@@ -96,11 +96,13 @@ window.RakerSheets = (function () {
   }
 
   function resolveOfficialDressCode(hari, rawValue) {
+    const clean = String(rawValue || "").trim();
+    if (clean && clean !== "-") return clean;
     const m = String(hari || "").match(/(\d+)/);
     const dayNum = m ? Number(m[1]) : 0;
     const list = (window.RAKER_CONFIG && window.RAKER_CONFIG.event && window.RAKER_CONFIG.event.dressCodes) || [];
     const match = list.find((d) => Number(d.day) === dayNum);
-    return (match && match.attire) || rawValue || "-";
+    return (match && match.attire) || "-";
   }
 
   function normalizeRundownRow(raw, idx) {

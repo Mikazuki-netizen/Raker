@@ -957,11 +957,13 @@ window.RakerFieldMap = (function () {
   }
 
   function getOfficialDressCode(hari, fallback) {
+    const clean = String(fallback || "").trim();
+    if (clean && clean !== "-") return clean;
     const m = String(hari || "").match(/(\d+)/);
     const dayNum = m ? Number(m[1]) : 0;
     const list = (window.RAKER_CONFIG && window.RAKER_CONFIG.event && window.RAKER_CONFIG.event.dressCodes) || [];
     const match = list.find((d) => Number(d.day) === dayNum);
-    return (match && match.attire) || fallback || "-";
+    return (match && match.attire) || "-";
   }
 
   function selectStop(id, scrollListIntoView) {
